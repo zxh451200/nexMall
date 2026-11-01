@@ -13,6 +13,8 @@ export interface DictTypeRow {
   status: string
   remark?: string
   createdAt: string
+  /** 出厂内置字典（后端由 seedTypes 派生，不入库）：不可删除、不可改编码 */
+  builtin?: boolean
 }
 
 export interface DictDataRow {
@@ -24,9 +26,11 @@ export interface DictDataRow {
   sort: number
   status: string
   remark?: string
+  /** {语言: {label: 译文}}；默认语言不进这里，仍存 label 列 */
+  i18nJson?: string
 }
 
-export type DictTypeInput = Omit<DictTypeRow, 'id' | 'createdAt'>
+export type DictTypeInput = Omit<DictTypeRow, 'id' | 'createdAt' | 'builtin'>
 export type DictDataInput = Omit<DictDataRow, 'id'>
 
 const TYPES_KEY = ['dict', 'types'] as const

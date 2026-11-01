@@ -16,6 +16,7 @@ import (
 	"nextMall--git/core/cache"
 	"nextMall--git/core/config"
 	"nextMall--git/core/response"
+	"nextMall--git/core/tenant"
 )
 
 // KeyFunc 从请求里取限流维度（IP、IP+路径、用户…）；返回空串表示这个请求不参与限流。
@@ -36,6 +37,16 @@ func ByUser() KeyFunc {
 			return "u:" + strconv.FormatInt(int64(cl.UserID), 10)
 		}
 		return "ip:" + c.ClientIP()
+	}
+}
+
+// ByTenant 按请求所在租户限流（一个租户一个配额桶，隔离“一家把带宽吃满”）；解析不到租户时放行。
+func ByTenant() KeyFunc {
+	return func(c *gin.Context) string {
+		if id, ok := tenant.From(c.Request.Context()); ok {
+			return "t:" + strconv.FormatInt(int64(id), 10)
+		}
+		return ""
 	}
 }
 
@@ -178,5 +189,5 @@ func TooManyRequests(c *gin.Context, retry time.Duration) {
 		secs = 1
 	}
 	c.Header("Retry-After", strconv.Itoa(secs))
-	response.Fail(c, response.New(http.StatusTooManyRequests, "error.too_many_requests").WithMsg("请求过于频繁，请稍后再试"))
+	response.Fail(c, response.New(http.StatusTooManyRequests, "error.rate_limited"))
 }

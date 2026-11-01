@@ -124,6 +124,9 @@ func (b *Bundle) Negotiate(header string) string {
 				}
 			}
 		}
+		if q <= 0 { // q=0 表示“不接受”
+			continue
+		}
 		cands = append(cands, cand{strings.ToLower(fields[0]), q})
 	}
 	sort.SliceStable(cands, func(i, j int) bool { return cands[i].q > cands[j].q })

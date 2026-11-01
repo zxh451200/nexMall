@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { Can } from '@/framework/auth/Can'
+import { usePermission } from '@/framework/auth/usePermission'
 import { useConfirm } from '@/framework/components/ConfirmDialog'
 import { DataTable, type Column } from '@/framework/components/DataTable'
 import { DictSelect } from '@/framework/components/DictSelect'
@@ -43,6 +44,7 @@ interface Props {
 
 export function DictTypePanel({ selectedId, onSelect, onDeleted }: Props) {
   const { t } = useTranslation()
+  const { has } = usePermission()
   const confirm = useConfirm()
   const [input, setInput] = useState('')
   const [keyword, setKeyword] = useState('')
@@ -98,7 +100,10 @@ export function DictTypePanel({ selectedId, onSelect, onDeleted }: Props) {
       render: (r) => (
         <div className="min-w-0">
           <div className={cn('truncate font-medium', r.id === selectedId && 'text-primary')}>{r.name}</div>
-          <div className="num truncate text-xs text-muted-foreground">{r.code}</div>
+          <div className="num truncate text-xs text-muted-foreground">
+            {r.code}
+            {r.builtin && <span className="ms-2 rounded bg-muted px-1.5 py-0.5">{t('dict.type.builtin')}</span>}
+          </div>
         </div>
       ),
     },
@@ -139,7 +144,7 @@ export function DictTypePanel({ selectedId, onSelect, onDeleted }: Props) {
         loading={isLoading}
         pagination={false}
         onRowClick={onSelect}
-        sortable={keyword ? undefined : { onReorder: (ids) => sort.mutateAsync(ids) }}
+        sortable={keyword || !has('dict:update') ? undefined : { onReorder: (ids) => sort.mutateAsync(ids) }}
         rowActions={(row) => (
           <>
             <Can perm="dict:update">
@@ -147,11 +152,13 @@ export function DictTypePanel({ selectedId, onSelect, onDeleted }: Props) {
                 <Pencil className="h-4 w-4" aria-hidden="true" />
               </Button>
             </Can>
-            <Can perm="dict:delete">
-              <Button type="button" variant="ghost" size="icon" aria-label={t('common.delete')} onClick={() => remove(row)}>
-                <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-              </Button>
-            </Can>
+            {!row.builtin && (
+              <Can perm="dict:delete">
+                <Button type="button" variant="ghost" size="icon" aria-label={t('common.delete')} onClick={() => remove(row)}>
+                  <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                </Button>
+              </Can>
+            )}
           </>
         )}
       />

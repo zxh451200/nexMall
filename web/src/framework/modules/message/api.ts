@@ -34,6 +34,18 @@ export interface MessageQuery extends PageQuery {
   /** '1' 仅未读 */
   unread?: string
   category?: string
+  keyword?: string
+  /** 'yyyy-MM-dd'，含当天 */
+  from?: string
+  /** 'yyyy-MM-dd'，含当天 */
+  to?: string
+}
+
+export interface NoticeQuery extends PageQuery {
+  /** '1' 仅未读 */
+  unread?: string
+  type?: string
+  keyword?: string
 }
 
 const KEY = ['message'] as const
@@ -53,7 +65,7 @@ export function useUnreadCount() {
   })
 }
 
-export function useMyNotices(query: PageQuery) {
+export function useMyNotices(query: NoticeQuery) {
   return useQuery({
     queryKey: [...KEY, 'notices', query],
     queryFn: () => api.get<Page<MyNotice>>('/notices/mine', query),
@@ -90,6 +102,31 @@ export function useDeleteMessage() {
   const invalidate = useInvalidate()
   return useMutation({
     mutationFn: (id: string) => api.del(`/messages/${id}`),
+    onSuccess: invalidate,
+  })
+}
+
+export function useClearMessages() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: () => api.del('/messages'),
+    onSuccess: invalidate,
+  })
+}
+
+export function useClearNotices() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: () => api.del('/notices/mine'),
+    onSuccess: invalidate,
+  })
+}
+
+/** 只把这条公告从我的消息中心移除，公告本身与其他人不受影响 */
+export function useDeleteNotice() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: (id: string) => api.del(`/notices/mine/${id}`),
     onSuccess: invalidate,
   })
 }

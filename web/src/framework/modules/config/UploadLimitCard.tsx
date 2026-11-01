@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { Can } from '@/framework/auth/Can'
 import { FormGrid, FormGridFull, FormLayout } from '@/framework/components/FormLayout'
+import { SwitchField } from '@/framework/components/SwitchField'
 import { RemoteSelect } from '@/framework/components/RemoteSelect'
 import { Alert, AlertDescription } from '@/framework/ui/alert'
 import { Button } from '@/framework/ui/button'
@@ -21,6 +22,7 @@ const schema = z.object({
   maxVideoMb: size,
   maxFileMb: size,
   allowedTypes: z.array(z.string()),
+  imageWebp: z.boolean(),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -32,7 +34,7 @@ export function UploadLimitCard() {
   const save = useSaveUploadSettings()
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { maxImageMb: '', maxVideoMb: '', maxFileMb: '', allowedTypes: [] },
+    defaultValues: { maxImageMb: '', maxVideoMb: '', maxFileMb: '', allowedTypes: [], imageWebp: false },
   })
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export function UploadLimitCard() {
         maxVideoMb: show(data.maxVideoMb),
         maxFileMb: show(data.maxFileMb),
         allowedTypes: data.allowedTypes,
+        imageWebp: data.imageWebp,
       })
     }
   }, [data, form])
@@ -56,6 +59,7 @@ export function UploadLimitCard() {
         maxVideoMb: Number(v.maxVideoMb) || 0,
         maxFileMb: Number(v.maxFileMb) || 0,
         allowedTypes: v.allowedTypes,
+        imageWebp: v.imageWebp,
       })
       toast.success(t('common.operateSuccess'))
     } catch (e) {
@@ -87,8 +91,10 @@ export function UploadLimitCard() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {unlimited ? (
-          <Alert>
-            <TriangleAlert className="h-4 w-4 text-warning" aria-hidden="true" />
+          // 这是“能保存但风险高”的提醒，用 warning（琥珀）而不是 destructive（红）：
+          // 红色在后台里代表错误/阻断，会让用户以为不限制就存不了。
+          <Alert variant="warning">
+            <TriangleAlert className="h-4 w-4" aria-hidden="true" />
             <AlertDescription>{t('sysConfig.upload.unlimitedWarning')}</AlertDescription>
           </Alert>
         ) : null}
@@ -119,6 +125,9 @@ export function UploadLimitCard() {
                     </FormItem>
                   )}
                 />
+              </FormGridFull>
+              <FormGridFull>
+                <SwitchField control={form.control} name="imageWebp" label={t('sysConfig.upload.webp')} description={t('sysConfig.upload.webpHint')} />
               </FormGridFull>
             </FormGrid>
             <Can perm="config:update">

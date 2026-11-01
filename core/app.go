@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -40,6 +41,7 @@ import (
 	"nextMall--git/core/config"
 	"nextMall--git/core/ctl"
 	"nextMall--git/core/i18n"
+	"nextMall--git/core/mcp"
 	"nextMall--git/core/migrate"
 	"nextMall--git/core/notify"
 	"nextMall--git/core/setup"
@@ -52,6 +54,18 @@ type Module interface {
 	// Register 向 r 注册路由。r 对应 /api/v1 且默认要求登录；匿名接口注册到 d.Public，
 	// 超管端接口注册到 d.Admin（/api/v1/admin，跳过租户隔离）。权限用 core.Perm("模块:动作")。
 	Register(r *gin.RouterGroup, d *Deps)
+}
+
+// Unwrapper 由「包装模块」实现：插件管理器把插件模块包一层 mounted 再交给内核，
+// 按接口发现扩展点（如导入中心的 ImportSources）时必须先拆包，否则插件的实现永远看不见。
+type Unwrapper interface{ Unwrap() Module }
+
+// UnwrapModule 拆掉包装返回被包装的模块；不是包装模块时原样返回。
+func UnwrapModule(m Module) Module {
+	if u, ok := m.(Unwrapper); ok {
+		return u.Unwrap()
+	}
+	return m
 }
 
 // Deps 是框架交给模块的依赖。
@@ -67,6 +81,11 @@ type Deps struct {
 	Public *gin.RouterGroup // /api/v1，不要求登录
 	Admin  *gin.RouterGroup // /api/v1/admin，仅超管，跳过租户隔离
 	Root   *gin.Engine      // 站点根路由，供标准协议端点使用
+	// RootGroup 是根引擎上带插件授权闸门的分组（"" 前缀）：插件要在根路径提供公开页面
+	// （如官网插件的 /、/news）时必须用它注册，而不是直接用 Root（后者不过授权闸门，
+	// 且热挂载时运行中的引擎不允许加路由）。启动挂载时由插件管理器创建；热挂载时为 nil，
+	// 插件应跳过根路径注册（授权导入后重启生效）。
+	RootGroup *gin.RouterGroup
 	// OnClose 登记服务停止时要执行的清理函数（后注册的先执行），后台 goroutine 型模块用它优雅退出。
 	OnClose func(func())
 	// Bus 是跨实例事件广播（基于 core/cache 发布订阅）。nil 安全：测试里手工构造的 Deps 不填也不会 panic，
@@ -74,6 +93,11 @@ type Deps struct {
 	Bus *cluster.Bus
 	// APIDoc 是运行时接口文档（路由清单 → OpenAPI），见 core/apidoc。
 	APIDoc *apidoc.Doc
+	// MCP is the router-owned server; confirmations must use its original dispatch chain.
+	MCP *mcp.Server
+	// Modules 是本次启动启用的模块（已按 disabled_modules 过滤），供插件按接口发现业务侧扩展
+	// （例如导入中心收集实现了 imports.SourceProvider 的模块）。只暴露 Module 接口。
+	Modules []Module
 	// PluginActive 由插件管理器在传给插件的 Deps 副本中注入，实时判断当前插件是否可用。
 	// 非 HTTP 扩展点应在执行前及成功返回前检查；Register / Start 装配期间不要调用。
 	// nil 表示手工装配时未提供 guard，插件可保留原有行为；生产管理器始终注入。
@@ -93,6 +117,9 @@ func WithDomainLookup(l tenant.DomainLookup) Option { return func(a *App) { a.lo
 func WithAuth(p auth.Provider) Option { return func(a *App) { a.provider = p } }
 
 var builtin []Module
+var processInstanceID = ctl.NewToken()
+
+func InstanceID() string { return processInstanceID }
 
 // RegisterBuiltin 由框架内置模块（modules/*）和业务模块（internal/modules/*）在 init() 里调用。
 // 模块名全局唯一，重名启动失败；停用某个模块用 config 的 disabled_modules（按 Name() 匹配）。
@@ -266,6 +293,7 @@ func (a *App) Run() error {
 		Addr:              ":" + strconv.Itoa(a.cfg.Server.Port),
 		Handler:           a,
 		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       2 * time.Minute,
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -276,6 +304,19 @@ func (a *App) Run() error {
 	select {
 	case err := <-errc:
 		a.closeAll()
+		// 监听失败（十有八九是端口被占用）时给出可操作的指引，而不是裸的 net/http 错误。
+		if errors.Is(err, net.ErrClosed) {
+			return err
+		}
+		var oe *net.OpError
+		if errors.As(err, &oe) && oe.Op == "listen" {
+			log.Error("server listen failed",
+				zap.Int("port", a.cfg.Server.Port),
+				zap.String("port_source", "config.yaml 的 server.port（可用环境变量 NEXADMIN_SERVER_PORT 覆盖）"),
+				zap.Error(err))
+			return fmt.Errorf("监听端口 %d 失败：端口可能已被其他进程占用。可修改 config/config.yaml 的 server.port，或设置环境变量 NEXADMIN_SERVER_PORT 后重试（原始错误：%w）",
+				a.cfg.Server.Port, err)
+		}
 		return err
 	case <-ctx.Done():
 	case <-a.stopc:

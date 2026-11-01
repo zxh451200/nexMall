@@ -33,6 +33,8 @@ type Config struct {
 	Model     string
 	Timeout   time.Duration
 	MaxTokens int
+	// AllowPrivate 允许 BaseURL 指向私网 / 回环（来自 ai.allow_private_base_url）；链路本地与云元数据永远拒绝。
+	AllowPrivate bool
 	// Redact 决定发往上游前脱敏哪些敏感字段。FromSettings 默认全开；直接构造 Config 时零值 = 不脱敏。
 	Redact RedactOptions
 }
@@ -110,6 +112,9 @@ func FromSettings(row map[string]any, fallback Config) Config {
 		out.Enabled = b
 	}
 	if s := str(row["baseUrl"]); s != "" {
+		if s != strings.TrimSpace(fallback.BaseURL) {
+			out.APIKey = "" // 不得把 config.yaml 里的旧密钥发往另一个地址
+		}
 		out.BaseURL = s
 	}
 	if s := str(row["apiKey"]); s != "" {

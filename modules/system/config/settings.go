@@ -4,12 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
+	coreai "nextMall--git/core/ai"
 	"nextMall--git/core/response"
 	"nextMall--git/core/secret"
+	ctenant "nextMall--git/core/tenant"
 )
 
 // 设置页的分区，顺序与前端 AllSettings 一致。
@@ -39,8 +42,9 @@ func defaultSettings() map[string]map[string]any {
 	oidc := provider()
 	oidc["issuer"] = ""
 	return map[string]map[string]any{
-		"site":     {"siteName": "NexAdmin", "logoUrl": "", "copyright": "© 2026 NexAdmin", "defaultLanguage": "zh-CN", "watermark": false},
-		"security": {"maxAttempts": "5", "lockMinutes": "15"},
+		"site": {"siteName": "NexAdmin", "logoUrl": "/icon.svg", "copyright": "© 2026 NexAdmin", "defaultLanguage": "zh-CN", "watermark": false},
+		// idleMinutes / maxHours：闲置自动退出、最长会话（0 = 不限制）；登录与刷新时实时生效
+		"security": {"maxAttempts": "5", "lockMinutes": "15", "idleMinutes": "120", "maxHours": "12"},
 		"cache":    {"type": "memory", "address": "", "password": ""},
 		"storage":  {"type": "local", "endpoint": "", "bucket": "", "region": "", "accessKey": "", "secretKey": ""},
 		"ai":       {"enabled": true, "baseUrl": "https://api.example.com/v1", "apiKey": "", "model": "qwen-plus", "timeoutSec": 30, "maxTokens": 2048, "redact": true},
@@ -225,6 +229,32 @@ func (s *Service) decryptSecrets(section string, m map[string]any) {
 	}
 }
 
+// DecryptSecretsForRuntime 解密运行时需要使用的设置值，不返回前端打码视图。
+// 它与设置页使用同一套字段白名单和密钥格式，避免业务模块把 enc:v1: 密文直接交给下游客户端。
+func DecryptSecretsForRuntime(m map[string]any) {
+	for k, val := range m {
+		switch x := val.(type) {
+		case string:
+			if !secretFields[k] || !secret.IsEncrypted(x) {
+				continue
+			}
+			if plain, err := secret.Decrypt(x); err == nil {
+				m[k] = plain
+			} else {
+				m[k] = ""
+			}
+		case map[string]any:
+			DecryptSecretsForRuntime(x)
+		case []any:
+			for _, e := range x {
+				if em, ok := e.(map[string]any); ok {
+					DecryptSecretsForRuntime(em)
+				}
+			}
+		}
+	}
+}
+
 // AllSettings 返回全部分区（密钥已打码）。
 func (s *Service) AllSettings(ctx context.Context) (map[string]any, error) {
 	out := make(map[string]any, len(sections))
@@ -246,7 +276,7 @@ func (s *Service) SaveSection(ctx context.Context, name string, body map[string]
 	if name == "storage" {
 		// 文件存储只读 config/config.yaml 的 storage.*（向导 / init --config 写入）；这里保存的值没有任何地方会读，
 		// 让它“保存成功”却不生效比拒绝更糟，所以明确拒绝。
-		return nil, response.BadRequest("error.bad_request").WithMsg("文件存储由 config/config.yaml 的 storage.* 决定，设置页只读；请改配置文件后重启")
+		return nil, response.BadRequest("config.storage_readonly")
 	}
 	cur, err := s.section(ctx, name)
 	if err != nil {
@@ -255,6 +285,11 @@ func (s *Service) SaveSection(ctx context.Context, name string, body map[string]
 	merged := merge(cur, keepSecrets(body, cur).(map[string]any))
 	if name == "notify" {
 		if merged, err = normalizeNotify(merged); err != nil {
+			return nil, err
+		}
+	}
+	if name == "ai" {
+		if err := s.validateAI(ctx, cur, body, merged); err != nil {
 			return nil, err
 		}
 	}
@@ -299,7 +334,24 @@ func (s *Service) Public(ctx context.Context) (*PublicSettings, error) {
 	}
 	str := func(k string) string { v, _ := site[k].(string); return v }
 	wm, _ := site["watermark"].(bool)
-	return &PublicSettings{SiteName: str("siteName"), LogoURL: str("logoUrl"), Copyright: str("copyright"), Watermark: wm}, nil
+	out := &PublicSettings{SiteName: str("siteName"), LogoURL: str("logoUrl"), Copyright: str("copyright"), Watermark: wm}
+	// 按域名/请求头解析到租户时，租户自己的名称与 logo 覆盖平台站点设置。
+	var t struct {
+		Name    string `gorm:"column:name"`
+		LogoURL string `gorm:"column:logo_url"`
+	}
+	if id, ok := ctenant.From(ctx); ok && id != ctenant.DefaultID {
+		err := s.db.WithContext(ctx).Table("sys_tenant").Select("name, logo_url").Where("id = ?", int64(id)).Take(&t).Error
+		if err == nil {
+			if strings.TrimSpace(t.Name) != "" {
+				out.SiteName = strings.TrimSpace(t.Name)
+			}
+			if strings.TrimSpace(t.LogoURL) != "" {
+				out.LogoURL = strings.TrimSpace(t.LogoURL)
+			}
+		}
+	}
+	return out, nil
 }
 
 // TestResult 是连接测试结果（前端 TestResult），reason 对应 settings.test.reason.* 文案。
@@ -350,4 +402,27 @@ func (s *Service) TestSection(ctx context.Context, name string, body map[string]
 		}
 	}
 	return ok, nil
+}
+
+func trimURL(v any) string {
+	str, _ := v.(string)
+	return strings.TrimRight(strings.TrimSpace(str), "/")
+}
+
+// validateAI 校验 ai 分区：baseUrl 必须通过 SSRF 检查（scheme、链路本地 / 云元数据、默认私网与回环）；
+// 修改 baseUrl 时必须同时重新提交 apiKey（不是占位符），不得把旧密钥发往新地址。
+func (s *Service) validateAI(ctx context.Context, cur, body, merged map[string]any) error {
+	next := trimURL(merged["baseUrl"])
+	if next != "" {
+		if err := coreai.ValidateBaseURL(ctx, next, s.aiAllowPrivate, s.aiResolver); err != nil {
+			return bad("config.ai.base_url_invalid")
+		}
+	}
+	if next != trimURL(cur["baseUrl"]) {
+		key, present := body["apiKey"].(string)
+		if !present || key == secretMask {
+			return bad("config.ai.apikey_required")
+		}
+	}
+	return nil
 }

@@ -101,7 +101,7 @@ func TestGatewaySendsRedactedTextUpstream(t *testing.T) {
 	})
 	g, _ := gateway(srv.URL)
 	cfgOn := func(context.Context) (Config, error) {
-		return Config{Enabled: true, BaseURL: srv.URL + "/v1", APIKey: testKey, Model: "m", Timeout: 2 * time.Second, Redact: DefaultRedact()}, nil
+		return Config{Enabled: true, AllowPrivate: true, BaseURL: srv.URL + "/v1", APIKey: testKey, Model: "m", Timeout: 2 * time.Second, Redact: DefaultRedact()}, nil
 	}
 	g.Load = cfgOn
 	raw := []string{"13800138000", "zhang.san@corp.example.com", idOK, cardOK}
@@ -159,7 +159,7 @@ func TestTranslateKeepsTagAttributesIntact(t *testing.T) {
 	srv, cap := upstream(t, func(chatRequest) string { return `{"items":["⟦0⟧Contact us⟦1⟧"]}` })
 	g, _ := gateway(srv.URL)
 	g.Load = func(context.Context) (Config, error) {
-		return Config{Enabled: true, BaseURL: srv.URL + "/v1", APIKey: testKey, Model: "m", Timeout: 2 * time.Second, Redact: DefaultRedact()}, nil
+		return Config{Enabled: true, AllowPrivate: true, BaseURL: srv.URL + "/v1", APIKey: testKey, Model: "m", Timeout: 2 * time.Second, Redact: DefaultRedact()}, nil
 	}
 	const tag = `<a href="mailto:boss@corp.example.com">`
 	out, err := g.Translate(context.Background(), tester, TranslateRequest{
@@ -184,7 +184,7 @@ func TestFilterDropsMaskedKeyword(t *testing.T) {
 	})
 	g, _ := gateway(srv.URL)
 	g.Load = func(context.Context) (Config, error) {
-		return Config{Enabled: true, BaseURL: srv.URL + "/v1", APIKey: testKey, Model: "m", Timeout: 2 * time.Second, Redact: DefaultRedact()}, nil
+		return Config{Enabled: true, AllowPrivate: true, BaseURL: srv.URL + "/v1", APIKey: testKey, Model: "m", Timeout: 2 * time.Second, Redact: DefaultRedact()}, nil
 	}
 	res, err := g.Filter(context.Background(), tester, "user", "手机号 13800138000 且启用")
 	if err != nil {

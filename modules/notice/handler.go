@@ -197,6 +197,18 @@ func (h *Handler) Mine(c *gin.Context) {
 	response.Page(c, list, total, page, size)
 }
 
+// ClearMine DELETE /notices/mine：清空“我的公告”（只影响当前用户，公告本身不动）
+func (h *Handler) ClearMine(c *gin.Context) {
+	respond(c, nil, h.svc.Clear(c.Request.Context(), auth.ClaimsFrom(c).UserID))
+}
+
+// DismissMine DELETE /notices/mine/:id：把一条公告从我的消息中心移除（公告本身不删）
+func (h *Handler) DismissMine(c *gin.Context) {
+	if id, ok := paramID(c); ok {
+		respond(c, nil, h.svc.Dismiss(c.Request.Context(), auth.ClaimsFrom(c).UserID, id))
+	}
+}
+
 // MarkRead POST /notices/:id/read
 func (h *Handler) MarkRead(c *gin.Context) {
 	if id, ok := paramID(c); ok {

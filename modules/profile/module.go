@@ -35,7 +35,7 @@ func (module) Register(r *gin.RouterGroup, d *core.Deps) {
 
 	g.GET("/profile", h.Get)
 	g.PUT("/profile", h.Update)
-	g.PUT("/profile/password", h.ChangePassword)
+	g.PUT("/profile/password", middleware.RateLimitRule(d.Cache, d.Log, d.Config.RateLimit, "password_change", middleware.ByIPAndPath()), h.ChangePassword)
 
 	g.GET("/profile/bindings", h.Bindings)
 	g.POST("/profile/bindings/phone", h.BindPhone)

@@ -42,7 +42,7 @@ const (
 )
 
 // sm4DeriveInfo 是从主密钥派生 SM4 子密钥的域分隔串（SM4 密钥 16 字节）。
-const sm4DeriveInfo = "nextMall--git/secret/v2/sm4"
+const sm4DeriveInfo = "nexadmin/secret/v2/sm4"
 
 var (
 	// ErrNotInitialized 表示默认 Cipher 尚未初始化。
@@ -125,11 +125,11 @@ func NewWithAlgorithm(key []byte, algo string) (*Cipher, error) {
 	default:
 		return nil, fmt.Errorf("%w: %q (want %q or %q)", ErrUnknownAlgorithm, algo, AlgoAES, AlgoSM4)
 	}
-} // Derive 用主密钥按用途派生 32 字节子密钥：HMAC-SHA256(主密钥, "nextMall--git/derive/v1:"+purpose)。
+} // Derive 用主密钥按用途派生 32 字节子密钥：HMAC-SHA256(主密钥, "nexadmin/derive/v1:"+purpose)。
 // 同一主密钥 + 同一 purpose 结果固定；不同 purpose 互不相关。用于 HMAC pepper 之类，不要拿它当加密密钥。
 func (c *Cipher) Derive(purpose string) []byte {
 	m := hmac.New(sha256.New, c.key)
-	m.Write([]byte("nextMall--git/derive/v1:" + purpose))
+	m.Write([]byte("nexadmin/derive/v1:" + purpose))
 	return m.Sum(nil)
 }
 

@@ -44,7 +44,7 @@ func upstream(t *testing.T, reply func(req chatRequest) string) (*httptest.Serve
 
 func gateway(url string) (*Gateway, *observer.ObservedLogs) {
 	core, logs := observer.New(zap.DebugLevel)
-	cfg := Config{Enabled: true, BaseURL: url + "/v1", APIKey: testKey, Model: "test-model", Timeout: 2 * time.Second}
+	cfg := Config{Enabled: true, AllowPrivate: true, BaseURL: url + "/v1", APIKey: testKey, Model: "test-model", Timeout: 2 * time.Second}
 	g := NewGateway(func(context.Context) (Config, error) { return cfg, nil }, zap.New(core), time.UTC)
 	g.Now = func() time.Time { return time.Date(2026, 10, 17, 9, 0, 0, 0, time.UTC) }
 	return g, logs

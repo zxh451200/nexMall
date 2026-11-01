@@ -16,7 +16,7 @@ import (
 
 type bindRec struct {
 	Identity oauth.Identity `json:"id"`
-	Tries    int            `json:"n"`
+	Tries    int            `json:"n"` // 已弃用：尝试次数改存独立计数 key，保留字段以兼容旧数据
 	Exp      int64          `json:"e"`
 }
 
@@ -35,14 +35,16 @@ func (f *Flow) NewBindToken(ctx context.Context, id *oauth.Identity) (string, er
 	return tok, nil
 }
 
+// bindTriesKey 是令牌的尝试计数 key（独立于令牌本身，用原子 Incr 计数）。
+func bindTriesKey(token string) string { return stateKey("bindtries:" + token) }
+
 // LookupBindToken 读取令牌对应的身份并记一次尝试；超过 MaxBindTries 次即作废。
-// 无论成败，调用方都应在绑定成功后调用 DropBindToken。
+// 尝试次数用 cache.Incr 原子计数（首次创建时按令牌剩余有效期设 TTL），并发重放不会丢计数；
+// 超限时用 Del 作废令牌。无论成败，调用方都应在绑定成功后调用 DropBindToken / ConsumeBindToken。
 func (f *Flow) LookupBindToken(ctx context.Context, token string) (*oauth.Identity, error) {
 	if strings.TrimSpace(token) == "" {
 		return nil, ErrBindToken
 	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
 	raw, err := f.cache.Get(ctx, bindKey(token))
 	if errors.Is(err, cache.ErrNotFound) {
 		return nil, ErrBindToken
@@ -54,15 +56,18 @@ func (f *Flow) LookupBindToken(ctx context.Context, token string) (*oauth.Identi
 	if json.Unmarshal([]byte(raw), &rec) != nil {
 		return nil, ErrBindToken
 	}
-	rec.Tries++
 	remain := time.Until(time.Unix(rec.Exp, 0))
-	if rec.Tries > MaxBindTries || remain <= 0 {
-		_ = f.cache.Del(ctx, bindKey(token))
+	if remain <= 0 {
+		_ = f.cache.Del(ctx, bindKey(token)) // 计数 key 不删：留给 TTL，避免已通过读取的并发尝试把计数重置为 0
 		return nil, ErrBindToken
 	}
-	nb, _ := json.Marshal(rec)
-	if err := f.cache.Set(ctx, bindKey(token), string(nb), remain); err != nil {
+	n, err := cache.Incr(f.cache, ctx, bindTriesKey(token), remain)
+	if err != nil {
 		return nil, err
+	}
+	if n > MaxBindTries {
+		_ = f.cache.Del(ctx, bindKey(token)) // 计数 key 不删：留给 TTL，避免已通过读取的并发尝试把计数重置为 0
+		return nil, ErrBindToken
 	}
 	id := rec.Identity
 	return &id, nil

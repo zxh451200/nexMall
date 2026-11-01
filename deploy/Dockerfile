@@ -27,6 +27,7 @@ WORKDIR /app
 COPY --from=build /out/nexadmin-server /app/nexadmin-server
 # 框架迁移与默认配置随镜像；config/ 是卷，默认配置放 /app/defaults，启动时同步进卷（升级镜像即升级默认值）
 COPY --from=build /src/migrations /app/migrations
+COPY --from=build /src/plugins /app/plugins
 COPY --from=build /src/config/default.yaml /app/defaults/default.yaml
 RUN printf '#!/bin/sh\nset -e\ncp -f /app/defaults/default.yaml /app/config/default.yaml\nexec /app/nexadmin-server "$@"\n' > /app/entrypoint.sh \
  && chmod +x /app/entrypoint.sh \
@@ -35,6 +36,7 @@ RUN printf '#!/bin/sh\nset -e\ncp -f /app/defaults/default.yaml /app/config/defa
 USER nexadmin
 # 备份目录放进 data 卷（默认 ./backup 在 /app/backup，不在任何卷里，容器重建就丢）；环境变量优先于 config.yaml 的 backup.dir。
 ENV NEXADMIN_BACKUP_DIR=/app/data/backup
+ENV NEXADMIN_APP_ENV=production
 VOLUME ["/app/config", "/app/data", "/app/logs"]
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \

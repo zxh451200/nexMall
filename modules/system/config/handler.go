@@ -5,9 +5,31 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"nextMall--git/core/auth"
 	"nextMall--git/core/response"
+	tn "nextMall--git/core/tenant"
 	"nextMall--git/pkg/idgen"
 )
+
+// platformCaller 报告调用方是否为平台级：超管，或平台（默认）租户。
+// 全局 AI 配置（base_url / api_key / model）是平台级的，租户管理员不能修改，也看不到地址。
+func platformCaller(c *gin.Context) bool {
+	if cl := auth.ClaimsFrom(c); cl != nil && cl.Super {
+		return true
+	}
+	tid, ok := tn.From(c.Request.Context())
+	return ok && tid == tn.DefaultID
+}
+
+// platformOnlySection 是只允许平台级调用方修改 / 测试的分区。
+func platformOnlySection(name string) bool { return name == "ai" }
+
+// restrictAI 把 GET /settings 里的 ai 分区缩减成租户可见的最小信息（不含地址与密钥）。
+func restrictAI(all map[string]any) {
+	if ai, ok := all["ai"].(map[string]any); ok {
+		all["ai"] = map[string]any{"enabled": ai["enabled"], "model": ai["model"]}
+	}
+}
 
 // Handler 是参数与设置页的 HTTP 层。
 type Handler struct{ svc *Service }
@@ -156,6 +178,9 @@ func (h *Handler) Settings(c *gin.Context) {
 		response.Fail(c, err)
 		return
 	}
+	if !platformCaller(c) {
+		restrictAI(v)
+	}
 	response.OK(c, v)
 }
 
@@ -171,6 +196,10 @@ func (h *Handler) PublicSettings(c *gin.Context) {
 
 // SaveSection PUT /settings/:section
 func (h *Handler) SaveSection(c *gin.Context) {
+	if platformOnlySection(c.Param("section")) && !platformCaller(c) {
+		response.Fail(c, response.Forbidden("error.forbidden"))
+		return
+	}
 	var body map[string]any
 	if !response.BindJSON(c, &body) {
 		return
@@ -185,6 +214,10 @@ func (h *Handler) SaveSection(c *gin.Context) {
 
 // TestSection POST /settings/:section/test
 func (h *Handler) TestSection(c *gin.Context) {
+	if platformOnlySection(c.Param("section")) && !platformCaller(c) {
+		response.Fail(c, response.Forbidden("error.forbidden"))
+		return
+	}
 	var body map[string]any
 	if !response.BindJSON(c, &body) {
 		return

@@ -92,10 +92,12 @@ func dbEngine(db *gorm.DB) string {
 		if err := db.Raw("SELECT VERSION()").Scan(&v).Error; err != nil {
 			return "MySQL"
 		}
+		isMaria := strings.Contains(strings.ToLower(v), "mariadb")
+		if isMaria { // 部分 MariaDB 版本号带 "5.5.5-" 兼容前缀，必须在按 "-" 截断之前去掉
+			v = strings.TrimPrefix(v, "5.5.5-")
+		}
 		num, _, _ := strings.Cut(v, "-")
-		if strings.Contains(strings.ToLower(v), "mariadb") {
-			// 部分 MariaDB 版本号带 "5.5.5-" 兼容前缀
-			num = strings.TrimPrefix(num, "5.5.5-")
+		if isMaria {
 			return "MariaDB " + num
 		}
 		return "MySQL " + num

@@ -1,6 +1,7 @@
 package apidoc
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"hash/fnv"
@@ -11,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"nextMall--git/core/openapi"
+	"nextMall--git/pkg/idgen"
 )
 
 // APIPrefix 是业务接口前缀；清单只收录这个前缀下的路由。
@@ -34,16 +36,17 @@ type Route struct {
 
 // Tool 是给 MCP/AI 工具目录使用的最小路由描述。
 type Tool struct {
-	Name                 string `json:"name"`
-	Method               string `json:"method"`
-	Path                 string `json:"path"`
-	Description          string `json:"description,omitempty"`
-	Permission           string `json:"permission,omitempty"`
-	Write                bool   `json:"write,omitempty"`
-	ConfirmationRequired bool   `json:"confirmationRequired,omitempty"`
+	Name                 string                                                   `json:"name"`
+	Method               string                                                   `json:"method"`
+	Path                 string                                                   `json:"path"`
+	Description          string                                                   `json:"description,omitempty"`
+	Permission           string                                                   `json:"permission,omitempty"`
+	Write                bool                                                     `json:"write,omitempty"`
+	ConfirmationRequired bool                                                     `json:"confirmationRequired,omitempty"`
+	Validate             func(context.Context, idgen.ID, map[string]string) error `json:"-"`
 }
 
-// Tools 返回只读 MCP 工具候选；目录不是授权结果，鉴权仍由原路由执行。
+// Tools 返回只读和显式注册的写工具候选；目录不是授权结果，鉴权仍由原路由执行。
 func (d *Doc) Tools() []Tool {
 	routes := d.Routes()
 	d.mu.Lock()
@@ -81,7 +84,13 @@ func (d *Doc) Tools() []Tool {
 
 // RegisterWriteTool explicitly opts one authenticated route into MCP. Write
 // routes are never inferred. Initial write tools accept an empty JSON body only.
-func (d *Doc) RegisterWriteTool(name, method, path, description string) {
+func (d *Doc) RegisterWriteTool(name, method, path, description string, validate func(context.Context, idgen.ID, map[string]string) error) {
+	if d == nil {
+		return
+	}
+	if name == "" || validate == nil {
+		panic("apidoc: MCP write tool requires a name and validator")
+	}
 	if method != "POST" && method != "PUT" && method != "PATCH" && method != "DELETE" {
 		panic("apidoc: invalid MCP write method")
 	}
@@ -93,7 +102,7 @@ func (d *Doc) RegisterWriteTool(name, method, path, description string) {
 		}
 	}
 	d.writes = append(d.writes, Tool{Name: name, Method: method, Path: path,
-		Description: description, Write: true, ConfirmationRequired: true})
+		Description: description, Write: true, ConfirmationRequired: true, Validate: validate})
 }
 
 // CoreModule 是不属于任何 Module 的框架自带路由（登录、系统状态等）的模块名。

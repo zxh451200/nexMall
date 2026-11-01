@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Download, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Can } from '@/framework/auth/Can'
 import { useConfirm } from '@/framework/components/ConfirmDialog'
+import { pageAfterDelete } from '@/framework/hooks/page-fallback'
 import { DataTable } from '@/framework/components/DataTable'
 import { DateRangePicker, type DateRangeValue } from '@/framework/components/DateRangePicker'
 import { DictSelect } from '@/framework/components/DictSelect'
@@ -14,8 +16,8 @@ import type { Column } from '@/framework/components/table/types'
 import { Badge, type BadgeProps } from '@/framework/ui/badge'
 import { Button } from '@/framework/ui/button'
 import { Input } from '@/framework/ui/input'
-import { Label } from '@/framework/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/framework/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/framework/ui/tabs'
 import { isExportTooMany } from '../oper-log/api'
 import { fmtDateTime, stamp } from '../oper-log/format'
 import { blobExt } from '../user/api'
@@ -29,6 +31,7 @@ import {
   type LoginLogQuery,
   type LoginType,
 } from './api'
+import { LoginStatsPanel } from './StatsPanel'
 
 interface Filters {
   keyword: string
@@ -58,6 +61,10 @@ const TYPE_VARIANT: Record<LoginType, BadgeProps['variant']> = {
   google: 'outline',
   github: 'default',
   oidc: 'secondary',
+  ldap: 'outline',
+  cas: 'outline',
+  saml: 'outline',
+  '2fa': 'info',
 }
 
 export default function LoginLogPage() {
@@ -67,6 +74,10 @@ export default function LoginLogPage() {
   const [applied, setApplied] = useState<Filters>(emptyFilters)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  // 视图写进 URL：?view=stats 可以直接分享给同事
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'stats' ? 'stats' : 'logs'
+  const setView = (v: string) => setParams(v === 'stats' ? { view: v } : {}, { replace: true })
   const [selected, setSelected] = useState<string[]>([])
   const [exporting, setExporting] = useState(false)
 
@@ -88,7 +99,10 @@ export default function LoginLogPage() {
   const onDelete = async (ids: string[]) => {
     if (!(await confirm({ destructive: true, description: t('loginLog.confirm.delete', { count: ids.length }) }))) return
     try {
+      const rows = data?.list ?? []
+      const removed = rows.filter((r) => ids.includes(r.id)).length
       await del.mutateAsync(ids)
+      setPage(pageAfterDelete(page, rows.length, removed))
       setSelected([])
       toast.success(t('common.operateSuccess'))
     } catch (e) {
@@ -116,7 +130,7 @@ export default function LoginLogPage() {
       key: 'loginType',
       title: t('loginLog.col.type'),
       mobile: 'sub',
-      render: (r) => <Badge variant={TYPE_VARIANT[r.loginType]}>{t(`loginLog.type.${r.loginType}`)}</Badge>,
+      render: (r) => <Badge variant={TYPE_VARIANT[r.loginType as LoginType]}>{t(`loginLog.type.${r.loginType}`, { defaultValue: r.loginType })}</Badge>,
     },
     { key: 'ip', title: t('loginLog.col.ip'), render: (r) => <span className="num">{r.ip}</span> },
     { key: 'location', title: t('loginLog.col.location') },
@@ -126,17 +140,47 @@ export default function LoginLogPage() {
     {
       key: 'failReason',
       title: t('loginLog.col.reason'),
-      render: (r) => (r.failReason ? t(`loginLog.reason.${r.failReason}`) : <span className="text-muted-foreground">-</span>),
+      render: (r) => (r.failReason ? t(`loginLog.reason.${r.failReason}`, { defaultValue: r.failReason }) : <span className="text-muted-foreground">-</span>),
     },
     { key: 'createdAt', title: t('loginLog.col.time'), render: (r) => <span className="num">{fmtDateTime(r.createdAt, i18n.language)}</span> },
   ]
 
   return (
     <PageContainer>
-      <PageHeader
-        title={t('loginLog.menu')}
-        description={t('loginLog.description')}
-        actions={
+      <PageHeader title={t('loginLog.menu')} description={t('loginLog.description')} />
+      {/* 列表与统计分屏：查日志的人不该先滚过九百像素的图表，做复盘的也不该被表格挤走 */}
+      <Tabs value={view} onValueChange={setView}>
+        <TabsList className="w-fit">
+          <TabsTrigger value="logs">{t('loginLog.view.logs')}</TabsTrigger>
+          <TabsTrigger value="stats">{t('loginLog.view.stats')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="logs">
+          <div className="flex flex-col gap-4">
+      <FilterBar onSearch={search} onReset={reset}>
+        <Input aria-label={t('loginLog.filter.keyword')} className="md:w-56"
+          id="ll-keyword"
+          value={draft.keyword}
+          placeholder={t('loginLog.filter.keywordPlaceholder')}
+          onChange={(e) => setDraft({ ...draft, keyword: e.target.value })}
+        />
+        <Select value={draft.loginType} onValueChange={(v) => setDraft({ ...draft, loginType: v })}>
+          <SelectTrigger className="md:w-40" aria-label={t('loginLog.filter.type')}>
+            <SelectValue placeholder={t('loginLog.filter.type')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('loginLog.filter.allTypes')}</SelectItem>
+            {LOGIN_TYPES.map((k) => (
+              <SelectItem key={k} value={k}>
+                {t(`loginLog.type.${k}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <DictSelect dict="login_status" value={draft.status} allLabel={t('loginLog.filter.allStatus')} onChange={(v) => setDraft({ ...draft, status: v })} aria-label={t('loginLog.filter.status')} className="md:w-36" placeholder={t('loginLog.filter.status')} />
+        <DateRangePicker value={draft.range} onChange={(v) => setDraft({ ...draft, range: v })} ariaLabel={t('loginLog.filter.time')} className="md:w-64" placeholder={t('loginLog.filter.time')} />
+      </FilterBar>
+      <DataTable<LoginLog>
+        toolbar={
           <Can perm="loginLog:export">
             <Button type="button" variant="outline" disabled={exporting} onClick={onExport}>
               <Download className="me-2 size-4" aria-hidden="true" />
@@ -144,43 +188,6 @@ export default function LoginLogPage() {
             </Button>
           </Can>
         }
-      />
-      <FilterBar onSearch={search} onReset={reset}>
-        <div className="flex w-full flex-col gap-1.5 md:w-56">
-          <Label htmlFor="ll-keyword">{t('loginLog.filter.keyword')}</Label>
-          <Input
-            id="ll-keyword"
-            value={draft.keyword}
-            placeholder={t('loginLog.filter.keywordPlaceholder')}
-            onChange={(e) => setDraft({ ...draft, keyword: e.target.value })}
-          />
-        </div>
-        <div className="flex w-full flex-col gap-1.5 md:w-40">
-          <Label>{t('loginLog.filter.type')}</Label>
-          <Select value={draft.loginType} onValueChange={(v) => setDraft({ ...draft, loginType: v })}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('loginLog.filter.allTypes')}</SelectItem>
-              {LOGIN_TYPES.map((k) => (
-                <SelectItem key={k} value={k}>
-                  {t(`loginLog.type.${k}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex w-full flex-col gap-1.5 md:w-36">
-          <Label>{t('loginLog.filter.status')}</Label>
-          <DictSelect dict="login_status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} />
-        </div>
-        <div className="flex w-full flex-col gap-1.5 md:w-64">
-          <Label>{t('loginLog.filter.time')}</Label>
-          <DateRangePicker value={draft.range} onChange={(v) => setDraft({ ...draft, range: v })} />
-        </div>
-      </FilterBar>
-      <DataTable<LoginLog>
         columns={columns}
         data={data?.list ?? []}
         rowKey="id"
@@ -205,6 +212,12 @@ export default function LoginLogPage() {
           },
         }}
       />
+          </div>
+        </TabsContent>
+        <TabsContent value="stats">
+          <LoginStatsPanel />
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   )
 }

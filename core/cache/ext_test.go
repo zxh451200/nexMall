@@ -17,6 +17,7 @@ func runExtContract(t *testing.T, c Cache) {
 	t.Helper()
 	ctx := context.Background()
 	p := "nex:test:" + strconv.FormatInt(time.Now().UnixNano(), 36) + ":"
+	t.Run("CompareAndSwap", func(t *testing.T) { runCASContract(t, c) })
 	t.Run("Lease", func(t *testing.T) {
 		l, ok := As[Lease](c)
 		if !ok {

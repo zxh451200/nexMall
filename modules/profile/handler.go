@@ -7,6 +7,7 @@ import (
 
 	"nextMall--git/core/auth"
 	"nextMall--git/core/config"
+	"nextMall--git/core/notify"
 	"nextMall--git/core/response"
 	"nextMall--git/modules/internal/oauthflow"
 	"nextMall--git/modules/internal/session"
@@ -87,10 +88,11 @@ func (h *Handler) BindPhone(c *gin.Context) {
 		return
 	}
 	if !phoneRe.MatchString(in.Phone) {
-		response.Fail(c, response.BadRequest("error.bad_request").WithMsg("手机号格式不正确"))
+		response.Fail(c, response.BadRequest("user.phone_invalid"))
 		return
 	}
-	ctx := c.Request.Context()
+	// 校验与发送同场景（notify.SceneBindPhone）：场景隔离的验证码 key 要求两侧一致
+	ctx := smscode.WithScene(c.Request.Context(), notify.SceneBindPhone)
 	if err := h.sms.Verify(ctx, in.Phone, in.Code); err != nil {
 		response.Fail(c, err)
 		return
@@ -132,7 +134,7 @@ func (h *Handler) KickSession(c *gin.Context) {
 		return
 	}
 	if sid == session.Current(c) {
-		response.Fail(c, response.BadRequest("error.bad_request").WithMsg("不能在此下线当前会话，请直接退出登录"))
+		response.Fail(c, response.BadRequest("session.kick_self"))
 		return
 	}
 	_, found, err := h.sessions.Kick(c.Request.Context(), sid, uidOf(c))

@@ -4,9 +4,12 @@ import { useNavigate } from 'react-router-dom'
 import { useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, Circle, Hexagon, Loader2, XCircle } from 'lucide-react'
+import { CheckCircle2, Circle, Eye, EyeOff, Loader2, TriangleAlert, XCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { BrandMark } from '@/framework/components/BrandMark'
+import { MOCK_ENABLED } from '@/framework/env'
 import { LanguageSwitch } from '@/framework/i18n/LanguageSwitch'
+import { Alert, AlertDescription, AlertTitle } from '@/framework/ui/alert'
 import { Input } from '@/framework/ui/input'
 import { Label } from '@/framework/ui/label'
 import { ThemeToggle } from '@/framework/theme/ThemeToggle'
@@ -63,6 +66,7 @@ export default function SetupWizard() {
   const [statuses, setStatuses] = useState<Record<string, ExecStatus>>({})
   const [error, setError] = useState<string>()
   const [setupToken, setSetupToken] = useState('')
+  const [showToken, setShowToken] = useState(false)
   const executing = useRef(false)
 
   const schema = useMemo(() => buildSchema(t), [t])
@@ -143,14 +147,20 @@ export default function SetupWizard() {
       </div>
       <main className="glass mx-auto w-full max-w-3xl rounded-xl border border-border p-4 md:p-8">
         <header className="mb-6 flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Hexagon className="size-5" aria-hidden="true" />
-          </span>
+          <BrandMark className="size-10 rounded-xl" iconClassName="size-5" />
           <div className="min-w-0">
             <h1 className="text-xl font-semibold">{t('setup.title')}</h1>
             <p className="text-sm text-muted-foreground">{t('setup.subtitle')}</p>
           </div>
         </header>
+
+        {MOCK_ENABLED && (
+          <Alert variant="warning" className="mb-6">
+            <TriangleAlert aria-hidden="true" />
+            <AlertTitle>{t('setup.mockTitle')}</AlertTitle>
+            <AlertDescription>{t('setup.mockNotice')}</AlertDescription>
+          </Alert>
+        )}
 
         <ol className="mb-6 hidden items-center gap-2 md:flex" aria-label={t('setup.steps')}>
           {STEPS.map((k, i) => (
@@ -186,9 +196,19 @@ export default function SetupWizard() {
             {phase !== 'done' && (
               <div className="space-y-2">
                 <Label htmlFor="setup-token">{t('setup.tokenLabel')}</Label>
-                <Input id="setup-token" type="password" autoComplete="off" spellCheck={false}
-                  value={setupToken} disabled={locked} onChange={(e) => setSetupToken(e.target.value.trim())}
-                  aria-describedby="setup-token-hint" />
+                <div className="relative">
+                  <Input id="setup-token" type={showToken ? 'text' : 'password'} autoComplete="off" spellCheck={false}
+                    value={setupToken} disabled={locked} onChange={(e) => setSetupToken(e.target.value.trim())}
+                    aria-describedby="setup-token-hint" className="pe-12" />
+                  <button
+                    type="button"
+                    onClick={() => setShowToken((s) => !s)}
+                    aria-label={showToken ? t('setup.hidePassword') : t('setup.showPassword')}
+                    className="absolute inset-y-0 end-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground md:w-9"
+                  >
+                    {showToken ? <Eye className="size-4" aria-hidden="true" /> : <EyeOff className="size-4" aria-hidden="true" />}
+                  </button>
+                </div>
                 <p id="setup-token-hint" className="text-xs text-muted-foreground">{t('setup.tokenHint')}</p>
               </div>
             )}

@@ -1,21 +1,24 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { closestCenter, DndContext, useDroppable, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { DndContext, DragOverlay, type DragEndEvent, type DragStartEvent, type Modifier } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useCompactLayout } from './table/use-compact-layout'
+import { useOverflowX } from './table/use-overflow-x'
 import { Button } from '@/framework/ui/button'
 import { Skeleton } from '@/framework/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/framework/ui/table'
 import { cn } from '@/lib/utils'
 import { EmptyState } from './EmptyState'
+import { ExpandAllToggle } from './ExpandAllToggle'
 import { ColumnSettings } from './table/ColumnSettings'
 import { MobileCardContent } from './table/MobileCard'
-import { SortableHandle, SortableItem } from './table/SortableItem'
+import { DragChip, SortableHandle, SortableItem } from './table/SortableItem'
 import { alignClass, renderCell, type Column } from './table/types'
 import { useColumnSettings } from './table/use-column-settings'
-import { restrictToVertical, useSortableSensors } from './table/use-sortable-sensors'
+import { pointerFirstCollision, useDragCursor, useEdgeAutoScroll, useSortableSensors } from './table/use-sortable-sensors'
 
 export interface TreeTableProps<T extends { id: string; children?: T[] }> {
   columns: Column<T>[]
@@ -24,7 +27,19 @@ export interface TreeTableProps<T extends { id: string; children?: T[] }> {
   /** 同一父级内拖动排序；根级 parentId 为 null */
   onReorder?: (parentId: string | null, orderedIds: string[]) => void | Promise<unknown>
   /** 跨父级移动：拖到目标节点上会成为其最后一个子节点。 */
-  onMove?: (id: string, parentId: string | null) => void | Promise<unknown>
+  /**
+   * 跨父级移动；afterId 表示插到该同级之后（空串=插到最前，undefined=追加到末尾）。
+   * 落点是插入线，能力上必须能表达「插在第 N 行之后」。
+   */
+  onMove?: (id: string, parentId: string | null, afterId?: string) => void | Promise<unknown>
+  /**
+   * 落点前先问一句「这样放允许吗」，返回 i18n key 就拦截并提示。
+   * target 是悬停行；拖到顶级（回到根那一组）时传 null。
+   * 用于「按钮不能有子菜单」「按钮不能脱离父菜单」这类只有页面知道的规则，省掉一次必然失败的服务端往返。
+   */
+  blockNest?: (active: T, target: T | null) => string | null
+  /** 最大层级（根 = 1）；给了就在拖拽阶段拦截，不让用户拖出必然失败的层级 */
+  maxDepth?: number
   defaultExpandAll?: boolean
   /** 筛选时用：不管记忆的展开状态，全部展开以便看到命中项 */
   forceExpandAll?: boolean
@@ -38,25 +53,16 @@ export interface TreeTableProps<T extends { id: string; children?: T[] }> {
 
 /** 按深度缩进（逻辑类 ps-，静态列出以便 Tailwind 扫描） */
 const INDENT = ['ps-0', 'ps-6', 'ps-12', 'ps-[4.5rem]', 'ps-24', 'ps-[7.5rem]', 'ps-36', 'ps-[10.5rem]', 'ps-48']
-const ROOT_DROP_ID = '__nexadmin_tree_root__'
-const groupId = (parentId: string | null) => `g:${parentId ?? ''}`
-const parseGroup = (cid: unknown): string | null | undefined =>
-  typeof cid === 'string' && cid.startsWith('g:') ? cid.slice(2) || null : undefined
+/** 横向位移超过多少像素视为「改变层级」而不是排序 */
+const NEST_OFFSET = 24
+/** 一层缩进的宽度（与 INDENT 的步进一致）：往左拖过几档缩进就升几级 */
+const INDENT_STEP = 24
+/** 落点线从手柄列右侧起画：手柄 36px 是抓取区，线端圆点压在它下面会贴住六点手柄 */
+const DROP_LINE_INSET = 48
+/** 横向跟手打五折：位移看得见（这就是「往右拖=降级」的手势反馈），又不至于把行甩出滚动容器 */
+const dampX: Modifier = ({ transform }) => ({ ...transform, x: transform.x * 0.5 })
 
-function RootDropZone() {
-  const { setNodeRef, isOver } = useDroppable({ id: ROOT_DROP_ID })
-  return (
-    <div
-      ref={setNodeRef}
-      className={cn(
-        'mb-2 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground',
-        isOver && 'border-primary bg-primary/5 text-primary',
-      )}
-    >
-      放到这里移动到根菜单
-    </div>
-  )
-}
+const groupId = (parentId: string | null) => `g:${parentId ?? ''}`
 
 function collectParents<T extends { id: string; children?: T[] }>(nodes: T[], out: string[] = []): string[] {
   for (const n of nodes) {
@@ -93,6 +99,8 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
   rowActions,
   onReorder,
   onMove,
+  blockNest,
+  maxDepth,
   defaultExpandAll,
   forceExpandAll,
   loading,
@@ -127,7 +135,27 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
     }
     return new Set()
   })
+  /** 是否展开（forceExpandAll 时一律展开） */
+  const isOpen = (n: T) => !!n.children?.length && (forceExpandAll || expanded.has(n.id))
   const commitExpanded = (next: Set<string>) => {
+    // 刚展开的子树做一次入场动画（单行展开与「全部展开」都走这里）
+    const opened = [...next].filter((id) => !expanded.has(id))
+    if (opened.length) {
+      const ids = new Set<string>()
+      const walk = (n: T) => {
+        for (const child of n.children ?? []) {
+          ids.add(child.id)
+          walk(child)
+        }
+      }
+      for (const id of opened) {
+        const node = findNode(tree, id)
+        if (node) walk(node)
+      }
+      // 不去清这个标记：CSS 动画在行首次带上该类时播一次，
+      // 若中途移除类，动画会被截断成「闪一下」（实测只显示 2 帧）。
+      if (ids.size) setRevealed((prev) => new Set([...prev, ...ids]))
+    }
     setExpanded(next)
     try {
       localStorage.setItem(storageKey, JSON.stringify([...next]))
@@ -136,6 +164,12 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
     }
   }
   const [dragId, setDragId] = useState<string | null>(null)
+  // 浮层内容：起拖时按 id 从数据里取第一列的单元格，宽度取被拖行的实际宽度
+  const [dragChip, setDragChip] = useState<{ label: ReactNode; width: number } | null>(null)
+  // 拖动中的「松手会发生什么」预览：右移=降为子级、左移=升一级、虚线框=回顶级；被 blockNest 拦下时给原因
+  useDragCursor(!!dragId)
+  // 拖到视口边缘时自动滚动（长表必需）
+  useEdgeAutoScroll(!!dragId, () => scrollRef.current)
   const initialized = useRef(restored.current) // 已有记忆就不再套用「默认全部展开」
   useEffect(() => {
     if (!defaultExpandAll || initialized.current || data.length === 0) return
@@ -144,6 +178,10 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
   }, [data, defaultExpandAll])
 
   const allParents = useMemo(() => collectParents(tree), [tree])
+  // 展开动画：由 commitExpanded 标记「刚露出来的子树」，CSS 负责那一小段淡入+位移。
+  // 收起是瞬间的——表格行没有可过渡的高度容器，硬做会出现行高跳变。
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set())
+
   const toggleNode = (id: string) => {
     const next = new Set(expanded)
     if (next.has(id)) next.delete(id)
@@ -151,6 +189,40 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
     commitExpanded(next)
   }
 
+  const depthOf = (nodes: T[], id: string | null, level = 0): number | undefined => {
+    if (id === null) return level - 1
+    for (const node of nodes) {
+      if (node.id === id) return level
+      const hit = node.children?.length ? depthOf(node.children, id, level + 1) : undefined
+      if (hit !== undefined) return hit
+    }
+    return undefined
+  }
+  const heightOf = (node: T): number => 1 + Math.max(0, ...(node.children ?? []).map(heightOf))
+  const findNode = (nodes: T[], id: string): T | undefined => {
+    for (const node of nodes) {
+      if (node.id === id) return node
+      const hit = node.children?.length ? findNode(node.children, id) : undefined
+      if (hit) return hit
+    }
+    return undefined
+  }
+
+  /** id 的父级：根级节点返回 null，找不到返回 undefined */
+  const parentOf = (nodes: T[], id: string | null): string | null | undefined => {
+    if (id === null) return null
+    const walk = (list: T[], parent: string | null): string | null | undefined => {
+      for (const node of list) {
+        if (node.id === id) return parent
+        if (node.children?.length) {
+          const hit = walk(node.children, node.id)
+          if (hit !== undefined) return hit
+        }
+      }
+      return undefined
+    }
+    return walk(nodes, null)
+  }
   const containsNode = (nodes: T[], ancestor: string, target: string): boolean => {
     for (const node of nodes) {
       if (node.id === ancestor) return !!node.children?.some((child) => child.id === target || containsNode([child], child.id, target))
@@ -158,7 +230,7 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
     }
     return false
   }
-  const moveTree = (nodes: T[], id: string, parentId: string | null): T[] => {
+  const moveTree = (nodes: T[], id: string, parentId: string | null, afterId?: string): T[] => {
     let moved: T | undefined
     const remove = (list: T[]): T[] => list.flatMap((node) => {
       if (node.id === id) { moved = node; return [] }
@@ -166,47 +238,396 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
     })
     const without = remove(nodes)
     if (!moved) return nodes
-    if (parentId === null) return [...without, moved]
-    const append = (list: T[]): T[] => list.map((node) => {
-      if (node.id === parentId) return { ...node, children: [...(node.children ?? []), moved!] }
-      return node.children ? { ...node, children: append(node.children) } : node
+    // afterId 未给=追加到末尾；空串=插到最前；否则插到该同级之后
+    const insertAt = (list: T[]): T[] => {
+      const at = afterId === undefined ? list.length : afterId === '' ? 0 : list.findIndex((n) => n.id === afterId) + 1
+      const copy = [...list]
+      copy.splice(at < 0 ? list.length : at, 0, moved!)
+      return copy
+    }
+    if (parentId === null) return insertAt(without)
+    const descend = (list: T[]): T[] => list.map((node) => {
+      if (node.id === parentId) return { ...node, children: insertAt(node.children ?? []) }
+      return node.children ? { ...node, children: descend(node.children) } : node
     })
-    return append(without)
+    return descend(without)
   }
 
-  const onDragStart = (e: DragStartEvent) => setDragId(String(e.active.id))
-  const onDragEnd = async (e: DragEndEvent) => {
-    setDragId(null)
-    if ((!onReorder && !onMove) || !e.over || e.active.id === e.over.id) return
-    const parentId = parseGroup(e.active.data.current?.sortable?.containerId)
-    const overParent = parseGroup(e.over.data.current?.sortable?.containerId)
-    if (parentId === undefined) return
-    const active = String(e.active.id)
-    const rootDrop = e.over.id === ROOT_DROP_ID
-    const target = rootDrop ? null : String(e.over.id)
-    const targetParent = rootDrop ? null : target
-    if (rootDrop || parentId !== overParent) {
-      if (!onMove || (target && containsNode(tree, active, target))) return
-      setOverride(moveTree(tree, active, targetParent))
-      try {
-        await onMove(active, targetParent)
-      } catch {
-        setOverride(null)
-        toast.error(t('dataTable.reorderFailed'))
+  // ---- 拖动落点：插入线 + 缩进（Notion / Airtable / antd Tree 同一套）----
+  // 线的纵向位置 = 插到哪一行前后，左缩进 = 落成第几级。不再有投放框，也不整行高亮。
+  const [pointer, setPointer] = useState<{ x: number; y: number; startX: number } | null>(null)
+
+  useEffect(() => {
+    if (!dragId) return
+    const track = (ev: PointerEvent) => setPointer((p) => (p ? { ...p, x: ev.clientX, y: ev.clientY } : p))
+    window.addEventListener('pointermove', track, { passive: true })
+    return () => window.removeEventListener('pointermove', track)
+  }, [dragId])
+
+  /** 拖动开始时快照一次行坐标：排序动画会改行位置，实时读 DOM 会「套住自己」来回跳 */
+  type RowBox = { top: number; bottom: number; left: number; right: number; handleLeft: number }
+  const [rects, setRects] = useState<Map<string, RowBox>>(() => new Map())
+  // 起拖后内容层被滚走多少：快照坐标是起拖那一刻的屏幕坐标，落点命中要按这个位移换算回去，
+  // 否则长树一旦触发边缘自动滚动，指针还停在原处、行已经跑走，落点就指错行。
+  // 直接量内容层的屏幕位置，不去猜「哪个元素在滚」：任何祖先滚动（含嵌套滚动、虚拟滚动）都会让它移动。
+  const [scrollShift, setScrollShift] = useState({ x: 0, y: 0 })
+  const anchorRect = useRef<{ left: number; top: number } | null>(null)
+  const contentEl = () => rootRef.current?.querySelector('table') ?? rootRef.current
+
+  const syncShift = () => {
+    const base = anchorRect.current
+    const el = contentEl()
+    if (!base || !el) return
+    const r = el.getBoundingClientRect()
+    const x = Math.round(base.left - r.left)
+    const y = Math.round(base.top - r.top)
+    setScrollShift((prev) => (prev.x === x && prev.y === y ? prev : { x, y }))
+  }
+
+  const snapshotRects = () => {
+    const next = new Map<string, RowBox>()
+    for (const el of document.querySelectorAll<HTMLElement>('[data-sortable-id]')) {
+      const id = el.dataset.sortableId
+      if (!id) continue
+      const r = el.getBoundingClientRect()
+      const handle = el.querySelector<HTMLElement>('button[aria-label]')?.getBoundingClientRect()
+      next.set(id, { top: r.top, bottom: r.bottom, left: r.left, right: r.right, handleLeft: handle?.left ?? r.left + 8 })
+    }
+    setRects(next)
+    const r = contentEl()?.getBoundingClientRect()
+    anchorRect.current = r ? { left: r.left, top: r.top } : null
+    setScrollShift({ x: 0, y: 0 })
+  }
+
+  useEffect(() => {
+    if (!dragId) return
+    let raf = 0
+    // scroll 不冒泡，用捕获阶段收所有祖先的滚动（含边缘自动滚动写 scrollTop 触发的那次）
+    const onScroll = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(syncShift)
+    }
+    window.addEventListener('scroll', onScroll, true)
+    return () => {
+      window.removeEventListener('scroll', onScroll, true)
+      cancelAnimationFrame(raf)
+    }
+    // syncShift 只读 ref 和 setState，闭包过期也无妨
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dragId])
+
+  /** 某节点（连着它已展开的后代）最后一行的底边 */
+  const subtreeBottom = (id: string) => {
+    const node = findNode(tree, id)
+    if (!node) return null
+    const deepest = (n: T): T => (isOpen(n) && n.children?.length ? deepest(n.children[n.children.length - 1]) : n)
+    return rects.get(deepest(node).id)?.bottom ?? null
+  }
+
+  /** 某个父级子树最后一行的底边：append 进去时会落在它下面（用快照坐标） */
+  const appendAnchor = (parentId: string | null) => {
+    const list = parentId === null ? tree : (findNode(tree, parentId)?.children ?? [])
+    if (!list.length) return null
+    return subtreeBottom(list[list.length - 1].id)
+  }
+
+  type DropPlan = {
+    y: number
+    left: number
+    width: number
+    mode: 'reorder' | 'move' | 'blocked'
+    parentId: string | null
+    afterId?: string
+    edge?: 'before' | 'after'
+    overId: string
+    /** 落点所在的层级（0=顶级），用于在指示器上直接标出"会放到第几级" */
+    depth: number
+    reason?: string
+  }
+
+  const drop = useMemo<DropPlan | null>(() => {
+    if (!dragId || !pointer || rects.size === 0 || (!onMove && !onReorder)) return null
+    const active = dragId
+    const activeNode = findNode(tree, active)
+    if (!activeNode) return null
+    // 快照坐标是起拖那一刻的屏幕坐标：滚了多少就补多少，指针才和行对得上
+    const pointY = pointer.y + scrollShift.y
+
+    // 指针落在谁的快照行里（跳过自己；越过首尾时贴到首行/末行）
+    let overId: string | null = null
+    let box: RowBox | null = null
+    for (const [id, r] of rects) {
+      if (id === active) continue
+      if (pointY >= r.top && pointY <= r.bottom) {
+        overId = id
+        box = r
+        break
       }
+    }
+    if (!overId) {
+      // 落在行与行之间的空隙（表格行有 padding）：取纵向最近的一行，而不是"贴到末行"——
+      // 后者会让指针一进空隙目标就跳到表格底部，手感就是"拖不动/乱跳"。
+      const entries = [...rects.entries()].filter(([id]) => id !== active)
+      if (!entries.length) return null
+      const mid = (r: RowBox) => (r.top + r.bottom) / 2
+      entries.sort((a, b) => Math.abs(pointY - mid(a[1])) - Math.abs(pointY - mid(b[1])))
+      const pick = entries[0]
+      overId = pick[0]
+      box = pick[1]
+    }
+    const overNode = findNode(tree, overId)
+    if (!overNode || !box || containsNode(tree, active, overId)) return null
+    const dx = pointer.x - pointer.startX
+    const activeParent = parentOf(tree, active) ?? null
+    const overParent = parentOf(tree, overId) ?? null
+    const firstHandle = rects.values().next().value?.handleLeft ?? box.left + 8
+
+    const plan = (o: {
+      y: number
+      indentBase: number | null
+      depth: number
+      mode: DropPlan['mode']
+      parentId: string | null
+      afterId?: string
+      edge?: 'before' | 'after'
+      reason?: string
+    }): DropPlan => {
+      const left = (o.indentBase ?? firstHandle) + DROP_LINE_INSET + Math.max(0, o.depth) * INDENT_STEP
+      return {
+        y: o.y,
+        left,
+        width: Math.max(120, box!.right - left - 8),
+        mode: o.mode,
+        parentId: o.parentId,
+        afterId: o.afterId,
+        edge: o.edge,
+        overId: overId!,
+        depth: o.depth,
+        reason: o.reason,
+      }
+    }
+    const siblingsOf = (pid: string | null): T[] => (pid === null ? tree : (findNode(tree, pid)?.children ?? []))
+    /** 插到 overId 前/后：before 要取它的前一个同级，空串表示插到最前 */
+    const afterIdAt = (edge: 'before' | 'after', pid: string | null): string => {
+      if (edge === 'after') return overId
+      const list = siblingsOf(pid)
+      const idx = list.findIndex((n) => n.id === overId)
+      return idx > 0 ? list[idx - 1].id : ''
+    }
+
+    if (dx > NEST_OFFSET && onMove) {
+      // 挂到悬停行下面：落在它最后一个子节点之后（没有子节点就插到最前）
+      const depth = (depthOf(tree, overId) ?? 0) + 1
+      const kids = overNode.children ?? []
+      const afterId = kids.length ? kids[kids.length - 1].id : ''
+      const y = appendAnchor(overId) ?? box.bottom
+      if (maxDepth && depth + heightOf(activeNode) - 1 > maxDepth) {
+        return plan({ y, indentBase: box.handleLeft, depth, mode: 'blocked', parentId: overId, afterId, reason: 'dataTable.maxDepthReached' })
+      }
+      const reason = blockNest?.(activeNode, overNode) ?? null
+      return plan({ y, indentBase: box.handleLeft, depth, mode: reason ? 'blocked' : 'move', parentId: overId, afterId, reason: reason ?? undefined })
+    }
+    if (dx < -NEST_OFFSET && onMove && activeParent !== null) {
+      // 往左拖过几档缩进就升几级：一次拖拽能从第 3 级直接回到第 1 级，
+      // 落点插到升上去那一级的祖先之后，位置精确，不是甩到祖父末尾。
+      const activeDepth = depthOf(tree, active) ?? 0
+      const ancestors: string[] = []
+      let cur: string = active
+      for (let i = 0; i < activeDepth; i++) {
+        const p = parentOf(tree, cur)
+        if (p === null || p === undefined) break
+        ancestors.push(p)
+        cur = p
+      }
+      if (!ancestors.length) return null
+      const levels = Math.min(ancestors.length, 1 + Math.floor((-dx - NEST_OFFSET) / INDENT_STEP))
+      const afterId = ancestors[levels - 1] as string
+      const parentId = levels < ancestors.length ? (ancestors[levels] ?? null) : null
+      const y = subtreeBottom(afterId)
+      if (y === null) return null
+      const rootReason = parentId === null ? (blockNest?.(activeNode, null) ?? null) : null
+      return plan({
+        y,
+        indentBase: parentId === null ? null : (rects.get(parentId)?.handleLeft ?? null),
+        depth: parentId === null ? 0 : (depthOf(tree, parentId) ?? 0) + 1,
+        mode: rootReason ? 'blocked' : 'move',
+        parentId,
+        afterId,
+        reason: rootReason ?? undefined,
+      })
+    }
+    const edge = pointY < box.top + (box.bottom - box.top) / 2 ? 'before' : 'after'
+    if (overParent === activeParent) {
+      return plan({
+        y: edge === 'before' ? box.top : box.bottom,
+        indentBase: box.handleLeft,
+        depth: depthOf(tree, overId) ?? 0,
+        mode: 'reorder',
+        parentId: overParent,
+        edge,
+        afterId: afterIdAt(edge, overParent),
+      })
+    }
+    // 跨组但没横向位移：插到悬停行的前/后（同样是位置精确，不是追加到组尾）
+    if (!onMove) return null
+    const groupReason = overParent === null ? (blockNest?.(activeNode, null) ?? null) : null
+    return plan({
+      y: edge === 'before' ? box.top : box.bottom,
+      indentBase: box.handleLeft,
+      depth: depthOf(tree, overId) ?? 0,
+      mode: groupReason ? 'blocked' : 'move',
+      parentId: overParent,
+      afterId: afterIdAt(edge, overParent),
+      edge,
+      reason: groupReason ?? undefined,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dragId, pointer, rects, scrollShift, tree, expanded, onMove, onReorder, blockNest, maxDepth])
+
+  const onDragStart = (e: DragStartEvent) => {
+    const id = String(e.active.id)
+    setDragId(id)
+    const ae = e.activatorEvent as PointerEvent | undefined
+    setPointer({ x: ae?.clientX ?? 0, y: ae?.clientY ?? 0, startX: ae?.clientX ?? 0 })
+    snapshotRects()
+    const node = findNode(tree, id)
+    const first = columns[0]
+    setDragChip({
+      label: node && first ? renderCell(first, node, 0) : null,
+      width: Math.round(e.active.rect.current.initial?.width ?? 0),
+    })
+  }
+  const onDragCancel = () => {
+    setDragId(null)
+    setDragChip(null)
+    setPointer(null)
+  }
+
+  const moveTo = async (id: string, parentId: string | null, afterId?: string) => {
+    if (!onMove) return
+    if (parentId !== null) commitExpanded(new Set(expanded).add(parentId))
+    setOverride(moveTree(tree, id, parentId, afterId))
+    try {
+      await onMove(id, parentId, afterId)
+    } catch {
+      setOverride(null)
+      toast.error(t('dataTable.reorderFailed'))
+    }
+  }
+
+  // ---- 键盘重排：拖拽不稳时的确定路径（Notion / Linear 都提供）----
+  // 只用 Alt 组合键：不劫持 Tab（那是焦点导航），也不和 dnd-kit 的「空格起拖 + 方向键移动」冲突。
+  const nudgeRow = async (id: string, delta: -1 | 1) => {
+    if (!onReorder) return
+    const pid = parentOf(tree, id) ?? null
+    const list = siblingsOf(tree, pid)
+    if (!list) return
+    const i = list.findIndex((n) => n.id === id)
+    const j = i + delta
+    if (i < 0 || j < 0 || j >= list.length) return
+    const ids = list.map((n) => n.id)
+    const [moved] = ids.splice(i, 1)
+    ids.splice(j, 0, moved)
+    setOverride(reorderTree(tree, pid, ids))
+    try {
+      await onReorder(pid, ids)
+    } catch {
+      setOverride(null)
+      toast.error(t('dataTable.reorderFailed'))
+    }
+  }
+
+  /** 降级：成为上一个同级节点的最后一个子节点（没有上一个同级就什么都不做） */
+  const indentRow = async (id: string) => {
+    if (!onMove) return
+    const node = findNode(tree, id)
+    const pid = parentOf(tree, id) ?? null
+    const list = siblingsOf(tree, pid)
+    if (!node || !list) return
+    const i = list.findIndex((n) => n.id === id)
+    if (i <= 0) return
+    const prev = list[i - 1]
+    if (!prev) return
+    if (maxDepth && (depthOf(tree, prev.id) ?? 0) + 1 + heightOf(node) - 1 > maxDepth) {
+      toast.error(t('dataTable.maxDepthReached', { count: maxDepth }))
+      return
+    }
+    const reason = blockNest?.(node, prev)
+    if (reason) {
+      toast.error(t(reason, { count: maxDepth }))
+      return
+    }
+    const kids = prev.children ?? []
+    await moveTo(id, prev.id, kids.length ? kids[kids.length - 1].id : '')
+  }
+
+  /** 升级：插到原父级之后（位置精确，不是甩到祖父末尾） */
+  const outdentRow = async (id: string) => {
+    if (!onMove) return
+    const pid = parentOf(tree, id) ?? null
+    if (pid === null) return
+    const grand = parentOf(tree, pid) ?? null
+    if (grand === null) {
+      const node = findNode(tree, id)
+      const reason = node ? (blockNest?.(node, null) ?? null) : null
+      if (reason) {
+        toast.error(t(reason, { count: maxDepth }))
+        return
+      }
+    }
+    await moveTo(id, grand, pid)
+  }
+
+  const onRowKeyDown = (e: React.KeyboardEvent, id: string) => {
+    if (!e.altKey) return
+    if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      void nudgeRow(id, -1)
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      void nudgeRow(id, 1)
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      void indentRow(id)
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      void outdentRow(id)
+    }
+  }
+
+  const onDragEnd = async (e: DragEndEvent) => {
+    const active = String(e.active.id)
+    const activeNode = findNode(tree, active)
+    const plan = drop
+    setDragId(null)
+    setDragChip(null)
+    setPointer(null)
+    if (!activeNode) return
+
+    if (plan?.mode === 'blocked') {
+      toast.error(t(plan.reason ?? 'dataTable.nestBlocked', { count: maxDepth }))
+      return
+    }
+    if (plan?.mode === 'move') {
+      await moveTo(active, plan.parentId, plan.afterId)
       return
     }
     if (!onReorder) return
+    // 键盘拖动没有指针：退回按 over 做同组排序
+    const overId = plan?.overId ?? (e.over ? String(e.over.id) : null)
+    if (!overId) return
+    const parentId = parentOf(tree, overId) ?? null
+    // 跨父级只能靠 onMove 表达：没有 onMove 时不能把外来的 id 塞进别组的排序请求（服务端必 409）
+    if (parentId !== (parentOf(tree, active) ?? null)) return
     const list = siblingsOf(tree, parentId)
     if (!list) return
-    const ids = list.map((n) => n.id)
-    const from = ids.indexOf(String(e.active.id))
-    const to = ids.indexOf(String(e.over.id))
-    if (from < 0 || to < 0) return
-    const ordered = arrayMove(ids, from, to)
-    setOverride(reorderTree(tree, parentId, ordered))
+    const ids = list.map((n) => n.id).filter((id) => id !== active)
+    const idx = ids.indexOf(overId)
+    if (idx < 0) return
+    ids.splice(plan?.edge === 'before' ? idx : idx + 1, 0, active)
+    setOverride(reorderTree(tree, parentId, ids))
     try {
-      await onReorder(parentId, ordered)
+      await onReorder(parentId, ids)
     } catch {
       setOverride(null)
       toast.error(t('dataTable.reorderFailed'))
@@ -224,7 +645,8 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
         }
       : {}
 
-  const isOpen = (n: T) => !!n.children?.length && (forceExpandAll || expanded.has(n.id)) && dragId !== n.id
+  // 起拖时不收起被拖节点的子树：整表会在抓起的瞬间向上重排，目标位置从指针底下跑掉——
+  // 这是树形表拖动「发涩/乱跳」的主因。布局保持稳定，只有被拖行压暗。
 
   const renderToggle = (node: T, big?: boolean) => {
     const size = big ? 'h-9 w-9' : 'h-8 w-8'
@@ -243,16 +665,21 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
           toggleNode(node.id)
         }}
       >
-        {open ? (
-          <ChevronDown className="h-4 w-4" aria-hidden="true" />
-        ) : (
-          <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-        )}
+        <ChevronRight
+          className={cn(
+            'h-4 w-4 transition-transform duration-150 motion-reduce:transition-none rtl:rotate-180',
+            open ? 'rotate-90 rtl:rotate-90' : 'rotate-0 rtl:rotate-180',
+          )}
+          aria-hidden="true"
+        />
       </Button>
     )
   }
 
   const colSpan = visibleColumns.length + (onReorder ? 1 : 0) + (rowActions ? 1 : 0)
+  // 只有表格真的横向溢出时才吸附操作列
+  const { ref: scrollRef, overflowing } = useOverflowX<HTMLDivElement>()
+  const pinActions = overflowing && !!rowActions
   const empty = !loading && tree.length === 0
 
   const wrapGroup = (parentId: string | null, nodes: T[], content: ReactNode) =>
@@ -268,22 +695,58 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
       content
     )
 
+  // dnd-kit 自带的播报是硬编码英文；用行号重新播报，避免中文界面里给读屏用户念英文 ID
+  const flatIds = useMemo(() => {
+    const out: string[] = []
+    const walk = (nodes: T[]) => nodes.forEach((n) => { out.push(n.id); if (n.children?.length) walk(n.children) })
+    walk(tree)
+    return out
+  }, [tree])
+  const rowno = (id: unknown) => Math.max(1, flatIds.indexOf(String(id)) + 1)
+  const a11y = useMemo(
+    () => ({
+      announcements: {
+        onDragStart: ({ active }: { active: { id: string | number } }) => t('dataTable.a11y.picked', { row: rowno(active.id) }),
+        onDragOver: ({ active, over }: { active: { id: string | number }; over: { id: string | number } | null }) =>
+          over ? t('dataTable.a11y.over', { row: rowno(active.id), target: rowno(over.id) }) : t('dataTable.a11y.overEmpty', { row: rowno(active.id) }),
+        onDragEnd: ({ active, over }: { active: { id: string | number }; over: { id: string | number } | null }) => {
+          if (!over) return t('dataTable.a11y.droppedEmpty', { row: rowno(active.id) })
+          // 被规则拦下的这次拖放并没有生效，别对着读屏用户说「已放到第 N 行」
+          const a = findNode(tree, String(active.id))
+          const tgt = findNode(tree, String(over.id))
+          const reason = a && tgt ? blockNest?.(a, tgt) ?? null : null
+          return reason ? t(reason) : t('dataTable.a11y.dropped', { row: rowno(active.id), target: rowno(over.id) })
+        },
+        onDragCancel: ({ active }: { active: { id: string | number } }) => t('dataTable.a11y.cancelled', { row: rowno(active.id) }),
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, flatIds, tree, blockNest],
+  )
+
   const renderRows = (nodes: T[], parentId: string | null, depth: number): ReactNode =>
     wrapGroup(
       parentId,
       nodes,
       nodes.map((node, index) => {
+        // 有拖动列时缩进加在拖动列上：箭头/名称自然跟随，层级一眼可见
+        const indent = INDENT[Math.min(depth, INDENT.length - 1)]
         const cells = (
           <>
             {onReorder ? (
+              // 把手也按深度缩进（用 padding 而非单元格宽度，避免把后面的列整体推走）
               <TableCell className="w-14 py-0">
-                <SortableHandle />
+                <div className={indent}>
+                  <span className="inline-flex" onKeyDown={(e) => onRowKeyDown(e, node.id)}>
+                    <SortableHandle />
+                  </span>
+                </div>
               </TableCell>
             ) : null}
             {visibleColumns.map((c, ci) => (
               <TableCell key={c.key} className={cn('whitespace-nowrap', alignClass(c.align))}>
                 {ci === 0 ? (
-                  <div className={cn('flex items-center gap-1', INDENT[Math.min(depth, INDENT.length - 1)])}>
+                  <div className={cn('flex items-center gap-1', indent)}>
                     {renderToggle(node)}
                     <div className="min-w-0">{renderCell(c, node, index)}</div>
                   </div>
@@ -293,7 +756,14 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
               </TableCell>
             ))}
             {rowActions ? (
-              <TableCell className="whitespace-nowrap text-end" onClick={(e) => e.stopPropagation()}>
+              <TableCell
+                className={cn(
+                  'whitespace-nowrap text-end',
+                  pinActions &&
+                    'sticky end-0 z-10 bg-card shadow-[inset_1px_0_0_hsl(var(--border))] group-hover:bg-muted',
+                )}
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="flex items-center justify-end gap-1">{rowActions(node)}</div>
               </TableCell>
             ) : null}
@@ -302,11 +772,11 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
         return (
           <Fragment key={node.id}>
             {onReorder ? (
-              <SortableItem id={node.id} as="tr" className={cn(onRowClick && 'cursor-pointer')} {...clickProps(node)}>
+              <SortableItem id={node.id} as="tr" className={cn('group', onRowClick && 'cursor-pointer', revealed.has(node.id) && 'tree-row-in')} {...clickProps(node)}>
                 {cells}
               </SortableItem>
             ) : (
-              <TableRow className={cn(onRowClick && 'cursor-pointer')} {...clickProps(node)}>
+              <TableRow className={cn('group', onRowClick && 'cursor-pointer', revealed.has(node.id) && 'tree-row-in')} {...clickProps(node)}>
                 {cells}
               </TableRow>
             )}
@@ -318,7 +788,9 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
 
   const desktop = (
     <div className="card-edge overflow-hidden rounded-xl border border-border bg-card">
-      <Table>
+      {/* 列多时横向滚动，不许把最后一列（操作）裁掉 */}
+      <div ref={scrollRef} className="overflow-x-auto">
+        <Table>
         <TableHeader>
           <TableRow>
             {onReorder ? (
@@ -335,7 +807,17 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
                 {c.title}
               </TableHead>
             ))}
-            {rowActions ? <TableHead className="text-end">{t('common.actions')}</TableHead> : null}
+            {rowActions ? (
+              // 操作列吸在右侧：宽表格横向滚动时也始终可见
+              <TableHead
+                className={cn(
+                  'text-end',
+                  pinActions && 'sticky end-0 z-20 bg-muted shadow-[inset_1px_0_0_hsl(var(--border))]',
+                )}
+              >
+                {t('common.actions')}
+              </TableHead>
+            ) : null}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -360,6 +842,7 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
           {!loading ? renderRows(tree, null, 0) : null}
         </TableBody>
       </Table>
+      </div>
     </div>
   )
 
@@ -370,11 +853,12 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
       nodes.map((node, index) => {
         const card = (
           <div
-            className={
+            className={cn(
               dense
                 ? 'rounded-lg border border-border bg-card px-2 py-1 transition-colors hover:bg-muted/50'
-                : 'card-edge rounded-xl border border-border bg-card px-3 py-2.5'
-            }
+                : 'card-edge rounded-xl border border-border bg-card px-3 py-2.5',
+              revealed.has(node.id) && 'tree-row-in',
+            )}
           >
             <MobileCardContent
               dense={dense}
@@ -384,7 +868,11 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
               onClick={onRowClick ? () => onRowClick(node) : undefined}
               leading={
                 <>
-                  {onReorder ? <SortableHandle /> : null}
+                  {onReorder ? (
+                    <span className="inline-flex" onKeyDown={(e) => onRowKeyDown(e, node.id)}>
+                      <SortableHandle />
+                    </span>
+                  ) : null}
                   {renderToggle(node, true)}
                 </>
               }
@@ -438,14 +926,11 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{toolbar}</div>
         <div className="flex items-center gap-1.5 md:gap-2">
           {allParents.length > 0 ? (
-            <>
-              <Button type="button" variant="outline" size="sm" onClick={() => commitExpanded(new Set(allParents))}>
-                {t('dataTable.expandAll')}
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => commitExpanded(new Set())}>
-                {t('dataTable.collapseAll')}
-              </Button>
-            </>
+            <ExpandAllToggle
+              ids={allParents}
+              expanded={forceExpandAll ? new Set(allParents) : expanded}
+              onChange={commitExpanded}
+            />
           ) : null}
           {columnSettingsKey && !isMobile ? (
             <ColumnSettings columns={columns} hidden={hidden} onToggle={toggle} onReset={reset} />
@@ -456,14 +941,72 @@ export function TreeTable<T extends { id: string; children?: T[] }>({
       {(onReorder || onMove) ? (
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCenter}
-          modifiers={[restrictToVertical]}
+          collisionDetection={pointerFirstCollision}
+          modifiers={[dampX]}
+          accessibility={a11y}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
-          onDragCancel={() => setDragId(null)}
+          onDragCancel={onDragCancel}
         >
-          {onMove ? <RootDropZone /> : null}
           {list}
+          {/* 浮层挂到 body：页面里任何带 transform 的祖先都会让 position:fixed 改按它计算，
+              表现就是拖拽时浮层离指针很远（偏一个侧栏/顶栏的距离）。 */}
+          {createPortal(
+            <DragOverlay dropAnimation={null}>
+              {dragChip?.label ? <DragChip width={dragChip.width}>{dragChip.label}</DragChip> : null}
+            </DragOverlay>,
+            document.body,
+          )}
+          {dragId && drop
+            ? createPortal(
+                <div
+                  data-drop-line="1"
+                  className="pointer-events-none fixed z-[60]"
+                  style={{ left: drop.left - scrollShift.x, top: drop.y - 1 - scrollShift.y, width: drop.width }}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {/* 落位线：3px + 外发光；两端各一个大圆点，被拖的浮层盖住一端时另一端仍能看见。
+                      右侧再标一句「会放到第几级」——树形拖拽最容易搞不清的就是落点的层级。 */}
+                  <div
+                    className={cn(
+                      'relative h-[3px] rounded-full',
+                      drop.mode === 'blocked'
+                        ? 'bg-destructive shadow-[0_0_10px_rgba(220,38,38,0.45)]'
+                        : 'bg-primary shadow-[0_0_10px_rgba(46,52,234,0.45)]',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'absolute -start-2 -top-[5px] size-[13px] rounded-full ring-2 ring-background',
+                        drop.mode === 'blocked' ? 'bg-destructive' : 'bg-primary',
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        'absolute -end-2 -top-[5px] size-[13px] rounded-full ring-2 ring-background',
+                        drop.mode === 'blocked' ? 'bg-destructive' : 'bg-primary',
+                      )}
+                    />
+                    {/* 落点层级一律标出来（顶级也标「第 1 级」）：树形拖拽最容易搞不清的就是会落到第几级 */}
+                    <span
+                      className={cn(
+                        'absolute start-4 -top-[11px] whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium shadow-sm',
+                        drop.mode === 'blocked'
+                          ? 'bg-destructive text-white'
+                          : 'bg-primary text-primary-foreground',
+                      )}
+                    >
+                      {t('dataTable.dropLevel', { level: drop.depth + 1 })}
+                    </span>
+                  </div>
+                  {drop.mode === 'blocked' && drop.reason ? (
+                    <div className="mt-1 text-xs font-medium text-destructive">{t(drop.reason, { count: maxDepth })}</div>
+                  ) : null}
+                </div>,
+                document.body,
+              )
+            : null}
         </DndContext>
       ) : (
         list

@@ -8,11 +8,14 @@ import (
 	"io"
 	"os"
 	"os/user"
+	"sort"
 	"strings"
 
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
+	"nextMall--git/core/cache"
+	"nextMall--git/core/cluster"
 	"nextMall--git/core/database"
 	"nextMall--git/core/migrate"
 	"nextMall--git/core/seed"
@@ -27,11 +30,27 @@ func (a *App) migrator(db *gorm.DB) (*migrate.Runner, error) {
 	if err != nil {
 		return nil, err
 	}
-	st, err := migrate.NewGormStore(db)
+	extra := a.migSources
+	if len(database.TenantDatabases(db)) > 0 {
+		// framework 控制面只在平台库迁移；业务迁移在每个租户库独立记录。
+		srcs = srcs[:1]
+		extra = nil
+		for _, src := range a.migSources {
+			switch src.Target {
+			case migrate.TargetPlatform:
+				extra = append(extra, src)
+			case migrate.TargetTenant:
+				// Each tenant receives this source through tenantMigrators.
+			default:
+				return nil, fmt.Errorf("database: migration source %s requires an explicit platform or tenant target", src.Scope)
+			}
+		}
+	}
+	st, err := migrate.NewGormStore(database.Platform(db))
 	if err != nil {
 		return nil, err
 	}
-	return migrate.NewRunner(st, a.log.Sugar(), append(srcs, a.migSources...)...), nil
+	return migrate.NewRunner(st, a.log.Sugar(), append(srcs, extra...)...), nil
 }
 
 // runMigrations 是初始化向导 / init 用的迁移入口（setup.Hooks.Migrate）：自己拿锁，执行全部待迁移文件。
@@ -45,6 +64,57 @@ func (a *App) runMigrations(db *gorm.DB) error {
 		return err
 	}
 	a.logApplied(res)
+	return a.migrateTenants(db, a.cfg.Database.Isolation.AutoMigrate)
+}
+
+func (a *App) tenantMigrators(db *gorm.DB) ([]*migrate.Runner, []string, error) {
+	pools := database.TenantDatabases(db)
+	var ids []string
+	for id := range pools {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	if len(ids) == 0 {
+		return nil, nil, nil
+	}
+	_, business, err := migrate.Roots()
+	if err != nil {
+		return nil, nil, err
+	}
+	var runners []*migrate.Runner
+	sources := []migrate.Source{{Scope: migrate.ScopeBusiness, Root: business, Target: migrate.TargetTenant}}
+	for _, src := range a.migSources {
+		if src.Target == migrate.TargetTenant {
+			sources = append(sources, src)
+		}
+	}
+	for _, id := range ids {
+		st, err := migrate.NewGormStore(pools[id])
+		if err != nil {
+			return nil, nil, fmt.Errorf("tenant %s migration: %w", id, err)
+		}
+		runners = append(runners, migrate.NewRunner(st, a.log.Sugar(), sources...))
+	}
+	return runners, ids, nil
+}
+
+func (a *App) migrateTenants(db *gorm.DB, auto bool) error {
+	runners, ids, err := a.tenantMigrators(db)
+	if err != nil {
+		return err
+	}
+	for i, rn := range runners {
+		err := rn.Exclusive(func() error {
+			res, e := rn.Startup(auto)
+			if e == nil {
+				a.logApplied(res)
+			}
+			return e
+		})
+		if err != nil {
+			return fmt.Errorf("tenant %s migration: %w", ids[i], err)
+		}
+	}
 	return nil
 }
 
@@ -84,13 +154,17 @@ func (a *App) prepareData(db *gorm.DB) error {
 	if n := rep.Menus(); n > 0 {
 		a.log.Info(fmt.Sprintf("新增 %d 个菜单，请到角色管理分配", n))
 	}
+	// 结构对账每次都打一行（含「修正 0 项」）：空操作与「这段代码没跑」必须能区分。
+	if checked, fixed := rep.Reconciled(); checked > 0 {
+		a.log.Info(fmt.Sprintf("菜单结构对账：检查 %d 项，修正 %d 项", checked, fixed))
+	}
 	if sk := rep.Skipped(); len(sk) > 0 {
 		a.log.Warn("部分出厂菜单的父节点不存在，已跳过", zap.Strings("menus", sk))
 	}
 	if len(res.Applied) == 0 && rep.Menus() == 0 {
 		a.log.Info("迁移与种子已是最新")
 	}
-	return nil
+	return a.migrateTenants(db, a.cfg.App.AutoMigrate && a.cfg.Database.Isolation.AutoMigrate)
 }
 
 // seedStartup 依次运行实现了 StartupSeeder 的模块种子。
@@ -106,6 +180,7 @@ func (a *App) seedStartup(db *gorm.DB, rep *seed.Report) error {
 
 // MigrateOptions 是 `nexadmin-server migrate` 的选项。
 type MigrateOptions struct {
+	Tenant      string    // empty: all; platform: control plane; otherwise one configured tenant ID
 	Status      bool      // 列出各 scope 已执行 / 待执行文件与 checksum 异常
 	DryRun      bool      // 只列出将执行的文件，不改库
 	MarkApplied string    // <scope>/<文件名>：不执行 SQL，手工标记为已执行
@@ -164,7 +239,22 @@ func (a *App) Migrate(o MigrateOptions, out io.Writer) error {
 		fmt.Fprintln(out, "系统尚未初始化，无需迁移（初始化向导 / init 会自动建表）")
 		return nil
 	}
-	if err := idgen.Init(int64(a.cfg.Database.NodeID)); err != nil {
+	if a.cfg.Database.NodeID < 0 {
+		// 自动选号：迁移也会生成雪花 ID，需要真实 node_id。走共享缓存抢号（见 buildFull）。
+		// 一次性进程不显式释放租约：进程退出后 TTL（30s）自然过期，避免迁移中段被别的实例抢走同号。
+		ch, err := cache.New(a.cfg.Cache)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = ch.Close() }()
+		var node int
+		if _, node, err = cluster.AcquireAutoNodeLease(context.Background(), ch, log); err != nil {
+			return err
+		}
+		if err := idgen.Init(int64(node)); err != nil {
+			return err
+		}
+	} else if err := idgen.Init(int64(a.cfg.Database.NodeID)); err != nil {
 		return err
 	}
 	db, err := database.Open(a.cfg.Database)
@@ -176,6 +266,40 @@ func (a *App) Migrate(o MigrateOptions, out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	runners, ids, err := a.tenantMigrators(db)
+	if err != nil {
+		return err
+	}
+	if len(ids) > 0 && o.Tenant == "" && (o.MarkApplied != "" || o.Unmark != "") {
+		return errors.New("独立库手工迁移标记必须指定 --tenant platform 或具体租户 ID")
+	}
+	if o.Tenant != "" && o.Tenant != "platform" {
+		found := false
+		for _, id := range ids {
+			found = found || id == o.Tenant
+		}
+		if !found {
+			return errors.New("--tenant 必须为 platform 或已配置的规范租户 ID")
+		}
+	}
+	if o.Tenant == "" || o.Tenant == "platform" {
+		if err := runMigrationCommand(rn, o, out); err != nil {
+			return err
+		}
+	}
+	for i, tr := range runners {
+		if o.Tenant != "" && o.Tenant != ids[i] {
+			continue
+		}
+		fmt.Fprintf(out, "租户 %s:\n", ids[i])
+		if err := runMigrationCommand(tr, o, out); err != nil {
+			return fmt.Errorf("tenant %s: %w", ids[i], err)
+		}
+	}
+	return nil
+}
+
+func runMigrationCommand(rn *migrate.Runner, o MigrateOptions, out io.Writer) error {
 	switch {
 	case o.MarkApplied != "" && o.Unmark != "":
 		return errors.New("--mark-applied 与 --unmark 不能同时使用")

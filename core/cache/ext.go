@@ -3,8 +3,10 @@ package cache
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
+	"math/rand/v2"
 	"time"
 )
 
@@ -22,6 +24,59 @@ type Lease interface {
 }
 
 var errLeaseTTL = fmt.Errorf("cache: lease TTL must be positive")
+
+// ErrLeaseContention 表示乐观并发更新（WATCH/MULTI）被反复打断，超过 maxLeaseTries 次仍没提交。调用方应当把它当作“稍后重试”。
+var ErrLeaseContention = errors.New("cache: lease update contended too long, giving up")
+
+const (
+	maxLeaseTries    = 20
+	leaseBackoffBase = 2 * time.Millisecond
+	leaseBackoffMax  = 100 * time.Millisecond
+)
+
+// leaseBackoff 返回第 attempt 次（从 0 起）冲突之后的等待：指数增长到上限，再取 [d/2, d) 的随机值打散热点 key 上的竞争者。
+func leaseBackoff(attempt int) time.Duration {
+	d := leaseBackoffBase
+	for i := 0; i < attempt && d < leaseBackoffMax; i++ {
+		d *= 2
+	}
+	if d > leaseBackoffMax {
+		d = leaseBackoffMax
+	}
+	return d/2 + time.Duration(rand.Int64N(int64(d/2)+1))
+}
+
+// leaseSleep 可被测试替换。
+var leaseSleep = func(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
+}
+
+// retryOptimistic 反复执行 once 直到它不再报告冲突：最多 maxLeaseTries 次，冲突之间指数退避并带抖动，
+// ctx 取消立即返回。耗尽次数返回 ErrLeaseContention。
+func retryOptimistic(ctx context.Context, once func() error, conflict func(error) bool) error {
+	for attempt := 0; ; attempt++ {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		err := once()
+		if !conflict(err) {
+			return err
+		}
+		if attempt+1 >= maxLeaseTries {
+			return ErrLeaseContention
+		}
+		if err := leaseSleep(ctx, leaseBackoff(attempt)); err != nil {
+			return err
+		}
+	}
+}
 
 func updateLeaseData(raw string, update func(map[string]LeaseEntry) error) (string, error) {
 	entries := map[string]LeaseEntry{}
@@ -73,6 +128,11 @@ type Locker interface {
 
 // CompareSwapper replaces only an existing matching value, preserving expiry.
 // Missing or expired keys must never be recreated.
+//
+// 统一语义（memory 与 redis 必须一致）：
+//   - key 必须存在、未过期，且当前值等于 old，才替换为 next 并返回 true；否则不改动并返回 false。
+//   - 保留原有存活时间：有 TTL 的保持剩余 TTL，没有 TTL 的保持没有 TTL（不会被意外加上或抹掉过期）。
+//   - 不会创建不存在或已过期的 key。
 type CompareSwapper interface {
 	CompareAndSwap(context.Context, string, string, string) (bool, error)
 }

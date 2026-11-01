@@ -7,13 +7,14 @@ import { useConfirm } from '@/framework/components/ConfirmDialog'
 import { DataTable } from '@/framework/components/DataTable'
 import { FilterBar } from '@/framework/components/FilterBar'
 import { PageContainer, PageHeader } from '@/framework/components/PageHeader'
+import { Segmented } from '@/framework/components/Segmented'
 import type { Column } from '@/framework/components/table/types'
 import { usePageLive, useRefreshOnResume } from '@/framework/hooks/use-page-active'
 import { Badge, type BadgeProps } from '@/framework/ui/badge'
 import { Button } from '@/framework/ui/button'
-import { Label } from '@/framework/ui/label'
 import { Progress } from '@/framework/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/framework/ui/select'
+import { cn } from '@/lib/utils'
 import { fmtDateTime } from '../oper-log/format'
 import {
   downloadJobFile,
@@ -51,6 +52,7 @@ export default function ExportCenterPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [busy, setBusy] = useState<string | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
 
   // 有进行中的任务且页面可见时才轮询；切到别的标签或浏览器标签页隐藏时暂停，恢复时立即刷新一次
   const { data, isLoading, refetch } = useJobList(
@@ -77,6 +79,16 @@ export default function ExportCenterPage() {
       toast.error(errMsg(e, t('common.operateFailed')))
     } finally {
       setBusy(null)
+    }
+  }
+
+  // 仅手动刷新时转圈；自动轮询每 2 秒一次，跟着转会一直抖
+  const onRefresh = async () => {
+    setRefreshing(true)
+    try {
+      await refetch()
+    } finally {
+      setRefreshing(false)
     }
   }
 
@@ -135,37 +147,7 @@ export default function ExportCenterPage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title={t('jobs.menu')}
-        description={t('jobs.description')}
-        actions={
-          <>
-            <Can perm="job:all">
-              <div className="inline-flex rounded-md border p-0.5" role="group" aria-label={t('jobs.col.owner')}>
-                {[false, true].map((v) => (
-                  <Button
-                    key={String(v)}
-                    type="button"
-                    size="sm"
-                    variant={all === v ? 'default' : 'ghost'}
-                    aria-pressed={all === v}
-                    onClick={() => {
-                      setAll(v)
-                      setPage(1)
-                    }}
-                  >
-                    {t(v ? 'jobs.scope.all' : 'jobs.scope.mine')}
-                  </Button>
-                ))}
-              </div>
-            </Can>
-            <Button type="button" variant="outline" onClick={() => void refetch()}>
-              <RefreshCw className="me-2 size-4" aria-hidden="true" />
-              {t('jobs.action.refresh')}
-            </Button>
-          </>
-        }
-      />
+      <PageHeader title={t('jobs.menu')} description={t('jobs.description')} />
       <FilterBar
         onSearch={() => {
           setApplied({ type, status })
@@ -178,40 +160,56 @@ export default function ExportCenterPage() {
           setPage(1)
         }}
       >
-        <div className="flex w-full flex-col gap-1.5 md:w-48">
-          <Label htmlFor="job-type">{t('jobs.filter.type')}</Label>
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger id="job-type">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t('jobs.type.all')}</SelectItem>
-              {JOB_TYPES.map((k) => (
-                <SelectItem key={k} value={k}>
-                  {typeLabel(k)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex w-full flex-col gap-1.5 md:w-48">
-          <Label htmlFor="job-status">{t('jobs.filter.status')}</Label>
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger id="job-status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t('jobs.status.all')}</SelectItem>
-              {JOB_STATUSES.map((k) => (
-                <SelectItem key={k} value={k}>
-                  {t(`jobs.status.${k}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <Select value={type} onValueChange={setType}>
+          <SelectTrigger id="job-type" className="md:w-48" aria-label={t('jobs.filter.type')}>
+            <SelectValue placeholder={t('jobs.filter.type')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>{t('jobs.type.all')}</SelectItem>
+            {JOB_TYPES.map((k) => (
+              <SelectItem key={k} value={k}>
+                {typeLabel(k)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={status} onValueChange={setStatus}>
+          <SelectTrigger id="job-status" className="md:w-48" aria-label={t('jobs.filter.status')}>
+            <SelectValue placeholder={t('jobs.filter.status')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>{t('jobs.status.all')}</SelectItem>
+            {JOB_STATUSES.map((k) => (
+              <SelectItem key={k} value={k}>
+                {t(`jobs.status.${k}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </FilterBar>
       <DataTable<Job>
+        toolbar={
+          <>
+            <Can perm="job:all">
+              <Segmented
+                ariaLabel={t('jobs.col.owner')}
+                value={all ? 'all' : 'mine'}
+                onChange={(v) => {
+                  setAll(v === 'all')
+                  setPage(1)
+                }}
+                options={[
+                  { value: 'mine', label: t('jobs.scope.mine') },
+                  { value: 'all', label: t('jobs.scope.all') },
+                ]}
+              />
+            </Can>
+            <Button type="button" variant="outline" disabled={refreshing} onClick={() => void onRefresh()}>
+              <RefreshCw className={cn('me-2 size-4', refreshing && 'animate-spin')} aria-hidden="true" />
+              {t('jobs.action.refresh')}
+            </Button>
+          </>
+        }
         columns={columns}
         data={data?.list ?? []}
         rowKey="id"

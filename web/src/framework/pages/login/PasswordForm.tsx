@@ -194,6 +194,10 @@ export function PasswordForm({
           </div>
         ) : null}
 
+        <Button type="submit" className="w-full" disabled={submitting || verifying}>
+          {(submitting || verifying) && <Loader2 className="me-2 size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+          {challenge ? t('login.otpSubmit') : t('login.submit')}
+        </Button>
         {onForgot && !challenge ? (
           <div className="flex justify-end">
             <Button type="button" variant="link" className="h-auto p-0" onClick={onForgot}>
@@ -201,10 +205,6 @@ export function PasswordForm({
             </Button>
           </div>
         ) : null}
-        <Button type="submit" className="w-full" disabled={submitting || verifying}>
-          {(submitting || verifying) && <Loader2 className="me-2 size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-          {challenge ? t('login.otpSubmit') : t('login.submit')}
-        </Button>
       </form>
     </Form>
   )

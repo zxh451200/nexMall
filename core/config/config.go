@@ -105,6 +105,13 @@ type Config struct {
 		Enabled bool   `mapstructure:"enabled"`
 		Token   string `mapstructure:"token"`
 	} `mapstructure:"metrics"`
+	// Region 是省市区数据（modules/region）：在线同步的默认数据源，页面上的「立即同步」预填它。
+	Region struct {
+		// SourceURL 默认拉取的 HTTPS 地址；空则只能用随包发布的内置数据。
+		SourceURL string `mapstructure:"source_url"`
+		// SourceLicense 是该数据源声明的许可证，同步时随快照一起记录，仅用于展示与溯源。
+		SourceLicense string `mapstructure:"source_license"`
+	} `mapstructure:"region"`
 	// Secret 是静态加密（core/secret）：主密钥来自 NEXADMIN_SECRET_KEY 或 data/secret.key。
 	// algorithm 默认 aes-gcm；sm4-gcm 为国密选项（新密文 enc:v2:，旧 v1 密文仍可解）。
 	Secret struct {
@@ -199,6 +206,7 @@ type RateLimit struct {
 
 	DashboardLayout Rule `mapstructure:"dashboard_layout"` // 工作台布局读写（按用户）
 	LogExport       Rule `mapstructure:"log_export"`       // 操作日志 / 登录日志服务端导出（按用户）
+	TenantAPI       Rule `mapstructure:"tenant_api"`       // 租户内全部后台接口的总量（按租户）；limit=0 表示不限流
 
 	MCP        Rule `mapstructure:"mcp"`         // POST /api/v1/mcp（按用户）
 	MCPConfirm Rule `mapstructure:"mcp_confirm"` // MCP 写确认：密码校验失败次数（按用户+确认 ID）
@@ -238,6 +246,8 @@ func (r RateLimit) Rule(name string) Rule {
 		return r.DashboardLayout
 	case "log_export":
 		return r.LogExport
+	case "tenant_api":
+		return r.TenantAPI
 	case "mcp":
 		return r.MCP
 	case "mcp_confirm":
@@ -246,11 +256,23 @@ func (r RateLimit) Rule(name string) Rule {
 	return Rule{}
 }
 
+// Language 是一门语言的完整档案。config.yaml 里的 languages 只是首次启动的种子，
+// 落库后以 sys_language 为准（见 core/i18n 的清单同步）；除前三项外都可缺省，由种子推导。
 type Language struct {
 	Code    string `mapstructure:"code" json:"code"`
 	Name    string `mapstructure:"name" json:"name"`
 	Dir     string `mapstructure:"dir" json:"dir"`
-	Default bool   `mapstructure:"default" json:"default,omitempty"`
+	Default bool   `mapstructure:"default" json:"default"`
+	// Short 是紧凑展示名（列表徽标一类）。
+	Short string `mapstructure:"short" json:"short,omitempty"`
+	// HTMLLang 写进 <html lang> 与 hreflang；缺省等于 Code。
+	HTMLLang string `mapstructure:"htmlLang" json:"htmlLang,omitempty"`
+	// OGLocale 写进 og:locale；缺省由 Code 推导（en-US → en_US）。
+	OGLocale string `mapstructure:"ogLocale" json:"ogLocale,omitempty"`
+	// Prefix 是公开站的 URL 路径前缀；默认语言必须为空，其余语言必须非空。
+	Prefix string `mapstructure:"prefix" json:"prefix,omitempty"`
+	// DateFormat 是 Go 布局串；缺省为 "2006-01-02"。
+	DateFormat string `mapstructure:"dateFormat" json:"dateFormat,omitempty"`
 }
 
 type Auth struct {

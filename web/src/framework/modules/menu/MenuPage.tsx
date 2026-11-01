@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Can } from '@/framework/auth/Can'
+import { usePermission } from '@/framework/auth/usePermission'
 import { DictTag } from '@/framework/components/DictTag'
 import { PageContainer, PageHeader } from '@/framework/components/PageHeader'
 import { SimpleFilterBar } from '@/framework/components/SimpleFilterBar'
@@ -15,8 +16,14 @@ import { Button } from '@/framework/ui/button'
 import { countDescendants, useDeleteMenu, useMenuTree, useMoveMenu, useSortMenus, type SysMenu } from './api'
 import { MenuFormDialog } from './MenuFormDialog'
 
+// 按钮是权限点，不是导航项：默认不混进菜单列表，类型筛选选「按钮」时才列出来维护
+function withoutButtons(nodes: SysMenu[]): SysMenu[] {
+  return nodes.filter((n) => n.type !== 'button').map((n) => (n.children?.length ? { ...n, children: withoutButtons(n.children) } : n))
+}
+
 export default function MenuPage() {
   const { t } = useTranslation()
+  const { has } = usePermission()
   const confirm = useConfirm()
   const { data = [], isLoading } = useMenuTree()
   const del = useDeleteMenu()
@@ -30,15 +37,17 @@ export default function MenuPage() {
   const tr = (s: string) => t(s, { defaultValue: s })
 
   const filter = useClientFilter()
+  const showingButtons = filter.applied.type === 'button'
+  const visible = useMemo(() => (showingButtons ? data : withoutButtons(data)), [data, showingButtons])
   const shown = useMemo(() => {
-    if (!filter.active) return data
+    if (!filter.active) return visible
     const f = filter.applied
     return filterTree(
-      data,
+      visible,
       (n) =>
         matchText(f.keyword, t(n.title, { defaultValue: n.title }), n.perm, n.path) && (!f.type || n.type === f.type) && (!f.status || n.status === f.status),
     )
-  }, [data, filter.active, filter.applied, t])
+  }, [visible, filter.active, filter.applied, t])
 
   const openCreate = (pid: string | null) => {
     setEditing(null)
@@ -67,6 +76,9 @@ export default function MenuPage() {
     }
   }
 
+  const canDrag = has('menu:update') && !filter.active
+  const sortColumn: Column<SysMenu> = { key: 'sort', title: t('sysMenu.col.sort'), align: 'end', render: (r) => <span className="num">{r.sort}</span> }
+
   const columns: Column<SysMenu>[] = [
     {
       key: 'title',
@@ -85,16 +97,17 @@ export default function MenuPage() {
     { key: 'type', title: t('sysMenu.col.type'), mobile: 'sub', render: (r) => <DictTag dict="menu_type" value={r.type} /> },
     { key: 'perm', title: t('sysMenu.col.perm') },
     { key: 'path', title: t('sysMenu.col.path') },
-    { key: 'sort', title: t('sysMenu.col.sort'), align: 'end', render: (r) => <span className="num">{r.sort}</span> },
+    // 拖拽可用时排序由拖动承担，再摆一列数字等于两套机制；只在拖拽被筛选禁用时露出来
+    ...(canDrag ? [] : [sortColumn]),
     { key: 'status', title: t('sysMenu.col.status'), render: (r) => <DictTag dict="sys_status" value={r.status} /> },
   ]
 
   return (
     <PageContainer>
-      <PageHeader
-        title={t('sysMenu.menu')}
-        description={t('sysMenu.description')}
-        actions={
+      <PageHeader title={t('sysMenu.menu')} description={t('sysMenu.description')} />
+      <SimpleFilterBar filter={filter} placeholder={t('sysMenu.col.title')} typeDict="menu_type" typePlaceholder={t('sysMenu.col.type')} />
+      <TreeTable<SysMenu>
+        toolbar={
           <Can perm="menu:create">
             <Button type="button" onClick={() => openCreate(null)}>
               <Plus className="me-2 size-4" aria-hidden="true" />
@@ -102,16 +115,18 @@ export default function MenuPage() {
             </Button>
           </Can>
         }
-      />
-      <SimpleFilterBar filter={filter} placeholder={t('sysMenu.col.title')} typeDict="menu_type" typePlaceholder={t('sysMenu.col.type')} />
-      <TreeTable<SysMenu>
         columns={columns}
         data={shown}
         loading={isLoading}
         columnSettingsKey="sysMenu"
         forceExpandAll={filter.active}
-        onReorder={filter.active ? undefined : (pid, ids) => sort.mutateAsync({ parentId: pid, ids })}
-        onMove={filter.active ? undefined : (id, parentId) => move.mutateAsync({ id, parentId })}
+        onReorder={canDrag ? (pid, ids) => sort.mutateAsync({ parentId: pid, ids }) : undefined}
+        onMove={canDrag ? (id, parentId, afterId) => move.mutateAsync({ id, parentId, afterId }) : undefined}
+        // 按钮是最末级，也不能脱离父菜单：拖到按钮行右侧或拖回顶级时当场拦下并说明原因，不等服务端报错
+        blockNest={(active, target) => {
+          if (target === null) return active.type === 'button' ? 'sysMenu.drag.buttonToRoot' : null
+          return target.type === 'button' ? 'sysMenu.drag.underButton' : null
+        }}
         rowActions={(row) => (
           <>
             {row.type !== 'button' && (

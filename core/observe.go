@@ -4,6 +4,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
+	"nextMall--git/core/database"
 	"nextMall--git/core/metrics"
 )
 
@@ -19,7 +20,7 @@ func (a *App) registerMetricsRoute(e *gin.Engine) {
 // registerMetricSources 在完整模式下接入依赖数据库的指标来源：连接池与待执行迁移数。
 // 异步任务队列与插件授权由各自的包通过 metrics.SetQueueSource / SetPluginSource 登记，core 不 import 它们。
 func (a *App) registerMetricSources(db *gorm.DB) {
-	if sqlDB, err := db.DB(); err == nil {
+	if sqlDB, err := database.Platform(db).DB(); err == nil {
 		metrics.SetDBStats(sqlDB.Stats)
 	}
 	metrics.SetMigrationSource(func() (int, error) {
@@ -28,6 +29,21 @@ func (a *App) registerMetricSources(db *gorm.DB) {
 			return 0, err
 		}
 		items, err := rn.Plan()
-		return len(items), err
+		if err != nil {
+			return 0, err
+		}
+		n := len(items)
+		runners, _, err := a.tenantMigrators(db)
+		if err != nil {
+			return 0, err
+		}
+		for _, tr := range runners {
+			items, err := tr.Plan()
+			if err != nil {
+				return 0, err
+			}
+			n += len(items)
+		}
+		return n, nil
 	})
 }

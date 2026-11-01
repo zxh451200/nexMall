@@ -43,6 +43,8 @@ var seedTypes = []seedType{
 		{"business", "业务消息", "Business", "success"},
 		{"security", "安全提醒", "Security", "destructive"},
 		{"todo", "待办提醒", "To-do", "warning"},
+		{"im", "在线客服", "Live chat", "warning"},
+		{"website", "官网留言", "Website message", "info"},
 	}},
 	{Code: "oper_type", Name: "操作类型", Remark: "", Disabled: false, Items: []seedItem{
 		{"create", "新增", "Create", "success"},
@@ -81,4 +83,29 @@ var seedTypes = []seedType{
 		{"tablet", "平板", "Tablet", "warning"},
 		{"other", "其他", "Other", "default"},
 	}},
+}
+
+// isBuiltinType 编码是否属于出厂字典类型。
+func isBuiltinType(code string) bool {
+	for _, st := range seedTypes {
+		if st.Code == code {
+			return true
+		}
+	}
+	return false
+}
+
+// isBuiltinItem 某出厂字典类型下的 value 是否属于出厂数据项。
+func isBuiltinItem(code, value string) bool {
+	for _, st := range seedTypes {
+		if st.Code != code {
+			continue
+		}
+		for _, it := range st.Items {
+			if it.Value == value {
+				return true
+			}
+		}
+	}
+	return false
 }

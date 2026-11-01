@@ -90,7 +90,7 @@ func TestDisabledAndNotConfigured(t *testing.T) {
 	srv, _ := upstream(t, func(chatRequest) string { hits.Add(1); return "{}" })
 	for name, cfg := range map[string]Config{
 		"switch off":    {Enabled: false, BaseURL: srv.URL, APIKey: "k", Model: "m"},
-		"no model":      {Enabled: true, BaseURL: srv.URL, APIKey: "k"},
+		"no model":      {Enabled: true, AllowPrivate: true, BaseURL: srv.URL, APIKey: "k"},
 		"no base url":   {Enabled: true, APIKey: "k", Model: "m"},
 		"public no key": {Enabled: true, BaseURL: "https://api.example.com/v1", Model: "m"},
 	} {
@@ -127,7 +127,7 @@ func TestTimeoutIsFriendly(t *testing.T) {
 	t.Cleanup(func() { close(release); srv.Close() })
 	g, _ := gateway(srv.URL)
 	g.Load = func(context.Context) (Config, error) {
-		return Config{Enabled: true, BaseURL: srv.URL, APIKey: testKey, Model: "m", Timeout: 80 * time.Millisecond}, nil
+		return Config{Enabled: true, AllowPrivate: true, BaseURL: srv.URL, APIKey: testKey, Model: "m", Timeout: 80 * time.Millisecond}, nil
 	}
 	start := time.Now()
 	_, err := g.Filter(context.Background(), tester, "user", "x")

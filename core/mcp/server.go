@@ -12,12 +12,16 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
 	"github.com/gin-gonic/gin"
 
+	"go.uber.org/zap"
 	"nextMall--git/core/apidoc"
+	"nextMall--git/core/auth"
+	"nextMall--git/core/cache"
 )
 
 const (
@@ -26,15 +30,48 @@ const (
 	maxResponseBytes = 1 << 20
 )
 
+// bodyReadTimeout 是读取请求体的总时限；包级变量仅为了让测试缩短等待（见 export_test.go）。
+var bodyReadTimeout = 10 * time.Second
+
+// readBody 以 maxRequestBytes 上限和 bodyReadTimeout 读取请求体。返回非 0 状态码表示应中止：
+// 413 超限，408 超时 / 读取失败。优先用连接读截止时间；底层不支持时退回 goroutine + 定时器。
+func readBody(c *gin.Context) ([]byte, int) {
+	rc := http.NewResponseController(c.Writer)
+	deadlineSet := rc.SetReadDeadline(time.Now().Add(bodyReadTimeout)) == nil
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxRequestBytes)
+	type out struct {
+		b   []byte
+		err error
+	}
+	done := make(chan out, 1)
+	go func() {
+		b, err := io.ReadAll(c.Request.Body)
+		done <- out{b, err}
+	}()
+	timer := time.NewTimer(bodyReadTimeout + time.Second)
+	defer timer.Stop()
+	select {
+	case r := <-done:
+		var tooLarge *http.MaxBytesError
+		switch {
+		case errors.As(r.err, &tooLarge):
+			return nil, http.StatusRequestEntityTooLarge
+		case r.err != nil:
+			return nil, http.StatusRequestTimeout
+		}
+		if deadlineSet {
+			// 只在读完后还原；出错 / 超时时保留已过期的截止时间，这样 net/http 在写错误响应前
+			// 丢弃剩余 body 的读取会立刻失败，响应能马上发出而不是卡在对端永远不发的 body 上。
+			_ = rc.SetReadDeadline(time.Time{})
+		}
+		return r.b, 0
+	case <-timer.C:
+		_ = c.Request.Body.Close()
+		return nil, http.StatusRequestTimeout
+	}
+}
+
 type dispatchKey struct{}
-
-type identity struct{}
-
-// identityKey 标记请求上下文里的调用者身份；分发时屏蔽它，让中间件重新解析。
-type identityKey struct{}
-
-// dExpectedMarker 表示该键已被分发层屏蔽。
-type dExpectedMarker struct{}
 
 // Preserve cancellation and deadlines, but rebuild identity and tenant through middleware.
 type dispatchContext struct {
@@ -42,23 +79,42 @@ type dispatchContext struct {
 	expected *identity
 }
 
-func (dispatchContext) Value(key any) any {
+func (d dispatchContext) Value(key any) any {
 	if _, ok := key.(dispatchKey); ok {
-		return dExpectedMarker{}
-	}
-	if _, ok := key.(identityKey); ok {
-		return dExpectedMarker{}
+		if d.expected != nil {
+			return d.expected
+		}
+		return true
 	}
 	return nil
 }
 
 type Server struct {
-	engine *gin.Engine
-	doc    *apidoc.Doc
+	engine   *gin.Engine
+	doc      *apidoc.Doc
+	cache    cache.Cache
+	auth     *auth.Service
+	log      *zap.Logger
+	mu       sync.Mutex
+	sessions map[string]*session
+	active   chan struct{}
+	ctx      context.Context
+	cancel   context.CancelFunc
+	closed   bool
+
+	confirmLimit  int
+	confirmWindow time.Duration
 }
 
 func New(engine *gin.Engine, doc *apidoc.Doc) *Server {
-	return &Server{engine: engine, doc: doc}
+	ctx, cancel := context.WithCancel(context.Background())
+	return &Server{engine: engine, doc: doc, sessions: make(map[string]*session),
+		active: make(chan struct{}, maxConcurrentRequests), ctx: ctx, cancel: cancel}
+}
+
+func (s *Server) WithConfirmation(ch cache.Cache, svc *auth.Service, log *zap.Logger) *Server {
+	s.cache, s.auth, s.log = ch, svc, log
+	return s
 }
 
 type request struct {
@@ -72,10 +128,11 @@ func rpcError(c *gin.Context, id json.RawMessage, code int, message string) {
 	if len(id) == 0 {
 		id = json.RawMessage("null")
 	}
-	c.JSON(http.StatusOK, gin.H{
+	encoded, _ := json.Marshal(gin.H{
 		"jsonrpc": "2.0", "id": id,
 		"error": gin.H{"code": code, "message": message},
 	})
+	sendRPC(c, encoded)
 }
 
 func result(c *gin.Context, id json.RawMessage, value any) {
@@ -84,7 +141,7 @@ func result(c *gin.Context, id json.RawMessage, value any) {
 		rpcError(c, id, -32603, "encoded MCP response exceeds 1 MiB limit")
 		return
 	}
-	c.Data(http.StatusOK, "application/json; charset=utf-8", encoded)
+	sendRPC(c, encoded)
 }
 
 func decode(raw []byte, dst any) error {
@@ -130,18 +187,34 @@ func (s *Server) Handle(c *gin.Context) {
 			return
 		}
 	}
+	if version := c.GetHeader("MCP-Protocol-Version"); version != "" && version != protocolVersion {
+		c.AbortWithStatus(http.StatusBadRequest)
+		return
+	}
+	if !s.transport(c) {
+		return
+	}
+	if c.Request.Method != http.MethodPost {
+		return
+	}
 	media, _, err := mime.ParseMediaType(c.GetHeader("Content-Type"))
 	if err != nil || media != "application/json" {
 		c.AbortWithStatus(http.StatusUnsupportedMediaType)
 		return
 	}
-	if version := c.GetHeader("MCP-Protocol-Version"); version != "" && version != protocolVersion {
-		c.AbortWithStatus(http.StatusBadRequest)
+	// 先限长并带读超时地读完请求体，再占并发槽：慢速发送 body（slowloris）不会占住槽位。
+	body, status := readBody(c)
+	if status != 0 {
+		c.AbortWithStatus(status)
 		return
 	}
-	body, err := io.ReadAll(io.LimitReader(c.Request.Body, maxRequestBytes+1))
-	if err != nil || len(body) > maxRequestBytes {
-		c.AbortWithStatus(http.StatusRequestEntityTooLarge)
+	release, ok := s.acquire(c)
+	if !ok {
+		return
+	}
+	defer release()
+	if c.Request.Context().Err() != nil {
+		c.AbortWithStatus(http.StatusRequestTimeout)
 		return
 	}
 	if !json.Valid(body) {
@@ -188,11 +261,14 @@ func (s *Server) Handle(c *gin.Context) {
 			rpcError(c, req.ID, -32602, "invalid clientInfo or capabilities")
 			return
 		}
+		if !s.initializeSession(c) {
+			return
+		}
 		result(c, req.ID, gin.H{
 			"protocolVersion": protocolVersion,
 			"capabilities":    gin.H{"tools": gin.H{"listChanged": false}},
 			"serverInfo":      gin.H{"name": "nexadmin", "version": "1.0.0"},
-			"instructions":    "Read-only GET tools. Original route authentication, tenant and permissions apply. No write operations or confirmation bypass.",
+			"instructions":    "GET tools execute directly. Explicit write tools first return confirmationId and a browser URL; a human must reauthenticate with a local password and approve. Repeat the same tool with confirmationId only to execute. Original route authentication, tenant and permissions always apply.",
 		})
 	case "ping":
 		result(c, req.ID, gin.H{})
@@ -208,9 +284,9 @@ func (s *Server) Handle(c *gin.Context) {
 		tools := make([]any, 0)
 		for _, tool := range s.doc.Tools() {
 			tools = append(tools, gin.H{
-				"name": tool.Name, "description": strings.TrimSpace(tool.Description + " (GET " + tool.Path + ")"),
-				"inputSchema": inputSchema(tool.Path),
-				"annotations": gin.H{"readOnlyHint": true, "destructiveHint": false},
+				"name": tool.Name, "description": strings.TrimSpace(tool.Description + " (" + tool.Method + " " + tool.Path + ")"),
+				"inputSchema": toolSchema(tool),
+				"annotations": gin.H{"readOnlyHint": !tool.Write, "destructiveHint": false},
 			})
 		}
 		encoded, err := json.Marshal(gin.H{"tools": tools})
@@ -269,8 +345,12 @@ func (s *Server) call(c *gin.Context, req request) {
 			break
 		}
 	}
-	if tool == nil || tool.Method != http.MethodGet {
-		rpcError(c, req.ID, -32602, "unknown or non-read-only tool; write operations are forbidden")
+	if tool == nil {
+		rpcError(c, req.ID, -32602, "unknown tool")
+		return
+	}
+	if tool.Write {
+		s.write(c, req, *tool, p.Arguments)
 		return
 	}
 	var args struct {
@@ -294,9 +374,24 @@ func (s *Server) call(c *gin.Context, req request) {
 		toolError(c, req.ID, "application signatures cannot be reused for a different route; tools/call requires a bearer credential")
 		return
 	}
-	ctx, cancel := context.WithTimeout(dispatchContext{Context: c.Request.Context()}, 15*time.Second)
+	s.dispatch(c, req, *tool, target, nil, nil)
+}
+
+func (s *Server) dispatch(c *gin.Context, req request, tool apidoc.Tool, target *url.URL, body []byte, expected *identity) {
+	if c.Request.Context().Err() != nil {
+		return
+	}
+	if expected == nil && c.GetHeader(sessionHeader) != "" {
+		me, err := currentIdentity(c)
+		if err != nil {
+			toolError(c, req.ID, "session identity unavailable")
+			return
+		}
+		expected = &me
+	}
+	ctx, cancel := context.WithTimeout(dispatchContext{Context: c.Request.Context(), expected: expected}, 15*time.Second)
 	defer cancel()
-	sub, err := http.NewRequestWithContext(ctx, http.MethodGet, target.String(), nil)
+	sub, err := http.NewRequestWithContext(ctx, tool.Method, target.String(), bytes.NewReader(body))
 	if err != nil {
 		rpcError(c, req.ID, -32602, "invalid route arguments")
 		return
@@ -311,6 +406,9 @@ func (s *Server) call(c *gin.Context, req request) {
 		}
 	}
 	sub.Header.Set("Accept", "application/json")
+	if tool.Write {
+		sub.Header.Set("Content-Type", "application/json")
+	}
 	w := &limitedWriter{header: make(http.Header), cancel: cancel}
 	s.engine.ServeHTTP(w, sub)
 	if w.streaming {

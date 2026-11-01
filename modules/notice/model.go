@@ -66,6 +66,24 @@ type Read struct {
 
 func (Read) TableName() string { return "sys_notice_read" }
 
+// Clear 对应 sys_notice_clear：用户“清空我的公告”的时间点，之前发布的公告对该用户隐身。
+type Clear struct {
+	database.TenantModel
+	UserID    idgen.ID `gorm:"not null"`
+	ClearedAt time.Time
+}
+
+func (Clear) TableName() string { return "sys_notice_clear" }
+
+// Dismiss 对应 sys_notice_dismiss：用户把某条公告从自己的消息中心移除，公告本身与其他用户不受影响。
+type Dismiss struct {
+	database.TenantModel
+	UserID   idgen.ID `gorm:"not null"`
+	NoticeID idgen.ID `gorm:"not null"`
+}
+
+func (Dismiss) TableName() string { return "sys_notice_dismiss" }
+
 // attachmentsJSON 保证附件始终是合法 JSON 数组。
 func attachmentsJSON(s string) json.RawMessage {
 	if strings.TrimSpace(s) == "" || !json.Valid([]byte(s)) {

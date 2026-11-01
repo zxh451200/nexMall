@@ -15,11 +15,26 @@
     "nextPage": "下一页",
     "goToPage": "跳转到第 {{page}} 页",
     "expand": "展开",
+    "dropToRoot": "拖到这里移到顶级",
+    "maxDepthReached": "最多 {{count}} 级，不能再往下了",
+    "dropLevel": "第 {{level}} 级",
     "collapse": "收起",
     "expandAll": "全部展开",
     "collapseAll": "全部收起",
     "batchActions": "批量操作",
-    "reorderFailed": "调整顺序失败，已恢复原顺序"
+    "reorderFailed": "调整顺序失败，已恢复原顺序",
+    "dragHint": "向右拖 = 成为子级 · 向左拖 = 升一级 · 拖到虚线框 = 回到顶级",
+    "willNest": "松手后成为这一行的子级",
+    "willOutdent": "松手后升到上一级",
+    "nestBlocked": "这一行下面不能再挂子级",
+    "a11y": {
+      "picked": "已抓起第 {{row}} 行",
+      "over": "第 {{row}} 行移到第 {{target}} 行",
+      "overEmpty": "第 {{row}} 行未落在任何行上",
+      "dropped": "第 {{row}} 行已放到第 {{target}} 行的位置",
+      "droppedEmpty": "第 {{row}} 行已放下，未改变位置",
+      "cancelled": "已取消拖动第 {{row}} 行"
+    }
   },
   "dialog": {
     "confirmTitle": "请确认",
@@ -31,5 +46,49 @@
   },
   "formLayout": {
     "requiredHint": "带 * 号的为必填项"
+  },
+  "jsonInput": {
+    "format": "格式化",
+    "minify": "压缩",
+    "repair": "修复",
+    "repairing": "修复中…",
+    "repaired": "已修复为合法 JSON，请核对内容",
+    "repairPartial": "格式已修复，但内容仍不符合要求",
+    "repairFailed": "自动修复失败，请手动检查引号与括号",
+    "expand": "全屏",
+    "expandTitle": "编辑 JSON",
+    "done": "完成",
+    "required": "请输入 JSON 内容",
+    "notObject": "必须是 JSON 对象：用 { } 包住键值对，不能是数组或单个值",
+    "syntax": "第 {{line}} 行第 {{column}} 列有语法错误，请检查引号、逗号与括号是否配对",
+    "syntaxReason": {
+      "fullWidth": "第 {{line}} 行第 {{column}} 列：检测到中文/全角引号或标点，请换成英文半角的 \" \"、, 和 :",
+      "singleQuote": "第 {{line}} 行第 {{column}} 列：JSON 的键和字符串必须用双引号，不能使用单引号",
+      "comment": "第 {{line}} 行第 {{column}} 列：JSON 不支持注释，请删除 // 或 /* */",
+      "trailingComma": "第 {{line}} 行第 {{column}} 列：最后一项后面不能有逗号，请删掉多余的逗号",
+      "unclosed": "第 {{line}} 行第 {{column}} 列：括号没有闭合或配对，请检查 { } [ ]"
+    }
+  },
+  "localeForm": {
+    "source": "原文",
+    "sourceLang": "原文",
+    "sourceOnly": "原文（只读）",
+    "editingLanguage": "编辑语言",
+    "switcherAria": "切换要编辑的语言",
+    "pickHint": "选择要编辑的语言",
+    "fieldsMissing": "缺 {{count}} 项",
+    "sharedTag": "共用",
+    "sharedFieldNote": "不随语言变化，所有语言共用",
+    "fillFromSource": "从原文复制空白",
+    "aiFill": "AI 翻译空白",
+    "aiWorking": "翻译中…",
+    "aiDone": "已翻译 {{count}} 个字段",
+    "aiEmpty": "没有可翻译的原文",
+    "aiFailed": "翻译失败",
+    "machineHint": "机器翻译，还没人工校对",
+    "machineConfirm": "确认译文",
+    "machineConfirmed": "已标记为人工校对",
+    "publishGroup": "各语言发布",
+    "publishMissing": "缺：{{fields}}"
   }
 }

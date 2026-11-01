@@ -21,22 +21,46 @@ import (
 	"nextMall--git/core/middleware"
 	"nextMall--git/core/response"
 	tn "nextMall--git/core/tenant"
+	settings "nextMall--git/modules/system/config"
 )
 
-func init() { core.RegisterBuiltin(module{}) }
+func init() {
+	core.RegisterBuiltin(module{})
+	// 插件只依赖 core：通过工厂拿到与内置接口同一套限流、租户策略与配额装配。
+	core.SetAIGatewayFactory(func(d *core.Deps) *coreai.Gateway {
+		loc, err := time.LoadLocation(d.Config.App.Timezone)
+		if err != nil {
+			loc = time.UTC
+		}
+		return NewGateway(d, loc)
+	})
+}
 
 type module struct{}
 
 func (module) Name() string { return "ai" }
 
-// Register 注册 /ai/*。登录即可调用；筛选额外要求对应页面的列表权限，AI 不放大权限。
-// 写作辅助（/ai/write）与翻译一样登录即可：它只处理调用方自己提交的文字，不读取任何业务数据；
-// 前端入口放在公告表单里，能不能打开表单由公告权限决定。
+// Register 注册 /ai/*。/ai/status 登录即可；筛选要求对应页面的列表权限；写作辅助要求公告或官网内容的编辑权限；
+// 翻译要求有翻译助手入口的页面之一的编辑权限（公告 / 字典 / 语言包编辑 / 官网内容）。AI 不放大权限，
+// 也不能让没有编辑权限的账号白白消耗租户的每日配额。
 func (module) Register(r *gin.RouterGroup, d *core.Deps) {
 	loc, err := time.LoadLocation(d.Config.App.Timezone)
 	if err != nil {
 		loc = time.UTC
 	}
+	gw := NewGateway(d, loc)
+	h := &handler{gw: gw}
+	g := r.Group("/ai")
+	g.GET("/status", h.status)
+	g.POST("/filter", h.filter)
+	g.POST("/translate", h.translate)
+	g.POST("/write", h.write)
+}
+
+// NewGateway assembles the same configured gateway used by the builtin AI
+// endpoints. Assistant plugins must use this factory with authenticated tenant
+// contexts instead of creating an unmetered client.
+func NewGateway(d *core.Deps, loc *time.Location) *coreai.Gateway {
 	gw := coreai.NewGateway(loader(d.DB, d.Config), d.Log, loc)
 	// 每用户限流：用 core/middleware 的缓存计数（redis 多实例共享），规则沿用 ratelimit.ai；
 	// 放在网关里而不是路由中间件，这样参数校验没通过的请求不会占用次数。
@@ -44,12 +68,7 @@ func (module) Register(r *gin.RouterGroup, d *core.Deps) {
 	gw.Limiter = newCacheLimiter(middleware.NewLimiter(d.Cache, d.Log, "ai", rule.Limit, rule.Window))
 	gw.Policy = tenantPolicy
 	gw.Quota = coreai.CacheCounter(d.Cache)
-	h := &handler{gw: gw}
-	g := r.Group("/ai")
-	g.GET("/status", h.status)
-	g.POST("/filter", h.filter)
-	g.POST("/translate", h.translate)
-	g.POST("/write", h.write)
+	return gw
 }
 
 // cacheLimiter 把 middleware.Limiter 适配成 core/ai 的 Limiter。
@@ -77,7 +96,7 @@ func tenantPolicy(ctx context.Context, _ coreai.Caller) (*coreai.TenantPolicy, e
 // loader 读取 AI 配置：设置页保存在 sys_setting(section=ai)；没有保存过时回落到向导写入 config.yaml 的 ai.*。
 func loader(db *gorm.DB, cfg *config.Config) func(ctx context.Context) (coreai.Config, error) {
 	return func(ctx context.Context) (coreai.Config, error) {
-		fb := coreai.Config{BaseURL: cfg.AI.BaseURL, APIKey: cfg.AI.APIKey, Model: cfg.AI.Model, Redact: coreai.DefaultRedact()}
+		fb := coreai.Config{BaseURL: cfg.AI.BaseURL, APIKey: cfg.AI.APIKey, Model: cfg.AI.Model, Redact: coreai.DefaultRedact(), AllowPrivate: cfg.AI.AllowPrivateBaseURL}
 		var rows []string
 		err := db.WithContext(tn.Skip(ctx)).Table("sys_setting").Where("section = ?", "ai").Limit(1).Pluck("content", &rows).Error
 		if err != nil {
@@ -90,6 +109,7 @@ func loader(db *gorm.DB, cfg *config.Config) func(ctx context.Context) (coreai.C
 		if json.Unmarshal([]byte(rows[0]), &m) != nil {
 			return coreai.FromSettings(nil, fb), nil // 内容损坏：按未保存处理
 		}
+		settings.DecryptSecretsForRuntime(m)
 		return coreai.FromSettings(m, fb), nil
 	}
 }
@@ -100,6 +120,25 @@ type handler struct {
 
 // scopePerm 是各筛选页面对应的列表权限。
 var scopePerm = map[string]string{"user": "user:list", "notice": "notice:list", "operLog": "operLog:list"}
+
+// 写作辅助与翻译所需的业务权限（满足任意一个即可）。权限码以各模块 core.Perm 注册的为准。
+// 官网内容都是多语言字段（新闻/页面/特性/导航/站点文案），能编辑该内容即能用 AI 起草与翻译，不额外放大权限。
+var websiteEditPerms = []string{"website:post", "website:page", "website:feature", "website:nav", "website:setting"}
+
+var (
+	writePerms     = append([]string{"notice:create", "notice:update"}, websiteEditPerms...)
+	translatePerms = append([]string{"notice:create", "notice:update", "dict:create", "dict:update", "i18n-editor:edit"}, websiteEditPerms...)
+)
+
+// allowedAny 判断当前用户是否拥有任意一个权限点；超管直通。
+func allowedAny(c *gin.Context, perms ...string) bool {
+	for _, p := range perms {
+		if allowed(c, p) {
+			return true
+		}
+	}
+	return false
+}
 
 func (h *handler) status(c *gin.Context) {
 	// 前端据 enabled 隐藏入口，所以未启用也返回 200 + enabled=false；其余接口未启用时返回 AI_DISABLED。
@@ -127,6 +166,10 @@ func (h *handler) filter(c *gin.Context) {
 }
 
 func (h *handler) translate(c *gin.Context) {
+	if !allowedAny(c, translatePerms...) {
+		response.Fail(c, response.Forbidden("error.forbidden"))
+		return
+	}
 	var req struct {
 		Text   string   `json:"text"`
 		Texts  []string `json:"texts"` // 批量；与 text 二选一
@@ -158,6 +201,10 @@ func (h *handler) translate(c *gin.Context) {
 }
 
 func (h *handler) write(c *gin.Context) {
+	if !allowedAny(c, writePerms...) {
+		response.Fail(c, response.Forbidden("error.forbidden"))
+		return
+	}
 	var req struct {
 		Mode   string `json:"mode"`   // write | polish
 		Target string `json:"target"` // title | body
@@ -223,7 +270,7 @@ func fail(c *gin.Context, err error) {
 	var e *response.Error
 	switch {
 	case errors.Is(err, coreai.ErrDisabled):
-		e = response.New(http.StatusServiceUnavailable, "error.ai_disabled").WithMsg("AI is not enabled")
+		e = response.New(http.StatusServiceUnavailable, "error.ai_disabled")
 		e.Reason = "AI_DISABLED"
 	case errors.Is(err, coreai.ErrTenantDisabled):
 		e = response.Forbidden("error.ai_tenant_disabled")
@@ -238,17 +285,17 @@ func fail(c *gin.Context, err error) {
 		e.Reason = tn.ReasonQuotaAI
 	case errors.Is(err, coreai.ErrRateLimited):
 		c.Header("Retry-After", "60")
-		e = response.New(http.StatusTooManyRequests, "error.ai_rate_limited").WithMsg("Too many AI requests, please try again later")
+		e = response.New(http.StatusTooManyRequests, "error.ai_rate_limited")
 	case errors.Is(err, coreai.ErrInputTooLong):
-		e = response.BadRequest("error.bad_request").WithMsg("Input is too long")
+		e = response.BadRequest("error.ai_input_too_long")
 	case errors.Is(err, coreai.ErrBadInput):
 		e = response.BadRequest("error.bad_request")
 	case errors.Is(err, coreai.ErrTimeout):
-		e = response.New(http.StatusGatewayTimeout, "error.ai_timeout").WithMsg("AI service timed out, please try again")
+		e = response.New(http.StatusGatewayTimeout, "error.ai_timeout")
 	case errors.Is(err, coreai.ErrBadOutput):
-		e = response.New(http.StatusBadGateway, "error.ai_bad_output").WithMsg("AI returned an unusable result, please try again")
+		e = response.New(http.StatusBadGateway, "error.ai_bad_output")
 	case errors.Is(err, coreai.ErrUpstream):
-		e = response.New(http.StatusBadGateway, "error.ai_unavailable").WithMsg("AI service is temporarily unavailable")
+		e = response.New(http.StatusBadGateway, "error.ai_unavailable")
 	default:
 		response.Fail(c, err) // 配置读取失败等：500，细节只进日志
 		return

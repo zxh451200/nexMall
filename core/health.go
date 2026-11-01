@@ -113,11 +113,11 @@ func (h *healthChecker) probe() map[string]string {
 	return out
 }
 
-// registerHealth 注册 /healthz（不在 /api/v1 下，供负载均衡和容器探针使用）。
+// registerHealth 注册 /healthz 与 /readyz（不在 /api/v1 下，供负载均衡和容器探针使用）。
 // probes 为空（未初始化模式）时只报告进程存活。任一探测失败返回 503。
 func registerHealth(e *gin.Engine, probes []*healthProbe, log *zap.Logger) {
 	hc := newHealthChecker(probes, log)
-	e.GET("/healthz", func(c *gin.Context) {
+	handler := func(c *gin.Context) {
 		if len(hc.probes) == 0 {
 			response.OK(c, gin.H{"status": healthStatusOK})
 			return
@@ -133,5 +133,7 @@ func registerHealth(e *gin.Engine, probes []*healthProbe, log *zap.Logger) {
 			Message: "unavailable",
 			Data:    gin.H{"status": healthStatusFail, "checks": checks},
 		})
-	})
+	}
+	e.GET("/healthz", handler)
+	e.GET("/readyz", handler)
 }

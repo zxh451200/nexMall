@@ -89,20 +89,23 @@ type userDTO struct {
 
 // userInput 是新增/修改用户的请求体（UserInput；deptName / roleNames 由服务端忽略）。
 type userInput struct {
-	ExternalIDSet bool      `json:"-"`
-	ExternalID    string    `json:"-"`
-	Username      string    `json:"username"`
-	Nickname      string    `json:"nickname"`
-	Avatar        string    `json:"avatar"`
-	Phone         string    `json:"phone"`
-	Email         string    `json:"email"`
-	Gender        string    `json:"gender"`
-	DeptID        string    `json:"deptId"`
-	PostIDs       []string  `json:"postIds"`
-	RoleIDs       []string  `json:"roleIds"`
-	Status        string    `json:"status"`
-	Region        regionDTO `json:"region"`
-	Remark        string    `json:"remark"`
+	ExternalIDSet bool `json:"-"`
+	// NoPassword 为 true 时（SCIM 等由 IdP 供号的路径）不使用 user.default_password，
+	// 而是写入一个随机且无人知道的强口令哈希：账号只能经 IdP / 重置流程登录。
+	NoPassword bool      `json:"-"`
+	ExternalID string    `json:"-"`
+	Username   string    `json:"username"`
+	Nickname   string    `json:"nickname"`
+	Avatar     string    `json:"avatar"`
+	Phone      string    `json:"phone"`
+	Email      string    `json:"email"`
+	Gender     string    `json:"gender"`
+	DeptID     string    `json:"deptId"`
+	PostIDs    []string  `json:"postIds"`
+	RoleIDs    []string  `json:"roleIds"`
+	Status     string    `json:"status"`
+	Region     regionDTO `json:"region"`
+	Remark     string    `json:"remark"`
 }
 
 // listQuery 是用户列表/导出的筛选条件。
@@ -120,4 +123,7 @@ type listQuery struct {
 type actor struct {
 	ID    idgen.ID
 	Super bool
+	// Provision 标记“外部供号通道”（SCIM）：它沿用 Super 的数据范围，但 guardTarget 对超管账号
+	// 与持有内置角色的账号照常拒绝，不享受超管豁免。
+	Provision bool
 }

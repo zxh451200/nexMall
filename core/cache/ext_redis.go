@@ -17,11 +17,20 @@ import (
 // Shared 实现 Sharer：redis 被所有实例共享。
 func (r *redisCache) Shared() bool { return true }
 
+// compareAndSwapScript 实现 CompareSwapper 的统一语义（见 ext.go）：
+//   - GET 不等于 old（含 key 不存在：GET 返回 false，false ~= 字符串 恒为真）-> 0
+//   - PTTL == -2：判断后恰好过期 / 被删 -> 0（绝不重建）；PTTL == 0：不足 1ms 即将过期，当作已过期 -> 0
+//   - PTTL == -1：key 没有 TTL -> SET 不带过期，保持“无 TTL”（旧实现在这里返回 0，与 memory 不一致）
+//   - PTTL > 0：SET ... PX 剩余毫秒，保持原有剩余 TTL
 var compareAndSwapScript = redis.NewScript(`
 if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
 local ttl = redis.call('PTTL', KEYS[1])
-if ttl <= 0 then return 0 end
-redis.call('SET', KEYS[1], ARGV[2], 'PX', ttl)
+if ttl == -2 or ttl == 0 then return 0 end
+if ttl == -1 then
+  redis.call('SET', KEYS[1], ARGV[2])
+else
+  redis.call('SET', KEYS[1], ARGV[2], 'PX', ttl)
+end
 return 1
 `)
 
@@ -34,11 +43,9 @@ func (r *redisCache) UpdateLeases(ctx context.Context, key string, ttl time.Dura
 	if ttl <= 0 {
 		return errLeaseTTL
 	}
-	for {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		err := r.cli.Watch(ctx, func(tx *redis.Tx) error {
+	// 乐观事务被并发写打断时重试：最多 maxLeaseTries 次、指数退避带抖动（见 retryOptimistic），热点 key 上不会空转。
+	return retryOptimistic(ctx, func() error {
+		return r.cli.Watch(ctx, func(tx *redis.Tx) error {
 			raw, err := tx.Get(ctx, key).Result()
 			if err != nil && !errors.Is(err, redis.Nil) {
 				return err
@@ -53,10 +60,7 @@ func (r *redisCache) UpdateLeases(ctx context.Context, key string, ttl time.Dura
 			})
 			return err
 		}, key)
-		if !errors.Is(err, redis.TxFailedErr) {
-			return err
-		}
-	}
+	}, func(err error) bool { return errors.Is(err, redis.TxFailedErr) })
 }
 
 // ---- Locker ----

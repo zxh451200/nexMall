@@ -83,8 +83,6 @@ func (s *Service) currentLimits(ctx context.Context) Limits {
 	return s.limits(ctx)
 }
 
-func badRequest(msg string) error { return response.BadRequest("error.bad_request").WithMsg(msg) }
-
 // ---------- 展示转换 ----------
 
 func (s *Service) toItem(f File) FileItem {
@@ -135,7 +133,7 @@ func (s *Service) ListGroups(ctx context.Context) ([]GroupItem, error) {
 		GroupID idgen.ID
 		N       int64
 	}
-	if err := s.db.WithContext(ctx).Model(&File{}).Select("group_id, COUNT(*) AS n").Group("group_id").Scan(&counts).Error; err != nil {
+	if err := s.db.WithContext(ctx).Model(&File{}).Where("variant_of = 0").Select("group_id, COUNT(*) AS n").Group("group_id").Scan(&counts).Error; err != nil {
 		return nil, err
 	}
 	byGroup := map[idgen.ID]int64{}
@@ -153,7 +151,7 @@ func (s *Service) ListGroups(ctx context.Context) ([]GroupItem, error) {
 func (s *Service) CreateGroup(ctx context.Context, name string) (GroupItem, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return GroupItem{}, badRequest("分组名称不能为空")
+		return GroupItem{}, response.BadRequest("file.group_name_required")
 	}
 	g := Group{Name: name}
 	if err := s.db.WithContext(ctx).Create(&g).Error; err != nil {
@@ -166,7 +164,7 @@ func (s *Service) CreateGroup(ctx context.Context, name string) (GroupItem, erro
 func (s *Service) RenameGroup(ctx context.Context, id idgen.ID, name string) (GroupItem, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return GroupItem{}, badRequest("分组名称不能为空")
+		return GroupItem{}, response.BadRequest("file.group_name_required")
 	}
 	var g Group
 	if err := s.db.WithContext(ctx).First(&g, "id = ?", id).Error; err != nil {
@@ -199,7 +197,7 @@ func notFoundOr(err error) error {
 
 // List 分页查询文件。
 func (s *Service) List(ctx context.Context, q listQuery, page, pageSize int) ([]FileItem, int64, error) {
-	tx := s.db.WithContext(ctx).Model(&File{})
+	tx := s.db.WithContext(ctx).Model(&File{}).Where("variant_of = 0")
 	switch q.GroupID {
 	case "":
 	case "none":
@@ -207,7 +205,7 @@ func (s *Service) List(ctx context.Context, q listQuery, page, pageSize int) ([]
 	default:
 		gid, err := idgen.Parse(q.GroupID)
 		if err != nil {
-			return nil, 0, badRequest("分组参数不正确")
+			return nil, 0, response.BadRequest("file.group_id_invalid")
 		}
 		tx = tx.Where("group_id = ?", gid)
 	}
@@ -271,7 +269,7 @@ func (s *Service) Register(ctx context.Context, username string, req registerReq
 	if ok, err := s.groupExists(ctx, req.GroupID); err != nil {
 		return nil, err
 	} else if !ok {
-		return nil, badRequest("分组不存在")
+		return nil, response.BadRequest("file.group_not_found")
 	}
 	vis := normVisibility(req.Visibility)
 	var out []File
@@ -282,11 +280,18 @@ func (s *Service) Register(ctx context.Context, username string, req registerReq
 				var f File
 				err := tx.First(&f, "id = ? AND storage_path <> ''", id).Error
 				if err == nil {
+					if f.Uploader != username {
+						return response.Forbidden("error.forbidden")
+					}
 					patch := map[string]any{"name": name, "group_id": req.GroupID, "visibility": vis}
 					if rf.PosterURL != "" && externalURLOK(rf.PosterURL) {
 						patch["poster_url"] = rf.PosterURL
 					}
 					if err := tx.Model(&f).Updates(patch).Error; err != nil {
+						return err
+					}
+					// 副本可见性跟着原文件走：原文件转私有后，副本绝不能还公开着。
+					if err := tx.Model(&File{}).Where("variant_of = ?", f.ID).Update("visibility", vis).Error; err != nil {
 						return err
 					}
 					if err := tx.First(&f, "id = ?", id).Error; err != nil {
@@ -298,9 +303,12 @@ func (s *Service) Register(ctx context.Context, username string, req registerReq
 				if !errors.Is(err, gorm.ErrRecordNotFound) {
 					return err
 				}
+			} else if strings.Contains(rf.URL, "/files/upload/") {
+				return response.BadRequest("file.upload_not_found")
 			}
-			if !externalURLOK(rf.URL) || !externalURLOK(rf.PosterURL) {
-				return badRequest("文件地址不合法")
+			if strings.TrimSpace(rf.URL) == "" || !externalURLOK(rf.URL) ||
+				(rf.PosterURL != "" && !externalURLOK(rf.PosterURL)) {
+				return response.BadRequest("file.url_invalid")
 			}
 			f := File{
 				GroupID: req.GroupID, Name: name, URL: rf.URL, PosterURL: rf.PosterURL, MimeType: rf.Type,
@@ -336,13 +344,13 @@ func (s *Service) Update(ctx context.Context, id idgen.ID, req updateReq) (FileI
 	patch := map[string]any{}
 	if req.Name != nil {
 		if strings.TrimSpace(*req.Name) == "" {
-			return FileItem{}, badRequest("文件名不能为空")
+			return FileItem{}, response.BadRequest("file.name_required")
 		}
 		patch["name"] = cleanName(*req.Name)
 	}
 	if req.Visibility != nil {
 		if *req.Visibility != "public" && *req.Visibility != "private" {
-			return FileItem{}, badRequest("可见性只能是 public 或 private")
+			return FileItem{}, response.BadRequest("file.visibility_invalid")
 		}
 		patch["visibility"] = *req.Visibility
 	}
@@ -350,13 +358,19 @@ func (s *Service) Update(ctx context.Context, id idgen.ID, req updateReq) (FileI
 		if ok, err := s.groupExists(ctx, *req.GroupID); err != nil {
 			return FileItem{}, err
 		} else if !ok {
-			return FileItem{}, badRequest("分组不存在")
+			return FileItem{}, response.BadRequest("file.group_not_found")
 		}
 		patch["group_id"] = *req.GroupID
 	}
 	if len(patch) > 0 {
 		if err := s.db.WithContext(ctx).Model(&f).Updates(patch).Error; err != nil {
 			return FileItem{}, err
+		}
+		if req.Visibility != nil {
+			// 副本可见性跟着原文件走，避免原图转私有后副本仍可公开访问。
+			if err := s.db.WithContext(ctx).Model(&File{}).Where("variant_of = ?", f.ID).Update("visibility", *req.Visibility).Error; err != nil {
+				return FileItem{}, err
+			}
 		}
 		if err := s.db.WithContext(ctx).First(&f, "id = ?", id).Error; err != nil {
 			return FileItem{}, err
@@ -370,7 +384,7 @@ func (s *Service) Move(ctx context.Context, ids []idgen.ID, groupID idgen.ID) er
 	if ok, err := s.groupExists(ctx, groupID); err != nil {
 		return err
 	} else if !ok {
-		return badRequest("分组不存在")
+		return response.BadRequest("file.group_not_found")
 	}
 	return s.db.WithContext(ctx).Model(&File{}).Where("id IN ?", ids).Update("group_id", groupID).Error
 }
@@ -384,11 +398,23 @@ func (s *Service) Delete(ctx context.Context, ids []idgen.ID) error {
 	if err := s.db.WithContext(ctx).Where("id IN ?", ids).Find(&rows).Error; err != nil {
 		return err
 	}
-	if err := s.db.WithContext(ctx).Where("id IN ?", ids).Delete(&File{}).Error; err != nil {
+	// 派生副本跟着原文件一起走，避免留下没有入口的孤儿对象。
+	var variants []File
+	if err := s.db.WithContext(ctx).Where("variant_of IN ?", ids).Find(&variants).Error; err != nil {
+		return err
+	}
+	gone := make([]idgen.ID, 0, len(rows)+len(variants))
+	for _, f := range rows {
+		gone = append(gone, f.ID)
+	}
+	for _, f := range variants {
+		gone = append(gone, f.ID)
+	}
+	if err := s.db.WithContext(ctx).Where("id IN ?", gone).Delete(&File{}).Error; err != nil {
 		return err
 	}
 	var freed int64
-	for _, f := range rows {
+	for _, f := range append(rows, variants...) {
 		if f.StoragePath == "" {
 			continue
 		}

@@ -17,6 +17,12 @@ const (
 	ScopePrefix    = "plugin:" // 插件 scope = ScopePrefix + 插件 id
 )
 
+// Targets apply only when independent tenant databases are enabled.
+const (
+	TargetPlatform = "platform"
+	TargetTenant   = "tenant"
+)
+
 // EnvDir 指定框架迁移目录（migrations/framework），业务迁移目录取它旁边的 business。
 const EnvDir = "NEXADMIN_MIGRATIONS_DIR"
 
@@ -24,7 +30,8 @@ const EnvDir = "NEXADMIN_MIGRATIONS_DIR"
 type Source struct {
 	Scope    string
 	Root     string
-	Required bool // true：找不到目录就报错（框架迁移）；false：没有就当没有迁移（业务 / 插件）
+	Required bool   // true：找不到目录就报错（框架迁移）；false：没有就当没有迁移（业务 / 插件）
+	Target   string // platform | tenant; custom sources must classify independent-mode migrations
 }
 
 // SourceProvider 由模块实现，用来声明自己带的迁移目录（例如已授权的插件）。

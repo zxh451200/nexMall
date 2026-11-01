@@ -79,6 +79,7 @@ func MarkerPath(cfg *config.Config) string { return filepath.Join(cfg.DataDir, "
 // IsInitialized 判断系统是否已初始化。原则：宁可错判为已初始化，也不错判为未初始化。
 //   - 标记文件存在 -> 已初始化
 //   - config/config.yaml 不存在 -> 全新安装，什么都没配置过，未初始化
+//   - 配置的库不存在 -> 未初始化（init / 向导可以把它建出来）
 //   - 否则探测数据库：连不上、读不到、没有管理员检查器 -> 按已初始化处理；连得上且没有管理员 -> 未初始化
 func IsInitialized(cfg *config.Config, checker AdminChecker, log *zap.Logger) bool {
 	if _, err := os.Stat(MarkerPath(cfg)); err == nil {
@@ -93,14 +94,20 @@ func IsInitialized(cfg *config.Config, checker AdminChecker, log *zap.Logger) bo
 	}
 	db, err := database.Open(cfg.Database)
 	if err != nil {
+		// 库不存在是确定的「未初始化」：init --config 与向导都带「库不存在则自动创建」，
+		// 若不放过这种情况，全新库永远进不到建库那一步。连不上、口令错等仍按已初始化处理。
+		if exists, eerr := database.DatabaseExists(context.Background(), cfg.Database); eerr == nil && !exists {
+			log.Warn("setup: configured database does not exist, treating system as uninitialized", zap.Error(err))
+			return false
+		}
 		log.Error("setup: cannot reach database, treating system as initialized", zap.Error(err))
 		return true
 	}
 	defer database.Close(db)
-	has, err := checker.HasAdmin(db)
+	has, err := checker.HasAdmin(database.Platform(db))
 	if err != nil {
 		// 库可连通且一张表都没有（例如 reinit 清空之后）是明确的“未初始化”；其他读不到的情况仍按已初始化处理。
-		if tables, terr := db.Migrator().GetTables(); terr == nil && len(tables) == 0 {
+		if tables, terr := database.Platform(db).Migrator().GetTables(); terr == nil && len(tables) == 0 {
 			return false
 		}
 		log.Error("setup: cannot read admin state, treating system as initialized", zap.Error(err))
@@ -132,7 +139,7 @@ func NewRunner(cfg *config.Config, hooks Hooks, log *zap.Logger, onDone func() e
 // PrintBanner 在控制台打印醒目的未初始化提示、向导地址和一次性令牌。
 func (r *Runner) PrintBanner(w io.Writer) {
 	fmt.Fprintf(w, "\n================ NexAdmin 尚未初始化 ================\n")
-	fmt.Fprintf(w, "  向导地址:   http://localhost:%d/setup\n", r.Cfg.Server.Port)
+	fmt.Fprintf(w, "  向导地址:   http://localhost:%d/admin/setup\n", r.Cfg.Server.Port)
 	fmt.Fprintf(w, "  初始化令牌: %s\n", r.Token)
 	if r.Cfg.Setup.AllowRemote {
 		fmt.Fprintf(w, "  已允许远程初始化：远程访问需在请求头 X-Setup-Token 携带上述令牌\n")

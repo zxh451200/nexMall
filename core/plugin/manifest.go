@@ -51,6 +51,7 @@ type Manifest struct {
 	Author           string     `yaml:"author"`
 	Edition          Edition    `yaml:"edition"`
 	RequiresNexadmin string     `yaml:"requires_nexadmin"`
+	MigrationTarget  string     `yaml:"migration_target"` // empty defaults to platform; tenant explicitly opts into each business DB
 	Menus            []MenuSpec `yaml:"menus"`
 }
 
@@ -61,6 +62,13 @@ func ParseManifest(raw []byte) (*Manifest, error) {
 	dec.KnownFields(true)
 	if err := dec.Decode(&m); err != nil {
 		return nil, fmt.Errorf("plugin.yaml 解析失败: %w", err)
+	}
+	// "parent: /" 表示顶级目录（payment/im/website 等自建顶级目录的插件这么写），
+	// 归一化为留空；否则 seed 找不到 code 为 "/" 的父节点会整棵跳过。
+	for i := range m.Menus {
+		if m.Menus[i].Parent == "/" {
+			m.Menus[i].Parent = ""
+		}
 	}
 	if err := m.Validate(); err != nil {
 		return nil, err
@@ -90,6 +98,9 @@ func (m *Manifest) Validate() error {
 	}
 	if m.Edition != Free && m.Edition != Pro {
 		return fmt.Errorf("plugin.yaml: edition 必须是 free 或 pro，当前为 %q", m.Edition)
+	}
+	if m.MigrationTarget != "" && m.MigrationTarget != "platform" && m.MigrationTarget != "tenant" {
+		return fmt.Errorf("plugin.yaml: migration_target 必须是 platform 或 tenant")
 	}
 	seen := map[string]bool{}
 	for i, mu := range m.Menus {

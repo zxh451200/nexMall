@@ -3,7 +3,7 @@ import { CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { ResponsiveDialog } from '@/framework/components/ResponsiveDialog'
-import { api } from '@/framework/request/http'
+import { api, ApiError } from '@/framework/request/http'
 import { Button } from '@/framework/ui/button'
 import { Input } from '@/framework/ui/input'
 import { Label } from '@/framework/ui/label'
@@ -11,14 +11,17 @@ import { Label } from '@/framework/ui/label'
 type Step = 1 | 2 | 3
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PHONE_RE = /^1\d{10}$/
 const COOLDOWN = 60
 
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** 可用的找回渠道（来自 /auth/methods 的 forgotChannels）；缺省按邮箱+手机号都可用处理 */
+  channels?: string[]
 }
 
-export function ForgotPasswordDialog({ open, onOpenChange }: Props) {
+export function ForgotPasswordDialog({ open, onOpenChange, channels }: Props) {
   const { t } = useTranslation()
   const [step, setStep] = useState<Step>(1)
   const [target, setTarget] = useState('')
@@ -29,6 +32,9 @@ export function ForgotPasswordDialog({ open, onOpenChange }: Props) {
   const [left, setLeft] = useState(0)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const emailOnly = channels?.length === 1 && channels[0] === 'email'
+  const phoneOnly = channels?.length === 1 && channels[0] === 'phone'
 
   // 每次打开都从头开始
   useEffect(() => {
@@ -50,7 +56,13 @@ export function ForgotPasswordDialog({ open, onOpenChange }: Props) {
     return () => clearTimeout(timer)
   }, [left])
 
-  const targetError = () => (EMAIL_RE.test(target.trim()) ? '' : t('forgot.emailInvalid'))
+  // 后端按 target 格式分渠道：含 @ 走邮件验证码，否则按手机号走短信验证码
+  const targetError = () => {
+    const v = target.trim()
+    if (v.includes('@')) return EMAIL_RE.test(v) ? '' : t('forgot.emailInvalid')
+    if (emailOnly) return t('forgot.emailInvalid')
+    return PHONE_RE.test(v) ? '' : t(phoneOnly ? 'forgot.phoneInvalid' : 'forgot.targetInvalid')
+  }
 
   const send = async (next?: Step) => {
     const err = targetError()
@@ -65,8 +77,9 @@ export function ForgotPasswordDialog({ open, onOpenChange }: Props) {
       toast.success(t('forgot.sent'))
       setLeft(res?.cooldown ?? COOLDOWN)
       if (next) setStep(next)
-    } catch {
-      // 错误已统一 toast
+    } catch (e) {
+      // 错误已统一 toast；429（撞上冷却/限流）时同样启动倒计时，避免连点反复吃 429
+      if (e instanceof ApiError && e.status === 429) setLeft((n) => (n > 0 ? n : COOLDOWN))
     } finally {
       setBusy(false)
     }
@@ -98,9 +111,9 @@ export function ForgotPasswordDialog({ open, onOpenChange }: Props) {
         <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
           {t('forgot.cancel')}
         </Button>
-        <Button type="button" disabled={busy} onClick={() => void send(2)}>
+        <Button type="button" disabled={busy || left > 0} onClick={() => void send(2)}>
           {busy && spinner}
-          {t('forgot.sendCode')}
+          {left > 0 ? <span className="num">{t('forgot.resendIn', { count: left })}</span> : t('forgot.sendCode')}
         </Button>
       </>
     ) : step === 2 ? (
@@ -119,8 +132,13 @@ export function ForgotPasswordDialog({ open, onOpenChange }: Props) {
       </Button>
     )
 
+  // 第一步描述跟随可用渠道：单渠道时不再写“邮箱或手机号”
   const description =
-    step === 1 ? t('forgot.verifyDesc') : step === 2 ? t('forgot.resetDesc', { target: target.trim() }) : undefined
+    step === 1
+      ? t(phoneOnly ? 'forgot.verifyDescPhone' : emailOnly ? 'forgot.verifyDescEmail' : 'forgot.verifyDesc')
+      : step === 2
+        ? t('forgot.resetDesc', { target: target.trim() })
+        : undefined
 
   return (
     <ResponsiveDialog
@@ -140,14 +158,19 @@ export function ForgotPasswordDialog({ open, onOpenChange }: Props) {
       {step === 1 && (
         <div className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="forgot-target">{t('forgot.email')}</Label>
+            <Label htmlFor="forgot-target">
+              {t(emailOnly ? 'forgot.email' : phoneOnly ? 'forgot.phone' : 'forgot.target')}
+            </Label>
             <Input
               id="forgot-target"
-              type="email"
-              autoComplete="email"
+              type={emailOnly ? 'email' : 'text'}
+              inputMode={phoneOnly ? 'tel' : undefined}
+              autoComplete={emailOnly ? 'email' : 'off'}
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              placeholder={t('forgot.emailPlaceholder')}
+              placeholder={t(
+                emailOnly ? 'forgot.emailPlaceholder' : phoneOnly ? 'forgot.phonePlaceholder' : 'forgot.targetPlaceholder',
+              )}
               aria-invalid={!!errors.target}
             />
             {errors.target && <p className="text-sm text-destructive">{errors.target}</p>}

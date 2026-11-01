@@ -1,4 +1,5 @@
 function escapeCell(v: string): string {
+  if (/^[=+\-@]/.test(v)) v = `'${v}`
   return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
 }
 

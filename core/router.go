@@ -2,6 +2,8 @@ package core
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -55,7 +57,7 @@ func (a *App) newEngine() *gin.Engine {
 			zap.Strings("cors_origins", a.cfg.Server.CORSOrigins))
 	}
 	e.Use(metrics.Middleware(), middleware.Recovery(a.log), middleware.Logger(a.log),
-		middleware.CORS(!a.cfg.IsProduction(), a.cfg.Server.CORSOrigins...), middleware.I18n(i18n.Default()))
+		middleware.SecurityHeaders(), middleware.CORS(!a.cfg.IsProduction(), a.cfg.Server.CORSOrigins...), middleware.I18n(i18n.Default()))
 	return e
 }
 
@@ -86,7 +88,8 @@ func (a *App) commonRoutes(e *gin.Engine, api *gin.RouterGroup, probes []*health
 	a.registerMetricsRoute(e)
 	a.registerShutdown(e)
 	api.GET("/system/status", func(c *gin.Context) {
-		response.OK(c, gin.H{"initialized": a.initialized.Load()})
+		// instanceId 每次进程启动不同：市场自重启后，前端据此确认等到的是新进程而不是尚未退出的旧进程。
+		response.OK(c, gin.H{"initialized": a.initialized.Load(), "instanceId": InstanceID()})
 	})
 	api.GET("/i18n/languages", func(c *gin.Context) {
 		response.OK(c, i18n.Default().Languages())
@@ -110,8 +113,17 @@ func (a *App) buildSetup(r *setup.Runner) *gin.Engine {
 		if serve(c) {
 			return
 		}
-		if strings.HasPrefix(c.Request.URL.Path, "/api/") {
+		p := c.Request.URL.Path
+		if p == "/api" || strings.HasPrefix(p, "/api/") {
 			response.Fail(c, response.NotInitialized())
+			return
+		}
+		if redirectLegacyAdmin(c) {
+			return
+		}
+		// 向导阶段官网还没起来：根路径直接去后台向导。
+		if p == "/" {
+			c.Redirect(http.StatusFound, AdminPrefix+"/")
 			return
 		}
 		response.Fail(c, response.NotFound("error.not_found"))
@@ -123,9 +135,6 @@ func (a *App) buildSetup(r *setup.Runner) *gin.Engine {
 // 向导路由在这里根本不注册，所以已初始化后 /setup/* 一律 404。
 func (a *App) buildFull() (*gin.Engine, error) {
 	cfg := a.cfg
-	if err := idgen.Init(int64(cfg.Database.NodeID)); err != nil {
-		return nil, err
-	}
 	// 缓存与 node_id 租约放在连库、迁移之前：迁移 / 补种出厂数据也会生成雪花 ID，要先确认 node_id 没有被别的实例占用。
 	ch, err := cache.New(cfg.Cache)
 	if err != nil {
@@ -133,11 +142,21 @@ func (a *App) buildFull() (*gin.Engine, error) {
 	}
 	a.addCloser(func() { _ = ch.Close() })
 	ch = metrics.WrapCache(ch) // 命中 / 错误计数；仍实现 cache.Counter
-	lease, err := cluster.AcquireNodeLease(context.Background(), ch, cfg.Database.NodeID, a.log)
+	// node_id：>=0 用手工配置（租约校验重复）；-1 自动从 0..1023 抢一个空闲号（需共享缓存）。
+	nodeID := cfg.Database.NodeID
+	var lease *cluster.Lease
+	if nodeID < 0 {
+		lease, nodeID, err = cluster.AcquireAutoNodeLease(context.Background(), ch, a.log)
+	} else {
+		lease, err = cluster.AcquireNodeLease(context.Background(), ch, nodeID, a.log)
+	}
 	if err != nil {
 		return nil, err
 	}
 	a.addCloser(lease.Release) // 后注册先执行：先释放租约，再关缓存
+	if err := idgen.Init(int64(nodeID)); err != nil {
+		return nil, err
+	}
 	bus := cluster.New(ch, a.log)
 	a.addCloser(bus.Close)
 	a.addCloser(cluster.WireTenant(bus))
@@ -147,6 +166,11 @@ func (a *App) buildFull() (*gin.Engine, error) {
 	}
 	a.addCloser(func() { _ = database.Close(db) })
 	if err := a.prepareData(db); err != nil { // 迁移 + 补种出厂数据，升级后重启即可用
+		return nil, err
+	}
+	// 语言清单以 sys_language 为准（首次启动用 config.yaml 播种）：必须早于模块注册，
+	// 官网要按清单里的前缀注册公开站路由。
+	if err := a.reloadLanguages(db); err != nil {
 		return nil, err
 	}
 	a.registerMetricSources(db)
@@ -178,10 +202,10 @@ func (a *App) buildFull() (*gin.Engine, error) {
 	ws.SetDefault(wsHub)
 	e.GET("/ws", ws.NewHandler(wsHub, svc).Handle)
 	api := e.Group(contractAPIPrefix)
-	api.Use(middleware.ParseToken(svc), openapi.Authenticate(openapi.Options{
+	api.Use(middleware.NoStore(), middleware.ParseToken(svc), openapi.Authenticate(openapi.Options{
 		Store: openapi.GormStore{DB: db}, Cache: ch, Log: a.log,
 		Limiter: middleware.NewLimiter(ch, a.log, "openapi-sign", cfg.RateLimit.Rule("openapi_sign").Limit, cfg.RateLimit.Rule("openapi_sign").Window),
-	}), middleware.Tenant(resolver), middleware.RuntimeTenant())
+	}), middleware.Tenant(resolver), middleware.RuntimeTenant(), mcp.EnforceDispatchIdentity())
 	a.commonRoutes(e, api, []*healthProbe{dbHealthProbe(db), cacheHealthProbe(ch), storageHealthProbe(cfg)})
 
 	nf := notify.New(cfg, ch, a.log)
@@ -207,22 +231,61 @@ func (a *App) buildFull() (*gin.Engine, error) {
 	api.GET("/mcp/tools", Perm("mcp:list"), func(c *gin.Context) {
 		response.OK(c, gin.H{"tools": deps.APIDoc.Tools()})
 	})
+	confirmRule := cfg.RateLimit.Rule("mcp_confirm")
+	mcpServer := mcp.New(e, deps.APIDoc).WithConfirmation(ch, svc, a.log).WithConfirmLimit(confirmRule.Limit, confirmRule.Window)
+	deps.MCP = mcpServer
+	a.addCloser(mcpServer.Close)
 	// /mcp 按用户限流（ratelimit.mcp）；Perm 在前，限流时才有登录用户可用。
-	mcpServer := mcp.New(e, deps.APIDoc)
 	mcpLimit := rl("mcp", middleware.ByUser())
 	api.POST("/mcp", Perm("mcp:list"), mcpLimit, mcpServer.Handle)
 	api.GET("/mcp", Perm("mcp:list"), mcpLimit, mcpServer.Handle)
 	api.DELETE("/mcp", Perm("mcp:list"), mcpLimit, mcpServer.Handle)
+	api.GET("/mcp/confirmations/:id", Perm("mcp:list"), mcpServer.Confirmation)
+	// 确认接口：按 IP 限流之外，Approve 内部还按「用户+确认 ID」统计密码失败次数（ratelimit.mcp_confirm），超限作废该确认。
+	api.POST("/mcp/confirmations/:id/approve", Perm("mcp:list"),
+		rl("login", middleware.ByIPAndPath()), mcpServer.Approve)
 	deps.APIDoc.Describe(coreAPIDocs()...)
 	deps.OnClose = a.addCloser
 	protected := api.Group("", middleware.RequireLogin())
+	// WS 入场票：浏览器 WebSocket 设不了 Authorization 头，而访问令牌不该出现在握手 URL 里，
+	// 所以先用带令牌的正常请求换一张 15 秒、用后即废的票。
+	protected.POST("/ws/ticket", func(c *gin.Context) {
+		ticket, ttl, err := svc.IssueWSTicket(c.Request.Context(), auth.ClaimsFrom(c))
+		if err != nil {
+			response.Fail(c, err)
+			return
+		}
+		response.OK(c, gin.H{"ticket": ticket, "ttl": ttl})
+	})
+	// 按租户限流（ratelimit.tenant_api，limit=0 即关闭）：单个租户打满接口时不再拖累其它租户。
+	protected.Use(middleware.RateLimitRule(ch, a.log, cfg.RateLimit, "tenant_api", middleware.ByTenant()))
 	mods, err := a.activeModules()
 	if err != nil {
 		return nil, err
 	}
+	deps.Modules = mods
+	// 路由冲突聚合报错：gin 对重复 method+path 是当场 panic 的，逐模块 recover 后收集，
+	// 全部模块注册完一次性列出所有冲突（模块名 + 冲突详情），而不是第一个就把后面的全部掩盖。
+	var routeConflicts []string
 	for _, m := range mods {
 		m := m
-		deps.APIDoc.Track(m.Name(), m, func() { m.Register(protected, deps) })
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					s := fmt.Sprint(r)
+					if strings.Contains(s, "handlers are already registered") {
+						routeConflicts = append(routeConflicts, fmt.Sprintf("模块 %q: %s", m.Name(), s))
+						return
+					}
+					panic(r) // 非路由冲突的 panic 不是重复注册问题，原样抛出
+				}
+			}()
+			deps.APIDoc.Track(m.Name(), m, func() { m.Register(protected, deps) })
+		}()
+	}
+	if len(routeConflicts) > 0 {
+		return nil, fmt.Errorf("路由注册冲突：多个模块注册了相同的 method+path，共 %d 处（替代内置模块前先在 disabled_modules 停用原模块，见二次开发指南 3.1 节）:\n  %s",
+			len(routeConflicts), strings.Join(routeConflicts, "\n  "))
 	}
 
 	serve := staticHandlerWith(a.static, func(c *gin.Context) (SiteInfo, bool) {
@@ -245,7 +308,60 @@ func (a *App) buildFull() (*gin.Engine, error) {
 		if serve(c) {
 			return
 		}
+		p := c.Request.URL.Path
+		if p == "/api" || strings.HasPrefix(p, "/api/") {
+			response.Fail(c, response.NotFound("error.not_found"))
+			return
+		}
+		if redirectLegacyAdmin(c) {
+			return
+		}
+		// 后台只占 /admin：其余页面路径先交给官网渲染 404，官网未启用时根路径回后台。
+		if h := siteNotFound.Load(); h != nil && isPageRequest(c) && (*h)(c) {
+			return
+		}
+		if p == "/" {
+			c.Redirect(http.StatusFound, AdminPrefix+"/")
+			return
+		}
 		response.Fail(c, response.NotFound("error.not_found"))
 	})
 	return e, nil
+}
+
+// legacyAdminPaths 是后台收敛到 AdminPrefix 之前的入口路径；旧书签与第三方回调 301 到新地址。
+// 这些是收敛前后台客户端路由的顶层段；旧书签与服务端历史链接统一 301 到 /admin 下。
+var legacyAdminPaths = []string{
+	"/login", "/setup", "/sso", "/mcp", "/403",
+	"/dashboard", "/system", "/content", "/monitor", "/tenant",
+	"/portal", "/jobs", "/message", "/profile", "/about",
+}
+
+// isPageRequest 只处理浏览器页面导航，API/资源请求不走官网 404。
+func isPageRequest(c *gin.Context) bool {
+	m := c.Request.Method
+	if m != http.MethodGet && m != http.MethodHead {
+		return false
+	}
+	return c.Request.URL.Path != "" && !strings.HasPrefix(c.Request.URL.Path, "/api")
+}
+
+// redirectLegacyAdmin 把旧后台入口跳到 /admin 前缀下（保留查询串），返回是否已处理。
+func redirectLegacyAdmin(c *gin.Context) bool {
+	m := c.Request.Method
+	if m != http.MethodGet && m != http.MethodHead {
+		return false
+	}
+	p := c.Request.URL.Path
+	for _, prefix := range legacyAdminPaths {
+		if p == prefix || strings.HasPrefix(p, prefix+"/") {
+			target := AdminPrefix + p
+			if q := c.Request.URL.RawQuery; q != "" {
+				target += "?" + q
+			}
+			c.Redirect(http.StatusMovedPermanently, target)
+			return true
+		}
+	}
+	return false
 }

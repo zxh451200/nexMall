@@ -16,6 +16,8 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { Video } from './editor/video'
+import { Embed } from './editor/embed'
+import { normalizeEmbedUrl } from './editor/sanitize'
 import { sanitizeHtml } from './editor/sanitize'
 import { EditorToolbar } from './editor/EditorToolbar'
 import { MediaDialog } from './editor/MediaDialog'
@@ -40,11 +42,13 @@ export function RichTextEditor({ value, onChange, placeholder, className, disabl
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      // 放开到 h6：工具栏只给 h1–h3 按钮，但粘贴/导入进来的 h4–h6 不能被降级成段落。
+      StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }),
       Underline,
       Link.configure({ openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } }),
       Image,
       Video,
+      Embed,
       Table.configure({ resizable: false }),
       TableRow,
       TableHeader,
@@ -82,15 +86,21 @@ export function RichTextEditor({ value, onChange, placeholder, className, disabl
   if (!editor) return null
 
   return (
-    <div className={cn('nex-richtext-editor overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring', className)}>
+    <div className={cn('nex-richtext-editor min-w-0 overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring', className)}>
       {!disabled && <EditorToolbar editor={editor} onMedia={setMedia} />}
       <EditorContent editor={editor} />
       <MediaDialog
         kind={media}
         onClose={() => setMedia(null)}
-        onInsert={(kind, file) => {
-          if (kind === 'image') editor.chain().focus().setImage({ src: file.url, alt: file.name }).run()
-          else editor.chain().focus().setVideo({ src: file.url, poster: file.posterUrl }).run()
+        onInsert={(kind, file, alt) => {
+          if (kind === 'image') {
+            editor.chain().focus().setImage({ src: file.url, alt: alt || file.name }).run()
+          } else {
+            // B 站/YouTube 链接规范成嵌入地址；其它地址仍按原生 <video> 插入。
+            const embed = normalizeEmbedUrl(file.url)
+            if (embed) editor.chain().focus().setEmbed({ src: embed }).run()
+            else editor.chain().focus().setVideo({ src: file.url, poster: file.posterUrl }).run()
+          }
           setMedia(null)
         }}
       />

@@ -15,6 +15,9 @@ const remarks: Record<string, string> = {
   tenant_status: '租户生命周期状态',
 }
 
+// 后端 builtin 由 seedTypes 派生；mock 里给两个内置类型打标
+const builtinCodes = new Set(['sys_status', 'sys_gender'])
+
 const types: DictTypeRow[] = []
 const data: DictDataRow[] = []
 let counter = 0
@@ -29,6 +32,7 @@ Object.entries(dictSeed).forEach(([code, def], i) => {
     status: i === 12 ? '0' : '1',
     remark: remarks[code],
     createdAt: iso(60 - i * 3),
+    builtin: builtinCodes.has(code),
   })
   def.items.forEach((item, j) => {
     counter += 1

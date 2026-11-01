@@ -29,6 +29,15 @@ func Recovery(log *zap.Logger) gin.HandlerFunc {
 	}
 }
 
+// NoStore 给 API 响应加 Cache-Control: no-store：登录态接口返回 PII，不能被浏览器或中间代理复用。
+// 文件下载等需要缓存的 handler 会在自己内部覆盖这个头。
+func NoStore() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		c.Next()
+	}
+}
+
 // Logger 记录每个请求；handler 通过 c.Error 附带的错误一并记录（不返回给调用方）。
 func Logger(log *zap.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -92,6 +101,18 @@ func CORS(dev bool, allowed ...string) gin.HandlerFunc {
 			c.AbortWithStatus(http.StatusNoContent)
 			return
 		}
+		c.Next()
+	}
+}
+
+// SecurityHeaders 为所有响应设置基线安全头（在业务 handler 之前执行，handler 可覆盖同名头，
+// 如文件预览的 CSP sandbox）。X-Frame-Options 用 SAMEORIGIN 而不是 DENY，保留本站自查预览的合法内嵌。
+func SecurityHeaders() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		h := c.Writer.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "SAMEORIGIN")
+		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		c.Next()
 	}
 }

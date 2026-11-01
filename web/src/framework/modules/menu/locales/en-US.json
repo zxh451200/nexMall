@@ -2,15 +2,19 @@
   "sysMenu": {
     "menu": "Menus",
     "docs": "Documentation",
-    "description": "Manage directories, menus and button permissions. Drag to reorder within the same parent.",
+    "description": "Manage directories and menus; drag to reorder within the same parent. Buttons are permission points — filter by type “Button” to view them.",
     "dir": {
       "system": "System",
       "content": "Content",
       "monitor": "Monitoring",
-      "tenant": "Tenants"
+      "tenant": "Tenants",
+      "io": "Import & Export"
     },
     "btn": {
+      "edit": "Edit",
+      "list": "View",
       "create": "Create",
+      "sync": "Sync",
       "update": "Update",
       "delete": "Delete",
       "export": "Export",
@@ -35,6 +39,7 @@
     },
     "field": {
       "type": "Type",
+      "typeHint": "Buttons are permission points for role assignment; they are hidden from the menu list unless you filter by type “Button”.",
       "parent": "Parent",
       "parentPlaceholder": "Top level (no parent)",
       "title": "Title",
@@ -64,6 +69,10 @@
     "confirm": {
       "delete": "Delete menu \"{{name}}\"?",
       "deleteCascade": "Delete menu \"{{name}}\"? Its {{count}} descendant menus/buttons will also be deleted. This cannot be undone."
+    },
+    "drag": {
+      "underButton": "Buttons cannot have child menus",
+      "buttonToRoot": "A button is a permission point and must sit under a menu"
     }
   }
 }

@@ -9,6 +9,7 @@ import (
 
 	"nextMall--git/core"
 	"nextMall--git/core/apidoc"
+	"nextMall--git/core/auth"
 	"nextMall--git/core/job"
 )
 
@@ -26,6 +27,10 @@ func (*module) Name() string { return "user" }
 // Register 注册路由。固定路径写在 /:id 之前。
 func (m *module) Register(r *gin.RouterGroup, d *core.Deps) {
 	m.deps.Store(d)
+	// 会话时限（闲置退出 / 最长会话）以设置页为准，登录与刷新时实时读取，管理员改完即时生效
+	if d.Auth != nil {
+		d.Auth.SetSessionPolicyProvider(func() auth.SessionPolicy { return sessionPolicy(d.DB) })
+	}
 	m.registerOAuth(d.Public, d) // /auth/providers、/auth/oauth/*（第三方快捷登录）
 	m.registerLoginVerify(d)     // POST /auth/login/verify（二次验证换令牌；无 LoginGate 注册时没有挑战，端点恒返回统一错误）
 	h := &handler{svc: &service{db: d.DB, cache: d.Cache, notify: d.Notify}, log: d.Log}
@@ -33,6 +38,7 @@ func (m *module) Register(r *gin.RouterGroup, d *core.Deps) {
 	m.provisioner(svc)
 	d.Notify.SetDirectory(directory{svc: h.svc}) // 邮件 / 短信渠道按用户资料里的邮箱 / 手机号发送
 	m.registerForgot(d)                          // POST /auth/forgot/send-code、/auth/forgot/reset（匿名）
+	m.registerSelf(d)                            // POST /auth/register（匿名，auth.allow_register 开启时才有）
 	r.GET("/users", core.Perm("user:list"), h.list)
 	r.GET("/users/export", core.Perm("user:export"), h.export)
 	ah := &asyncHandler{svc: h.svc, syncLimit: syncLimitOf(d.Config.Export.SyncLimit)}

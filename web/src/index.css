@@ -1,13 +1,9 @@
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
 @import './framework/theme/tokens.css';
+@import './theme.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* 用户区主题覆盖，最后导入 */
-@import './theme.css';
 
 @layer base {
   * {
@@ -72,6 +68,10 @@
     }
   }
 
+  /* 主内容区常驻滚动条槽：切换页面时内容区宽度不变，避免整块左右跳 */
+  #main-content {
+    scrollbar-gutter: stable;
+  }
   /* 细滚动条 */
   * {
     scrollbar-width: thin;
@@ -121,5 +121,16 @@
   .min-h-screen-dvh {
     min-height: 100vh;
     min-height: 100dvh;
+  }
+  /* 路由入场：新页面挂载时 180ms 淡入 + 4px 上浮（Linear 式短促入场）。
+     keep-alive 缓存页切回时不重挂载、不重播，只有新开页面才有；reduced-motion 由全局规则归零。 */
+  .page-enter {
+    animation: page-enter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
   }
 }

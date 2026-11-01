@@ -5,12 +5,13 @@ import { toast } from 'sonner'
 import { useAuth } from '@/framework/auth/useAuth'
 import { usePermission } from '@/framework/auth/usePermission'
 import { PageContainer } from '@/framework/components/PageHeader'
+import { useActivePlugins } from '@/framework/modules/plugin/active'
 import { Button } from '@/framework/ui/button'
 import { Skeleton } from '@/framework/ui/skeleton'
 import { useDashboardLayout, useDashboardStats, useResetDashboardLayout, useSaveDashboardLayout } from './api'
-import { CARD_GRID, CARD_SPAN } from './card-size'
+import { CARD_GRID, CARD_GRID_LOADED, CARD_SPAN } from './card-size'
 import { CardBoundary } from './CardBoundary'
-import { filterCards } from './discover'
+import { discoverCards, filterCards } from './discover'
 import { LayoutEditor } from './LayoutEditor'
 import { mergeLayout } from './layout'
 import type { SavedLayout } from './types'
@@ -31,9 +32,13 @@ export default function DashboardPage() {
   const save = useSaveDashboardLayout()
   const reset = useResetDashboardLayout()
   const [editing, setEditing] = useState(false)
+  const activePlugins = useActivePlugins()
 
-  // 当前用户有权限的卡片，按保存的布局（没有则默认）排序、区分显隐
-  const cards = useMemo(() => filterCards(perms), [perms])
+  // 当前用户有权限的卡片，按保存的布局（没有则默认）排序、区分显隐；未启用插件的卡片不参与
+  const cards = useMemo(
+    () => filterCards(perms, discoverCards(activePlugins.isPending ? undefined : (activePlugins.data ?? null))),
+    [perms, activePlugins.isPending, activePlugins.data],
+  )
   const layout = useMemo(() => mergeLayout(cards, layoutQuery.data), [cards, layoutQuery.data])
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards])
   const hidden = useMemo(() => new Set(layout.hidden), [layout.hidden])
@@ -67,26 +72,26 @@ export default function DashboardPage() {
 
   return (
     <PageContainer>
-      <section className="relative overflow-hidden rounded-2xl bg-brand-gradient p-5 text-primary-foreground shadow-lg md:p-8">
-        {/* 装饰：浅色点阵 + 两团柔光，不影响文字阅读 */}
-        <div aria-hidden="true" className="dot-grid-light pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-20 size-72 rounded-full bg-primary-foreground/20 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 start-1/3 size-64 rounded-full bg-primary-foreground/10 blur-3xl" />
+      <section className="relative overflow-hidden rounded-2xl border bg-card p-5 shadow-sm md:p-8">
+        {/* 装饰：点阵 + 一团品牌柔光，亮暗主题自适应，不再整块涂品牌渐变 */}
+        <div aria-hidden="true" className="tech-grid pointer-events-none absolute inset-0 opacity-70 [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-24 size-72 rounded-full bg-primary/10 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 start-1/3 size-64 rounded-full bg-primary/5 blur-3xl" />
         <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold tracking-tight md:text-3xl">
               {t('dashboard.welcome', { greeting: t(`dashboard.greeting.${greetingKey(now.getHours())}`), name })}
             </h1>
-            <p className="mt-2 text-sm text-primary-foreground/80 md:text-base">{t('dashboard.welcomeSub', { date: dateText })}</p>
+            <p className="mt-2 text-sm text-muted-foreground md:text-base">{t('dashboard.welcomeSub', { date: dateText })}</p>
           </div>
           {data ? (
             <div className="flex flex-wrap gap-2">
-              <div className="rounded-xl bg-primary-foreground/15 px-4 py-2 backdrop-blur">
-                <p className="text-xs text-primary-foreground/80">{t('dashboard.stat.todayLogin')}</p>
+              <div className="rounded-xl border bg-muted/50 px-4 py-2">
+                <p className="text-xs text-muted-foreground">{t('dashboard.stat.todayLogin')}</p>
                 <p className="num text-xl font-semibold">{data.todayLogin.value}</p>
               </div>
-              <div className="rounded-xl bg-primary-foreground/15 px-4 py-2 backdrop-blur">
-                <p className="text-xs text-primary-foreground/80">{t('dashboard.stat.unreadMessages')}</p>
+              <div className="rounded-xl border bg-muted/50 px-4 py-2">
+                <p className="text-xs text-muted-foreground">{t('dashboard.stat.unreadMessages')}</p>
                 <p className="num text-xl font-semibold">{data.unreadMessages.value}</p>
               </div>
             </div>
@@ -124,7 +129,7 @@ export default function DashboardPage() {
               <Skeleton className="h-72 w-full md:col-span-2" />
             </div>
           ) : (
-            <div className={CARD_GRID}>
+            <div className={CARD_GRID_LOADED}>
               {visible.map((c) => (
                 <div key={c.id} className={`min-w-0 ${CARD_SPAN[c.size]}`}>
                   <CardBoundary>

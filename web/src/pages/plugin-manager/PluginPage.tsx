@@ -13,8 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/framework/ui/card'
 import { Skeleton } from '@/framework/ui/skeleton'
 import { usePlugins } from './api'
 
-const STATUS_VARIANT: Record<PluginStatus, 'success' | 'warning' | 'destructive'> = {
+const STATUS_VARIANT: Record<PluginStatus, 'success' | 'warning' | 'destructive' | 'info'> = {
   active: 'success',
+  disabled: 'info',
   unlicensed: 'warning',
   expired: 'destructive',
   invalid: 'destructive',

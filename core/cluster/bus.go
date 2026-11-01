@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -45,6 +46,7 @@ const (
 	KindMessagePoke      = "message.poke"      // 站内消息变化：{"tenant":id,"user":id}
 	KindTenantInvalidate = "tenant.invalidate" // 租户信息变更：{"ids":[...],"all":bool}
 	KindI18nInvalidate   = "i18n-editor.invalidate"
+	KindSecurityRules    = "security.rules" // IP 规则变更：{"tenant":id}，其它实例清规则缓存
 )
 
 type envelope struct {
@@ -52,6 +54,14 @@ type envelope struct {
 	Kind   string          `json:"k"`
 	Data   json.RawMessage `json:"d,omitempty"`
 }
+
+type debState struct {
+	pending bool
+	timer   *time.Timer
+}
+
+// DefaultDebounce 是默认去抖窗口：失效类事件（i18n 发布、IP 规则变更）1 秒内合并。
+const DefaultDebounce = time.Second
 
 type handler struct {
 	kind string
@@ -72,6 +82,12 @@ type Bus struct {
 	mu       sync.RWMutex
 	handlers []handler
 
+	// debounce：这些事件种类在 window 内相同载荷的重复事件被合并（先立即执行一次，窗口结束若期间又来过则补一次）。
+	debMu     sync.Mutex
+	debounce  map[string]time.Duration
+	deb       map[string]*debState
+	debClosed bool
+
 	stopSub func()
 	queue   chan envelope
 	wg      sync.WaitGroup
@@ -89,7 +105,8 @@ func NewWithID(c cache.Cache, log *zap.Logger, id string) *Bus {
 	if log == nil {
 		log = zap.NewNop()
 	}
-	b := &Bus{id: id, log: log}
+	b := &Bus{id: id, log: log, deb: map[string]*debState{},
+		debounce: map[string]time.Duration{KindI18nInvalidate: DefaultDebounce, KindSecurityRules: DefaultDebounce}}
 	ps, ok := cache.As[cache.PubSub](c)
 	if !ok {
 		return b
@@ -110,6 +127,23 @@ func NewWithID(c cache.Cache, log *zap.Logger, id string) *Bus {
 
 // Distributed 报告事件是否会真正发给其它进程（只有共享缓存才是）。
 func (b *Bus) Distributed() bool { return b != nil && b.ps != nil }
+
+// SetDebounce 设置某类事件的去抖窗口（window <= 0 关闭）。语义：同一处理函数、同一载荷的事件，
+// 第一次立即处理；窗口内再来的只记一笔，窗口结束时若记过就再处理一次（保证最终看到最新状态），
+// 所以一阵爆发最多触发 2 次处理，而且不会丢掉“最后一次变更之后”的刷新。载荷不同的事件互不合并。
+// 合并后的补处理在定时器协程里执行，与订阅协程可能并发，处理函数必须线程安全。nil 总线上调用是空操作。
+func (b *Bus) SetDebounce(kind string, window time.Duration) {
+	if b == nil {
+		return
+	}
+	b.debMu.Lock()
+	defer b.debMu.Unlock()
+	if window <= 0 {
+		delete(b.debounce, kind)
+		return
+	}
+	b.debounce[kind] = window
+}
 
 // On 注册某类事件的处理函数；fn 在订阅协程里串行调用，应尽快返回。
 // reset 在订阅断线重连成功后调用，用来做一次全量校正（可为 nil）。nil 总线上调用是空操作。
@@ -169,11 +203,55 @@ func (b *Bus) dispatch(msg string) {
 	b.mu.RLock()
 	hs := append([]handler(nil), b.handlers...)
 	b.mu.RUnlock()
-	for _, h := range hs {
-		if h.kind == env.Kind {
-			b.safe(env.Kind, func() { h.fn(env.Data) })
+	for i, h := range hs {
+		if h.kind != env.Kind {
+			continue
 		}
+		b.debMu.Lock()
+		window := b.debounce[env.Kind]
+		b.debMu.Unlock()
+		if window > 0 {
+			b.runDebounced(strconv.Itoa(i)+"|"+env.Kind+"|"+string(env.Data), env.Kind, window, h.fn, env.Data)
+			continue
+		}
+		b.safe(env.Kind, func() { h.fn(env.Data) })
 	}
+}
+
+func (b *Bus) runDebounced(key, kind string, window time.Duration, fn func(json.RawMessage), data json.RawMessage) {
+	b.debMu.Lock()
+	if b.debClosed {
+		b.debMu.Unlock()
+		return
+	}
+	if st, ok := b.deb[key]; ok { // 窗口内的重复事件:只记一笔
+		st.pending = true
+		b.debMu.Unlock()
+		return
+	}
+	st := &debState{}
+	b.deb[key] = st
+	st.timer = time.AfterFunc(window, func() { b.debFire(key, kind, window, fn, data) })
+	b.debMu.Unlock()
+	b.safe(kind, func() { fn(data) }) // 前沿:立即处理第一次
+}
+
+func (b *Bus) debFire(key, kind string, window time.Duration, fn func(json.RawMessage), data json.RawMessage) {
+	b.debMu.Lock()
+	st, ok := b.deb[key]
+	if !ok || b.debClosed {
+		b.debMu.Unlock()
+		return
+	}
+	if !st.pending { // 窗口内没有新事件:结束
+		delete(b.deb, key)
+		b.debMu.Unlock()
+		return
+	}
+	st.pending = false
+	st.timer.Reset(window) // 补处理后再开一个窗口,继续限频
+	b.debMu.Unlock()
+	b.safe(kind, func() { fn(data) })
 }
 
 func (b *Bus) onReset() {
@@ -210,6 +288,13 @@ func (b *Bus) Close() {
 	b.closed = true
 	close(b.queue)
 	b.closeMu.Unlock()
+	b.debMu.Lock()
+	b.debClosed = true
+	for k, st := range b.deb {
+		st.timer.Stop()
+		delete(b.deb, k)
+	}
+	b.debMu.Unlock()
 	b.wg.Wait()
 	if b.stopSub != nil {
 		b.stopSub()

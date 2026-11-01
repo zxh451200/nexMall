@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"mime"
 	"net/http"
@@ -15,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"nextMall--git/core/response"
 	"nextMall--git/core/storage"
 )
 
@@ -185,34 +185,52 @@ func checkContent(kind, declared, name string, head []byte) (string, error) {
 		if looksSVG(head) {
 			return "image/svg+xml", nil
 		}
-		return "", errors.New("文件内容不是图片")
+		return "", response.New(http.StatusUnsupportedMediaType, "file.content_not_image")
 	case "video":
 		if strings.HasPrefix(base, "video/") || base == "application/ogg" {
 			return base, nil
 		}
 		// mov 等 ftyp 封装 Go 嗅探不识别，单独放行
 		if len(head) >= 12 && string(head[4:8]) == "ftyp" {
-			if declared != "" {
+			if safeDeclaredMIME(declared) {
 				return declared, nil
 			}
 			return "video/quicktime", nil
 		}
-		return "", errors.New("文件内容不是视频")
+		return "", response.New(http.StatusUnsupportedMediaType, "file.content_not_video")
 	}
 	// 普通文件：不允许把 HTML/脚本当文档存进来（同域下会变成 XSS）
 	if base == "text/html" {
-		return "", errors.New("不允许上传 HTML 文件")
+		return "", response.New(http.StatusUnsupportedMediaType, "file.html_forbidden")
 	}
 	if strings.HasPrefix(base, "image/") || strings.HasPrefix(base, "video/") || base == "application/pdf" {
 		return base, nil
 	}
-	if declared != "" {
+	// 客户端声明的类型只在安全可用时采信：HTML/SVG/脚本会被同域直出成页面。
+	if safeDeclaredMIME(declared) {
 		return declared, nil
 	}
-	if byExt := mime.TypeByExtension(filepath.Ext(name)); byExt != "" {
+	if byExt := mime.TypeByExtension(filepath.Ext(name)); byExt != "" && safeDeclaredMIME(byExt) {
 		return byExt, nil
 	}
 	return base, nil
+}
+
+// safeDeclaredMIME 判断客户端声明类型能否直接作为响应类型：页面/脚本类一律不采信。
+func safeDeclaredMIME(v string) bool {
+	if v == "" {
+		return false
+	}
+	m, _, err := mime.ParseMediaType(v)
+	if err != nil || m == "" {
+		return false
+	}
+	switch strings.ToLower(m) {
+	case "text/html", "application/xhtml+xml", "image/svg+xml",
+		"application/javascript", "text/javascript", "application/x-javascript", "application/ecmascript":
+		return false
+	}
+	return true
 }
 
 func looksSVG(head []byte) bool {

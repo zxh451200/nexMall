@@ -177,7 +177,7 @@ func (h *asyncHandler) plan(c *gin.Context) {
 func (h *asyncHandler) create(c *gin.Context) {
 	m := job.Default()
 	if m == nil {
-		response.Fail(c, response.Unavailable("error.unavailable").WithMsg("导出中心未启用"))
+		response.Fail(c, response.Unavailable("user.export_center_disabled"))
 		return
 	}
 	q := filterQuery(c)
@@ -196,7 +196,7 @@ func (h *asyncHandler) create(c *gin.Context) {
 	})
 	switch {
 	case errors.Is(err, job.ErrTooMany):
-		response.Fail(c, response.New(429, "error.too_many").WithMsg("进行中的导出任务过多，请等待完成后再试"))
+		response.Fail(c, response.New(429, "error.too_many"))
 		return
 	case err != nil:
 		response.Fail(c, err)

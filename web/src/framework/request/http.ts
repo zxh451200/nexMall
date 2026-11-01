@@ -10,10 +10,12 @@ declare module 'axios' {
     /** 不弹错误 toast */
     silent?: boolean
     _retry?: boolean
+    /** 密码复核的 401 由调用页面处理，不刷新、重放或清理当前会话。 */
+    preserveSessionOnUnauthorized?: boolean
   }
 }
 
-const ACCESS_KEY = 'nex-access-token'
+export const ACCESS_KEY = 'nex-access-token'
 const REFRESH_KEY = 'nex-refresh-token'
 
 export const tokenStore = {
@@ -115,6 +117,7 @@ function notify(message: string) {
 }
 
 async function handleUnauthorized(config: AxiosRequestConfig | undefined, err: ApiError): Promise<AxiosResponse> {
+  if (config?.preserveSessionOnUnauthorized) throw err
   if (config && !config._retry && tokenStore.refresh) {
     try {
       const access = await doRefresh()

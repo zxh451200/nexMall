@@ -14,7 +14,6 @@ import (
 	mrand "math/rand/v2"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"nextMall--git/core/cache"
@@ -34,9 +33,6 @@ const (
 
 // captchaTTL 是验证码有效期（var 仅为让单测能缩短）。
 var captchaTTL = 60 * time.Second
-
-// capMu 让“读取 + 作废”在单进程内原子（cache 接口没有 GETDEL）。
-var capMu sync.Mutex
 
 func captchaKey(key string) string { return cache.GlobalKey("auth", "captcha", key) }
 
@@ -157,7 +153,8 @@ func renderCaptcha(text string) ([]byte, error) {
 }
 
 // NewCaptcha 生成验证码，返回 key 与 data URI 图片；答案 60 秒后失效。
-func (s *Service) NewCaptcha(ctx context.Context) (key, dataURI string, err error) {
+// 答案与签发时的客户端 IP 绑定存储（ip|answer），校验时必须来自同一 IP，防止 key+答案被转交给其他来源使用。
+func (s *Service) NewCaptcha(ctx context.Context, ip string) (key, dataURI string, err error) {
 	text, err := randDigits(captchaLen)
 	if err != nil {
 		return "", "", err
@@ -171,31 +168,35 @@ func (s *Service) NewCaptcha(ctx context.Context) (key, dataURI string, err erro
 	if err != nil {
 		return "", "", err
 	}
-	if err := s.cache.Set(ctx, captchaKey(key), text, captchaTTL); err != nil {
+	if err := s.cache.Set(ctx, captchaKey(key), ip+"|"+text, captchaTTL); err != nil {
 		return "", "", err
 	}
 	return key, "data:image/png;base64," + base64.StdEncoding.EncodeToString(pngBytes), nil
 }
 
 // VerifyCaptcha 校验并作废验证码（一次性：无论对错，同一个 key 只能校验一次）。
-func (s *Service) VerifyCaptcha(ctx context.Context, key, answer string) (bool, error) {
+// ip 与签发时不一致即失败（签发时未带 IP 的记录不绑定，答案为整串值）。
+func (s *Service) VerifyCaptcha(ctx context.Context, key, answer, ip string) (bool, error) {
 	key, answer = strings.TrimSpace(key), strings.TrimSpace(answer)
 	if key == "" || len(key) > 64 {
 		return false, nil
 	}
-	capMu.Lock()
-	defer capMu.Unlock()
-	want, err := s.cache.Get(ctx, captchaKey(key))
+	// cache.GetDel 原子消费：多实例并发提交同一个 key，只有一个能取到答案；底层不支持时回落为 Get+Del（带 warn）。
+	want, err := cache.GetDel(s.cache, ctx, captchaKey(key))
 	if errors.Is(err, cache.ErrNotFound) {
 		return false, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	if err := s.cache.Del(ctx, captchaKey(key)); err != nil {
-		return false, err
+	boundIP, wantText, found := strings.Cut(want, "|")
+	if !found {
+		boundIP, wantText = "", want
 	}
-	return subtle.ConstantTimeCompare([]byte(want), []byte(answer)) == 1, nil
+	if boundIP != "" && subtle.ConstantTimeCompare([]byte(boundIP), []byte(ip)) != 1 {
+		return false, nil
+	}
+	return subtle.ConstantTimeCompare([]byte(wantText), []byte(answer)) == 1, nil
 }
 
 func (s *Service) failCount(ctx context.Context, key string) (int, error) {
@@ -212,8 +213,6 @@ func (s *Service) failCount(ctx context.Context, key string) (int, error) {
 
 // LoginNeedsCaptcha 报告该用户名或该 IP 是否已连续失败达到阈值。
 func (s *Service) LoginNeedsCaptcha(ctx context.Context, username, ip string) (bool, error) {
-	capMu.Lock()
-	defer capMu.Unlock()
 	for _, k := range []string{failUserKey(username), failIPKey(ip)} {
 		n, err := s.failCount(ctx, k)
 		if err != nil {
@@ -228,16 +227,11 @@ func (s *Service) LoginNeedsCaptcha(ctx context.Context, username, ip string) (b
 
 // RecordLoginFailure 记一次登录失败（用户名、IP 各一份），返回之后是否需要验证码。
 func (s *Service) RecordLoginFailure(ctx context.Context, username, ip string) (bool, error) {
-	capMu.Lock()
-	defer capMu.Unlock()
 	need := false
 	for _, k := range []string{failUserKey(username), failIPKey(ip)} {
-		n, err := s.failCount(ctx, k)
+		// 原子 Incr：并发失败不丢计数；窗口从第一次失败开始，固定 failWindow（不再随每次失败顺延）。
+		n, err := cache.Incr(s.cache, ctx, k, failWindow)
 		if err != nil {
-			return false, err
-		}
-		n++
-		if err := s.cache.Set(ctx, k, strconv.Itoa(n), failWindow); err != nil {
 			return false, err
 		}
 		need = need || n >= captchaAfterFails

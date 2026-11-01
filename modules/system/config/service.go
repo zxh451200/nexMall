@@ -14,8 +14,10 @@ import (
 	"gorm.io/gorm"
 
 	"nextMall--git/core"
+	coreai "nextMall--git/core/ai"
 	"nextMall--git/core/notify"
 	"nextMall--git/core/response"
+	"nextMall--git/core/tenant"
 	"nextMall--git/pkg/idgen"
 )
 
@@ -25,6 +27,10 @@ type Service struct {
 	log *zap.Logger // 可为空；仅用于设置页密钥解密失败的告警
 	// notifier 用于设置页「发送测试」；可为空（单测里构造的 Service 不需要）。
 	notifier *notify.Service
+
+	// aiAllowPrivate 对应 ai.allow_private_base_url；aiResolver 仅供测试替换（nil = 系统解析器）。
+	aiAllowPrivate bool
+	aiResolver     coreai.Resolver
 
 	// 文件模块每次上传都要读上传限制：这里缓存 uploadCacheTTL，本进程保存后立即失效，其他实例最多晚一个 TTL 生效。
 	upMu    sync.Mutex
@@ -69,22 +75,27 @@ func toCoreLimits(u UploadSettings) core.UploadLimits {
 // NewService 创建服务。
 func NewService(db *gorm.DB) *Service { return &Service{db: db} }
 
-func bad(msg string) error { return response.BadRequest("error.bad_request").WithMsg(msg) }
+func bad(key string, args ...any) error { return response.BadRequest(key, args...) }
+
+// badErr 是「用户能看懂的固定文案 + 只进日志的内部错误」：Wrap 的 err 不返回前端。
+func badErr(key string, err error, args ...any) error {
+	return response.BadRequest(key, args...).Wrap(err)
+}
 
 // validateValue 按参数类型校验值：number 必须是数字，boolean 必须是 true/false，json 必须是合法 JSON。
 func validateValue(typ, v string) error {
 	switch typ {
 	case TypeNumber:
 		if _, err := strconv.ParseFloat(strings.TrimSpace(v), 64); err != nil {
-			return bad("参数值不是有效数字")
+			return bad("config.value_not_number")
 		}
 	case TypeBoolean:
 		if v != "true" && v != "false" {
-			return bad("布尔参数值只能是 true 或 false")
+			return bad("config.value_not_boolean")
 		}
 	case TypeJSON:
 		if !json.Valid([]byte(v)) {
-			return bad("参数值不是有效 JSON")
+			return bad("config.value_not_json")
 		}
 	}
 	return nil
@@ -141,7 +152,7 @@ func (s *Service) Create(ctx context.Context, in Input) (*Config, error) {
 	if taken, err := s.keyTaken(ctx, in.Key, 0); err != nil {
 		return nil, err
 	} else if taken {
-		return nil, response.Conflict("error.conflict").WithMsg("参数键已存在")
+		return nil, response.Conflict("config.key_exists")
 	}
 	c := &Config{Name: in.Name, Key: in.Key, Value: in.Value, Type: in.Type, IsPublic: in.IsPublic, Remark: in.Remark}
 	err := s.db.WithContext(ctx).Create(c).Error
@@ -160,7 +171,7 @@ func (s *Service) Update(ctx context.Context, id idgen.ID, in Input) (*Config, e
 	if taken, err := s.keyTaken(ctx, in.Key, id); err != nil {
 		return nil, err
 	} else if taken {
-		return nil, response.Conflict("error.conflict").WithMsg("参数键已存在")
+		return nil, response.Conflict("config.key_exists")
 	}
 	err := s.db.WithContext(ctx).Model(&Config{}).Where("id = ?", int64(id)).Updates(map[string]any{
 		"name": in.Name, "config_key": in.Key, "config_value": in.Value, "config_type": in.Type,
@@ -198,6 +209,45 @@ func (s *Service) values(ctx context.Context, keys ...string) (map[string]string
 	return m, nil
 }
 
+// boolConfigValue 解析布尔类参数（user.register_enabled / login.captcha_enabled）的取值：
+// 行不存在 / 值为空 / 读库失败时回退各自的兜底值。
+func boolConfigValue(v string, present bool, fallback bool) bool {
+	if !present || strings.TrimSpace(v) == "" {
+		return fallback
+	}
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "true", "1", "yes", "on":
+		return true
+	}
+	return false
+}
+
+// registerEnabledSourceFn 返回自助注册的运行时开关：每次调用现读 sys_config，
+// 后台参数页改完即刻生效，无需重启。
+func (s *Service) registerEnabledSourceFn(fallback bool) func(context.Context) bool {
+	return func(ctx context.Context) bool {
+		m, err := s.values(tenant.Skip(ctx), "user.register_enabled")
+		if err != nil {
+			return fallback
+		}
+		v, ok := m["user.register_enabled"]
+		return boolConfigValue(v, ok, fallback)
+	}
+}
+
+// loginCaptchaSourceFn 返回「登录验证码」的运行时开关（出厂 true：密码登录必须先过图形验证码）。
+// 行缺失 / 读库失败时回退 fallback（一般传 true，保持“默认开启”语义）。
+func (s *Service) loginCaptchaSourceFn(fallback bool) func(context.Context) bool {
+	return func(ctx context.Context) bool {
+		m, err := s.values(tenant.Skip(ctx), "login.captcha_enabled")
+		if err != nil {
+			return fallback
+		}
+		v, ok := m["login.captcha_enabled"]
+		return boolConfigValue(v, ok, fallback)
+	}
+}
+
 // clamp 把非法（负数、NaN、Inf）限制值归零，0 表示不限制。
 func clamp(f float64) float64 {
 	if f < 0 || math.IsNaN(f) || math.IsInf(f, 0) {
@@ -213,7 +263,7 @@ func num(v string) float64 {
 
 // Upload 读取上传限制。
 func (s *Service) Upload(ctx context.Context) (*UploadSettings, error) {
-	m, err := s.values(ctx, KeyUploadImage, KeyUploadVideo, KeyUploadFile, KeyUploadTypes)
+	m, err := s.values(ctx, KeyUploadImage, KeyUploadVideo, KeyUploadFile, KeyUploadTypes, KeyUploadWebp)
 	if err != nil {
 		return nil, err
 	}
@@ -223,8 +273,9 @@ func (s *Service) Upload(ctx context.Context) (*UploadSettings, error) {
 			types = append(types, t)
 		}
 	}
+	webp, hasWebp := m[KeyUploadWebp]
 	return &UploadSettings{MaxImageMb: num(m[KeyUploadImage]), MaxVideoMb: num(m[KeyUploadVideo]),
-		MaxFileMb: num(m[KeyUploadFile]), AllowedTypes: types}, nil
+		MaxFileMb: num(m[KeyUploadFile]), AllowedTypes: types, ImageWebp: boolConfigValue(webp, hasWebp, false)}, nil
 }
 
 // SaveUpload 保存上传限制，写回对应的四个参数行（缺失则补建）。
@@ -238,6 +289,7 @@ func (s *Service) SaveUpload(ctx context.Context, in UploadSettings) (*UploadSet
 		{KeyUploadVideo, "视频上传大小上限(MB)", strconv.FormatFloat(in.MaxVideoMb, 'f', -1, 64), TypeNumber},
 		{KeyUploadFile, "普通文件上传大小上限(MB)", strconv.FormatFloat(in.MaxFileMb, 'f', -1, 64), TypeNumber},
 		{KeyUploadTypes, "允许上传的文件类型", strings.Join(in.AllowedTypes, ","), TypeString},
+		{KeyUploadWebp, "为图片生成 WebP 副本", strconv.FormatBool(in.ImageWebp), TypeBoolean},
 	}
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, it := range items {

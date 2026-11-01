@@ -51,6 +51,9 @@ func ParsePage(c *gin.Context) (page, pageSize int) {
 	if page < 1 {
 		page = 1
 	}
+	if page > 1_000_000 {
+		page = 1_000_000
+	}
 	if pageSize < 1 {
 		pageSize = 10
 	}

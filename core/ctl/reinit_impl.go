@@ -17,7 +17,12 @@ import (
 )
 
 // NewReinit 用真实的数据库、缓存和备份工具装配 Reinit。version 是框架版本，写进备份文件名。连不上库或缓存会直接返回错误（读不到就中止）。
-func NewReinit(cfg *config.Config, svc Service, version string, in io.Reader, out io.Writer) (*Reinit, error) {
+func NewReinit(cfg *config.Config, svc Service, version string, in io.Reader, out io.Writer, platformOnly ...bool) (*Reinit, error) {
+	var err error
+	cfg, err = legacyPlatformConfig(cfg, platformOnly)
+	if err != nil {
+		return nil, err
+	}
 	db, err := database.Open(cfg.Database)
 	if err != nil {
 		return nil, fmt.Errorf("连不上数据库，已中止: %w", err)

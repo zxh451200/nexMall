@@ -3,9 +3,9 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Can } from '@/framework/auth/Can'
+import { usePermission } from '@/framework/auth/usePermission'
 import { DataTable } from '@/framework/components/DataTable'
 import { DictTag } from '@/framework/components/DictTag'
-import { PageContainer, PageHeader } from '@/framework/components/PageHeader'
 import { SimpleFilterBar } from '@/framework/components/SimpleFilterBar'
 import { matchText, useClientFilter } from '@/framework/components/table/use-client-filter'
 import { useConfirm } from '@/framework/components/ConfirmDialog'
@@ -22,11 +22,14 @@ function flatten(nodes: DeptNode[], map = new Map<string, string>()) {
   return map
 }
 
-export default function PostPage() {
+export function PostSection() {
   const { t } = useTranslation()
   const confirm = useConfirm()
   const { data = [], isLoading } = usePostList()
-  const { data: depts = [] } = useDeptNodes()
+  const { has } = usePermission()
+  // 没有 dept:list 时不请求部门树（否则岗位页一进来就吃 403），所属部门列退化为「-」
+  const canDept = has('dept:list')
+  const { data: depts = [] } = useDeptNodes(canDept)
   const del = useDeletePost()
   const sort = useSortPosts()
 
@@ -65,11 +68,11 @@ export default function PostPage() {
   ]
 
   return (
-    <PageContainer>
-      <PageHeader
-        title={t('post.menu')}
-        description={t('post.description')}
-        actions={
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-muted-foreground">{t('post.description')}</p>
+      <SimpleFilterBar filter={filter} placeholder={t('post.col.name')} />
+      <DataTable<SysPost>
+        toolbar={
           <Can perm="post:create">
             <Button type="button" onClick={() => openEdit(null)}>
               <Plus className="me-2 size-4" aria-hidden="true" />
@@ -77,16 +80,13 @@ export default function PostPage() {
             </Button>
           </Can>
         }
-      />
-      <SimpleFilterBar filter={filter} placeholder={t('post.col.name')} />
-      <DataTable<SysPost>
         columns={columns}
         data={shown}
         rowKey="id"
         loading={isLoading}
         pagination={false}
         columnSettingsKey="post"
-        sortable={filter.active ? undefined : { onReorder: (ids) => sort.mutateAsync(ids) }}
+        sortable={filter.active || !has('post:update') ? undefined : { onReorder: (ids) => sort.mutateAsync(ids) }}
         rowActions={(row) => (
           <>
             <Can perm="post:update">
@@ -103,6 +103,6 @@ export default function PostPage() {
         )}
       />
       <PostFormDialog open={dialogOpen} onOpenChange={setDialogOpen} editing={editing} count={data.length} />
-    </PageContainer>
+    </div>
   )
 }

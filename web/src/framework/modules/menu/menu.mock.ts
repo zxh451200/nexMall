@@ -68,11 +68,12 @@ const config = menu(system, 'sysConfig.menu', '/system/config', 'config/ConfigPa
 btns(config, 'config', CRUD)
 const settings = menu(system, 'settings.menu', '/system/settings', 'settings/SettingsPage', 'settings:list', 'SlidersHorizontal', 80)
 btns(settings, 'settings', ['update'])
+btns(settings, 'region', ['sync'])
 const recycle = menu(system, 'recycle.menu', '/system/recycle', 'recycle/RecyclePage', 'recycle:list', 'Trash2', 90)
 btns(recycle, 'recycle', ['restore', 'delete'])
 const pluginMgr = menu(system, 'pluginMgr.menu', '/system/plugin', 'plugin/PluginPage', 'plugin:list', 'Puzzle', 100)
 btns(pluginMgr, 'plugin', ['license'])
-const ssoApps = menu(system, 'sso.menu', '/system/sso-apps', 'sso/SsoAppsPage', 'sso:list', 'AppWindow', 110)
+const ssoApps = menu(settings, 'sso.menu', '/system/sso-apps', 'sso/SsoAppsPage', 'sso:list', 'AppWindow', 110, { hidden: true })
 add(base({ parentId: ssoApps, type: 'button', title: 'sso.btn.edit', perm: 'sso:edit', sort: 10 }))
 const openApi = menu(system, 'openapi.menu', '/system/openapi', 'openapi/OpenApiPage', 'openapi:list', 'Webhook', 120)
 add(base({ parentId: openApi, type: 'button', title: 'openapi.btn.edit', perm: 'openapi:edit', sort: 10 }))
@@ -133,6 +134,10 @@ add(base({ parentId: jobsMenu, type: 'button', title: 'jobs.btn.all', perm: 'job
 // 发送日志（系统监控下；追加在末尾，不挪动已有出厂 ID）
 const sendlog = menu(monitor, 'sendlog.menu', '/monitor/send-log', 'sendlog/SendLogPage', 'sendlog:list', 'Send', 70)
 btns(sendlog, 'sendlog', ['delete'])
+
+// 我的租户（租户管理员自助；追加在末尾，不挪动已有出厂 ID）
+const tenantSelf = menu(tenantDir, 'tenantSelf.menu', '/tenant/self', 'tenantSelf/TenantSelfPage', 'tenantSelf:view', 'Building2', 30)
+btns(tenantSelf, 'tenantSelf', ['update'])
 
 const bySort = (a: SysMenu, b: SysMenu) => a.sort - b.sort || a.id.localeCompare(b.id)
 

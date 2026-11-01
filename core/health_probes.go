@@ -13,6 +13,7 @@ import (
 
 	"nextMall--git/core/cache"
 	"nextMall--git/core/config"
+	"nextMall--git/core/database"
 	"nextMall--git/core/storage"
 )
 
@@ -25,11 +26,23 @@ const (
 // dbHealthProbe 探数据库连通性。
 func dbHealthProbe(db *gorm.DB) *healthProbe {
 	return &healthProbe{name: "db", fn: func(ctx context.Context) error {
-		sqlDB, err := db.DB()
+		sqlDB, err := database.Platform(db).DB()
 		if err != nil {
 			return err
 		}
-		return sqlDB.PingContext(ctx)
+		if err := sqlDB.PingContext(ctx); err != nil {
+			return err
+		}
+		for _, td := range database.TenantDatabases(db) {
+			pool, err := td.DB()
+			if err != nil {
+				return err
+			}
+			if err := pool.PingContext(ctx); err != nil {
+				return err
+			}
+		}
+		return nil
 	}}
 }
 

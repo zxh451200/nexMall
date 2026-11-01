@@ -19,7 +19,7 @@ type Service struct{ db *gorm.DB }
 func NewService(db *gorm.DB) *Service { return &Service{db: db} }
 
 func errDupCode() error {
-	return response.BadRequest("error.bad_request").WithMsg("岗位编码已存在")
+	return response.BadRequest("post.code_exists")
 }
 
 func statusOr(s string) string {
@@ -124,6 +124,17 @@ func (s *Service) Delete(ctx context.Context, id idgen.ID) error {
 	db := s.db.WithContext(ctx)
 	if _, err := get(db, id); err != nil {
 		return err
+	}
+	// 仍有（未删除的）用户关联该岗位时拒绝；sys_user_post 无租户列，岗位已在上面按租户校验过归属。
+	var n int64
+	err := db.Table("sys_user_post AS up").
+		Joins("JOIN sys_user u ON u.id = up.user_id AND u.deleted_at IS NULL").
+		Where("up.post_id = ?", int64(id)).Count(&n).Error
+	if err != nil {
+		return err
+	}
+	if n > 0 {
+		return response.Conflict("post.in_use", n)
 	}
 	return db.Where("id = ?", int64(id)).Delete(&Post{}).Error
 }

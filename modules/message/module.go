@@ -20,7 +20,20 @@ import (
 	"nextMall--git/pkg/idgen"
 )
 
-func init() { core.RegisterBuiltin(module{}) }
+func init() {
+	core.RegisterBuiltin(module{})
+	core.SetMessageCenterFactory(func(d *core.Deps) core.MessageCenter {
+		return messageCenter{svc: NewService(d.DB, notice.NewService(d.DB), d.Config.App.Timezone)}
+	})
+}
+
+// messageCenter 把内置消息服务适配成 core.MessageCenter，插件无需 import 本模块。
+type messageCenter struct{ svc *Service }
+
+func (c messageCenter) Unread(ctx context.Context, uid idgen.ID) (core.UnreadCount, error) {
+	n, err := c.svc.Unread(ctx, uid)
+	return core.UnreadCount{Messages: n.Messages, Notices: n.Notices}, err
+}
 
 type module struct{}
 
@@ -33,7 +46,7 @@ func (module) Seed(db *gorm.DB) error { return seed(db) }
 // message:list 仅登记给菜单/角色模块展示（消息中心页面入口用）。
 func (module) Register(r *gin.RouterGroup, d *core.Deps) {
 	auth.RegisterPerm("message:list")
-	svc := NewService(d.DB, notice.NewService(d.DB))
+	svc := NewService(d.DB, notice.NewService(d.DB), d.Config.App.Timezone)
 	// 站内渠道：向 core/notify 注册（notify 不 import message）；本模块被停用时不会注册，站内发送即为空操作。
 	d.Notify.Register(notify.ChannelInApp, notify.ChannelFunc(func(ctx context.Context, _ string, m notify.Msg, to []notify.Recipient) error {
 		ids := make([]idgen.ID, 0, len(to))
@@ -52,15 +65,28 @@ func (module) Register(r *gin.RouterGroup, d *core.Deps) {
 	g.PUT("/messages/read-all", h.ReadAll)
 	g.PUT("/messages/:id/read", h.MarkRead)
 	d.APIDoc.RegisterWriteTool("message_mark_read", "PUT", "/api/v1/messages/:id/read",
-		"将当前用户的一条站内消息标为已读；必须在浏览器重新验证密码并确认后执行")
+		"将当前用户的一条站内消息标为已读；必须在浏览器重新验证密码并确认后执行",
+		func(ctx context.Context, uid idgen.ID, path map[string]string) error {
+			id, err := idgen.Parse(path["id"])
+			if err != nil {
+				return err
+			}
+			return svc.ValidateMarkRead(ctx, uid, id)
+		})
+	g.DELETE("/messages", h.Clear)
 	g.DELETE("/messages/:id", h.Delete)
 
-	go cleanupLoop(d.DB, d.Log, d.Config.Message.RetentionDays)
+	// 每日清理随优雅关闭退出（与 apimonitor/clienterror 同口径：OnClose 关闭 stop 通道）。
+	stop := make(chan struct{})
+	if d.OnClose != nil {
+		d.OnClose(func() { close(stop) })
+	}
+	go cleanupLoop(stop, d.DB, d.Log, d.Config.Message.RetentionDays)
 }
 
 // cleanupLoop 每天清理一次超过保留期的已读消息（message.retention_days，<=0 表示不清理）。
-// 模块没有关闭钩子，goroutine 随进程退出。
-func cleanupLoop(db *gorm.DB, log *zap.Logger, days int) {
+// 启动即跑一次，之后每 24 小时一次；stop 关闭（进程优雅关闭）时立即退出，不再排下一次。
+func cleanupLoop(stop <-chan struct{}, db *gorm.DB, log *zap.Logger, days int) {
 	if days <= 0 {
 		return
 	}
@@ -73,7 +99,14 @@ func cleanupLoop(db *gorm.DB, log *zap.Logger, days int) {
 		}
 	}
 	run()
-	for range time.Tick(24 * time.Hour) {
-		run()
+	tick := time.NewTicker(24 * time.Hour)
+	defer tick.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-tick.C:
+			run()
+		}
 	}
 }

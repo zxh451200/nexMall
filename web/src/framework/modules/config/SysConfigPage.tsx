@@ -7,12 +7,14 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { Can } from '@/framework/auth/Can'
 import { useConfirm } from '@/framework/components/ConfirmDialog'
+import { pageAfterDelete } from '@/framework/hooks/page-fallback'
 import { DataTable, type Column } from '@/framework/components/DataTable'
 import { DictTag } from '@/framework/components/DictTag'
 import { FilterBar } from '@/framework/components/FilterBar'
 import { FormGrid, FormGridFull, FormLayout } from '@/framework/components/FormLayout'
-import { PageContainer, PageHeader } from '@/framework/components/PageHeader'
+import { JsonInput } from '@/framework/components/JsonInput'
 import { ResponsiveDialog } from '@/framework/components/ResponsiveDialog'
+import { SwitchField } from '@/framework/components/SwitchField'
 import { Button } from '@/framework/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/framework/ui/form'
 import { Input } from '@/framework/ui/input'
@@ -27,7 +29,6 @@ import {
   useSaveConfig,
   type ConfigRow,
 } from './api'
-import { UploadLimitCard } from './UploadLimitCard'
 
 const schema = z.object({
   name: z.string().trim().min(1).max(50),
@@ -46,7 +47,7 @@ type FormValues = z.infer<typeof schema>
 const empty: FormValues = { name: '', key: '', value: '', type: 'string', isPublic: false, remark: '' }
 const ALL = 'all'
 
-export default function SysConfigPage() {
+export function ParamsSection() {
   const { t } = useTranslation()
   const confirm = useConfirm()
   const [page, setPage] = useState(1)
@@ -104,7 +105,10 @@ export default function SysConfigPage() {
   const remove = async (ids: string[]) => {
     if (!(await confirm({ destructive: true, description: t('sysConfig.deleteConfirm', { count: ids.length }) }))) return
     try {
+      const rows = data?.list ?? []
+      const removed = rows.filter((r) => ids.includes(r.id)).length
       await del.mutateAsync(ids)
+      setPage(pageAfterDelete(page, rows.length, removed))
       toast.success(t('common.operateSuccess'))
       setSelected((s) => s.filter((id) => !ids.includes(id)))
     } catch (e) {
@@ -121,13 +125,22 @@ export default function SysConfigPage() {
     }
   }
 
+  // 出厂参数目录的名称/说明按参数键取词条（双语）；管理员新建或改过文案的行回落到库里文本。
+  const cfgText = (key: string, field: 'name' | 'remark', fallback?: string | null) =>
+    t(`sysConfig.item.${key.replaceAll('.', '_')}.${field}`, { defaultValue: fallback ?? '' })
+
   const columns: Column<ConfigRow>[] = [
-    { key: 'name', title: t('sysConfig.name'), mobile: 'title' },
+    { key: 'name', title: t('sysConfig.name'), mobile: 'title', render: (r) => cfgText(r.key, 'name', r.name) },
     { key: 'key', title: t('sysConfig.key'), mobile: 'sub', render: (r) => <span className="num break-all">{r.key}</span> },
     {
       key: 'value',
       title: t('sysConfig.value'),
-      render: (r) => <span className="num line-clamp-2 max-w-64 break-all">{r.value}</span>,
+      // 值可能很长（JSON / 白名单），列表里截两行，悬停看全文
+      render: (r) => (
+        <span className="num line-clamp-2 max-w-64 break-all" title={r.value}>
+          {r.value}
+        </span>
+      ),
     },
     { key: 'type', title: t('sysConfig.type'), render: (r) => t(`sysConfig.types.${r.type}`) },
     {
@@ -135,33 +148,12 @@ export default function SysConfigPage() {
       title: t('sysConfig.isPublic'),
       render: (r) => <DictTag dict="yes_no" value={r.isPublic ? '1' : '0'} />,
     },
-    { key: 'remark', title: t('common.remark'), mobile: 'hidden' },
+    { key: 'remark', title: t('common.remark'), mobile: 'hidden', render: (r) => cfgText(r.key, 'remark', r.remark) },
   ]
 
   return (
-    <PageContainer>
-      <PageHeader
-        title={t('sysConfig.title')}
-        description={t('sysConfig.description')}
-        actions={
-          <>
-            <Can perm="config:update">
-              <Button type="button" variant="outline" onClick={refreshCache} disabled={refresh.isPending}>
-                <RefreshCw className="me-2 h-4 w-4" aria-hidden="true" />
-                {t('sysConfig.refreshCache')}
-              </Button>
-            </Can>
-            <Can perm="config:create">
-              <Button type="button" onClick={() => openForm(null)}>
-                <Plus className="me-2 h-4 w-4" aria-hidden="true" />
-                {t('common.add')}
-              </Button>
-            </Can>
-          </>
-        }
-      />
-
-      <UploadLimitCard />
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">{t('sysConfig.description')}</p>
 
       <FilterBar
         onSearch={() => {
@@ -198,6 +190,22 @@ export default function SysConfigPage() {
       </FilterBar>
 
       <DataTable<ConfigRow>
+        toolbar={
+          <>
+            <Can perm="config:update">
+              <Button type="button" variant="outline" onClick={refreshCache} disabled={refresh.isPending}>
+                <RefreshCw className="me-2 h-4 w-4" aria-hidden="true" />
+                {t('sysConfig.refreshCache')}
+              </Button>
+            </Can>
+            <Can perm="config:create">
+              <Button type="button" onClick={() => openForm(null)}>
+                <Plus className="me-2 h-4 w-4" aria-hidden="true" />
+                {t('common.add')}
+              </Button>
+            </Can>
+          </>
+        }
         columns={columns}
         data={data?.list ?? []}
         rowKey="id"
@@ -305,21 +313,9 @@ export default function SysConfigPage() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="isPublic"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('sysConfig.isPublic')}</FormLabel>
-                    <FormControl>
-                      <div className="flex min-h-11 items-center md:min-h-9">
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <FormGridFull>
+                <SwitchField control={form.control} name="isPublic" label={t('sysConfig.isPublic')} />
+              </FormGridFull>
               <FormGridFull>
                 <FormField
                   control={form.control}
@@ -336,7 +332,7 @@ export default function SysConfigPage() {
                             />
                           </div>
                         ) : type === 'json' ? (
-                          <Textarea rows={4} className="num" {...field} />
+                          <JsonInput {...field} objectOnly={false} rows={4} />
                         ) : (
                           <Input {...field} type={type === 'number' ? 'number' : 'text'} />
                         )}
@@ -365,6 +361,6 @@ export default function SysConfigPage() {
           </FormLayout>
         </Form>
       </ResponsiveDialog>
-    </PageContainer>
+    </div>
   )
 }

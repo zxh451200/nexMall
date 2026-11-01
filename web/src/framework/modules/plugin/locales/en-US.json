@@ -1,11 +1,41 @@
 {
+  "plugin": {
+    "menu": "Plugins",
+    "btn": {
+      "license": "Import license",
+      "install": "Install from market"
+    }
+  },
   "pluginMgr": {
     "menu": "Plugins",
     "title": "Plugins",
-    "description": "Installed plugins with version and license status. Imported licenses take effect immediately, no rebuild needed.",
-    "edition": { "free": "Free", "pro": "Pro" },
-    "status": { "active": "Active", "unlicensed": "Unlicensed", "expired": "Expired", "invalid": "Invalid", "revoked": "Revoked" },
-    "field": { "customer": "Customer", "expiresAt": "Expires", "reason": "Reason", "serial": "Serial" },
+    "description": "Installed plugins and license status. Plugins supporting hot activation can be enabled online; others require a restart.",
+    "platformOnly": "Only platform super administrators can manage plugins and licenses",
+    "restartRequired": "Restart required",
+    "pendingHost": "Domain verification pending",
+    "stopping": "Waiting for previous workers to exit",
+    "tab": {
+      "installed": "Installed",
+      "market": "Marketplace"
+    },
+    "edition": {
+      "free": "Free",
+      "pro": "Pro"
+    },
+    "status": {
+      "active": "Active",
+      "unlicensed": "Unlicensed",
+      "expired": "Expired",
+      "invalid": "Invalid",
+      "revoked": "Revoked",
+      "disabled": "Disabled"
+    },
+    "field": {
+      "customer": "Customer",
+      "expiresAt": "Expires",
+      "reason": "Reason",
+      "serial": "Serial"
+    },
     "expiring": {
       "title": "License expiring soon",
       "item": "{{name}} ({{days}} days left)",
@@ -20,12 +50,66 @@
       "paste": "License text",
       "placeholder": "Paste the contents of the .lic file",
       "tooLarge": "File too large, please check it is a license file",
-      "effective": "License imported and effective immediately",
+      "effective": "License imported",
       "needRestart": "License imported, restart the service to apply"
     },
     "empty": {
       "title": "No plugins installed",
-      "desc": "Run the command below in the project root, then rebuild and restart:"
+      "desc": "Run the command below in the project root, then rebuild and restart:",
+      "installed": {
+        "title": "No plugins installed yet",
+        "desc": "Built-in plugins work out of the box; install more from the market.",
+        "action": "Browse the market"
+      }
+    },
+    "group": {
+      "installed": "Installed",
+      "bundled": "Built-in",
+      "bundledCount": "{{count}}"
+    },
+    "installCmd": "go run ./cmd/nexadmin plugin install <dir or zip>",
+    "searchInstalled": "Search name / ID",
+    "clearFilters": "Clear filters",
+    "market": {
+      "search": "Search plugins / repos",
+      "install": "Install",
+      "update": "Reinstall",
+      "remove": "Uninstall",
+      "rebuild": "Rebuild & restart",
+      "installed": "Installed",
+      "empty": "Marketplace catalog is empty: register plugins in config/plugin-market.yaml to enable one-click installs",
+      "remove.confirm": "Uninstall {{name}}? Source files will be removed and the service rebuilt (data tables are kept; use --purge on the CLI to drop them)",
+      "installLicense": {
+        "title": "Install {{name}}",
+        "desc": "Installing rebuilds and restarts the service. Pro plugins need a license: paste it now (offered for import when the service is back) or import later from the Installed tab",
+        "placeholder": "Paste the contents of the .lic file (optional, import later)",
+        "confirm": "Start install"
+      },
+      "category": {
+        "content": "Content",
+        "collaboration": "Collaboration",
+        "business": "Business",
+        "security": "Security",
+        "identity": "Identity",
+        "devops": "Ops",
+        "ai": "AI",
+        "_other": "Other"
+      },
+      "job": {
+        "title": "Working",
+        "desc": "Download → install → rebuild → restart. Full log below; keep this page open",
+        "running": "Running…",
+        "restarting": "Service is restarting, waiting for it to come back…",
+        "done": "Done",
+        "failed": "Failed: check the log for details",
+        "empty": "Job submitted, waiting for output…",
+        "close": "Close",
+        "freeNote": "Free plugins need no license: they are ready once the build and restart finish.",
+        "proNote": "Pro plugin: if it is still unlicensed after startup, import the license here; restart when prompted."
+      },
+      "error": "Failed to load the marketplace catalog. Check config/plugin-market.yaml or try again later",
+      "retry": "Retry",
+      "nomatch": "No matching plugins. Try another keyword or clear the filters"
     }
   }
 }

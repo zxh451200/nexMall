@@ -1,14 +1,14 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-11-01T01:18:45.321Z",
+  "recordedAt": "2026-11-01T02:20:51.041Z",
   "sessionId": "sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004",
   "event": "PostToolUse",
-  "toolName": "Edit",
-  "file": "web/vite.store.config.ts",
+  "toolName": "Write",
+  "file": "D:\\tmp\\bakdiff.cjs",
   "outcome": "clear",
   "coverage": "complete",
   "findingCount": 0,
-  "durationMs": 27,
+  "durationMs": 23,
   "hostState": "hook_complete",
   "reportHint": ".mimosa/reports/"
 }

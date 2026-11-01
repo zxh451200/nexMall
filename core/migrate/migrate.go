@@ -297,7 +297,7 @@ func (r *Runner) RunPending() (*Result, error) {
 		for _, w := range it.Warnings {
 			r.Log.Warnf("%s", w)
 		}
-		rec := Record{Scope: it.Scope, Version: it.Name, Checksum: it.Checksum, AppliedAt: time.Now()}
+		rec := Record{Scope: it.Scope, Version: it.Name, Checksum: it.Checksum, AppliedAt: time.Now().UTC()}
 		done, err := r.Store.Apply(rec, it.Stmts)
 		if err != nil {
 			where := fmt.Sprintf("已执行 %d/%d 条，第 %d 条失败，该文件未记录，需先手工修复", done, len(it.Stmts), done+1)

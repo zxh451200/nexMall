@@ -4,6 +4,8 @@ import (
 	"context"
 	"sort"
 
+	"gorm.io/gorm"
+
 	"nextMall--git/core/datascope"
 	"nextMall--git/core/response"
 	"nextMall--git/core/roleassign"
@@ -19,8 +21,21 @@ import (
 //   - 操作者改自己的资料时，部门与角色必须保持不变，不能自我提权或扩大范围；
 //   - 更新用户时只校验“新增”的角色，保留用户已有的角色不受影响。
 
-func forbiddenRole(msg string) *response.Error {
-	return response.Forbidden("error.forbidden").WithMsg(msg)
+func forbiddenRole(key string, args ...any) *response.Error {
+	return response.Forbidden(key, args...)
+}
+
+// roleDenyKey 把 roleassign 给出的中文原因映射成 i18n key（文案与该包中的原文一致）。
+func roleDenyKey(reason string) string {
+	switch reason {
+	case roleassign.ReasonNotAssignable:
+		return "user.role_not_assignable"
+	case roleassign.ReasonPerms:
+		return "user.role_perms_exceeded"
+	case roleassign.ReasonScope:
+		return "user.role_scope_exceeded"
+	}
+	return "error.forbidden"
 }
 
 // guardRoles 校验操作者能否分配这些角色（三道校验，任一不满足即 403 并说明原因）。
@@ -33,7 +48,7 @@ func (s *service) guardRoles(ctx context.Context, me actor, roles []idgen.ID) er
 		return err
 	}
 	if len(loaded) != len(roles) { // 不在本租户的角色按不可分配处理
-		return forbiddenRole(roleassign.ReasonNotAssignable)
+		return forbiddenRole(roleDenyKey(roleassign.ReasonNotAssignable))
 	}
 	op, err := roleassign.LoadOperator(ctx, s.db, me.ID, me.Super)
 	if err != nil {
@@ -41,7 +56,7 @@ func (s *service) guardRoles(ctx context.Context, me actor, roles []idgen.ID) er
 	}
 	for _, r := range loaded {
 		if reason := op.Check(r); reason != "" {
-			return forbiddenRole(reason)
+			return forbiddenRole(roleDenyKey(reason))
 		}
 	}
 	return nil
@@ -87,7 +102,7 @@ func (s *service) guardUserWrite(ctx context.Context, me actor, cur *User, p par
 		}
 		if cur.ID == me.ID { // 改自己的资料：部门与角色必须原样
 			if p.dept != cur.DeptID || !sameIDs(p.roles, have) {
-				return forbiddenRole("不能修改自己的部门或角色")
+				return forbiddenRole("user.self_dept_role_immutable")
 			}
 			return nil
 		}
@@ -98,7 +113,7 @@ func (s *service) guardUserWrite(ctx context.Context, me actor, cur *User, p par
 			return err
 		}
 		if sc.Limited() && (p.dept == 0 || !sc.HasDept(int64(p.dept))) {
-			return forbiddenRole("所选部门超出你的数据范围")
+			return forbiddenRole("user.dept_out_of_scope")
 		}
 	}
 	held := make(map[idgen.ID]bool, len(have))
@@ -114,23 +129,34 @@ func (s *service) guardUserWrite(ctx context.Context, me actor, cur *User, p par
 	return s.guardRoles(ctx, me, added)
 }
 
-// guardTarget 禁止非超管操作超管账号或持有内置超管角色的账号（改资料/状态/重置密码/解锁），否则可经重置密码接管。
-func (s *service) guardTarget(ctx context.Context, me actor, u *User) error {
-	if me.Super || u.ID == me.ID {
-		return nil
-	}
-	deny := forbiddenRole("无权操作超级管理员账号")
+// isProtectedUser 报告 u 是否为超管或持有内置（builtin）角色的账号。这类账号不能被外部供号通道
+// （SCIM）改动，也不能被外部身份（LDAP / CAS 的 matchExisting）绑定，否则可经改资料 / 重置密码接管。
+func isProtectedUser(ctx context.Context, db *gorm.DB, u *User) (bool, error) {
 	if u.IsSuper {
-		return deny
+		return true, nil
 	}
 	var n int64
-	err := s.db.WithContext(ctx).Table("sys_user_role AS ur").
+	err := db.WithContext(ctx).Table("sys_user_role AS ur").
 		Joins("JOIN sys_role r ON r.id = ur.role_id AND r.builtin = ?", true).
 		Where("ur.user_id = ?", int64(u.ID)).Count(&n).Error
+	return n > 0, err
+}
+
+// guardTarget 禁止非超管操作超管账号或持有内置超管角色的账号（改资料/状态/重置密码/解锁），否则可经重置密码接管。
+// Provision 通道（SCIM）即使带 Super 也不豁免；它改自己的账号没有意义，同样不豁免。
+func (s *service) guardTarget(ctx context.Context, me actor, u *User) error {
+	if me.Super && !me.Provision {
+		return nil
+	}
+	if !me.Provision && u.ID == me.ID {
+		return nil
+	}
+	deny := forbiddenRole("user.super_operate_forbidden")
+	protected, err := isProtectedUser(ctx, s.db, u)
 	if err != nil {
 		return err
 	}
-	if n > 0 {
+	if protected {
 		return deny
 	}
 	return nil

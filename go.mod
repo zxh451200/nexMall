@@ -9,6 +9,7 @@ require (
 	github.com/go-sql-driver/mysql v1.8.1
 	github.com/golang-jwt/jwt/v5 v5.2.2
 	github.com/gorilla/websocket v1.5.3
+	github.com/mozillazg/go-pinyin v0.21.0
 	github.com/redis/go-redis/v9 v9.7.3
 	github.com/signintech/gopdf v0.38.2
 	github.com/spf13/viper v1.15.0
@@ -87,3 +88,6 @@ require (
 	google.golang.org/protobuf v1.34.1 // indirect
 	gopkg.in/ini.v1 v1.67.0 // indirect
 )
+
+// flowlite 以独立 module 维护（可单独发布），本地用 replace 指向仓库内目录。
+replace github.com/nexadmin/flowlite => ./flowlite

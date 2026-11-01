@@ -2,8 +2,15 @@
   "settings": {
     "menu": "System Settings",
     "title": "System Settings",
-    "description": "Site, cache, storage, AI, SMS and sign-in configuration",
+    "description": "Site, security, storage and integrations, languages and advanced parameters in one place",
     "testConnection": "Test connection",
+    "sectionNav": "Settings sections",
+    "groups": {
+      "site": "Site",
+      "security": "Security & sign-in",
+      "integration": "Storage & integrations",
+      "advanced": "Advanced"
+    },
     "tabs": {
       "site": "Site",
       "security": "Sign-in security",
@@ -12,7 +19,9 @@
       "ai": "AI model",
       "sms": "SMS",
       "notify": "Notifications",
-      "auth": "Sign-in"
+      "auth": "Sign-in",
+      "language": "Languages",
+      "params": "Parameters"
     },
     "test": {
       "ok": "Connection test succeeded",
@@ -33,6 +42,9 @@
       "description": "Site name, logo, copyright and default language",
       "siteName": "Site name",
       "logo": "Logo",
+      "logoUpload": "Upload site logo",
+      "logoUploadHint": "A transparent horizontal logo at least 64px tall works best.",
+      "logoPlaceholder": "Or enter an image URL",
       "copyright": "Copyright",
       "defaultLanguage": "Default language",
       "watermark": "Page watermark",
@@ -78,13 +90,23 @@
     },
     "security": {
       "title": "Sign-in security",
-      "description": "Temporarily lock an account after repeated wrong passwords to block brute force",
+      "description": "Lock accounts after repeated wrong passwords and cap sign-in sessions so shared devices don't stay signed in",
       "maxAttempts": "Allowed consecutive failures",
       "maxAttemptsHint": "The account is locked once this count is reached",
       "lockMinutes": "Lock duration",
       "lockMinutesHint": "Sign-in is blocked while locked; an admin can unlock it in User management",
+      "idleMinutes": "Sign out when idle",
+      "idleMinutesHint": "Require sign-in again after this long without activity; each visit restarts the timer",
+      "maxHours": "Maximum session",
+      "maxHoursHint": "Measured from the moment of sign-in; sign-in is required again when reached, however active you are",
+      "unlimited": "No limit",
+      "hours": "{{count}} hours",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "times": "{{count}} times",
       "times_one": "{{count}} time",
       "times_other": "{{count}} times",
+      "minutes": "{{count}} minutes",
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes"
     },
@@ -102,6 +124,14 @@
         "google": "Google",
         "github": "GitHub",
         "oidc": "OIDC"
+      },
+      "providerHints": {
+        "wecom": "Create a self-built app in WeCom, then fill in its CorpID and Secret",
+        "dingtalk": "Create an app on the DingTalk Open Platform, then fill in AppKey and AppSecret",
+        "feishu": "Create an app on the Feishu Open Platform, then fill in App ID and App Secret",
+        "google": "Create an OAuth client in Google Cloud Console",
+        "github": "Create a GitHub OAuth App and configure its callback URL",
+        "oidc": "Connect any standard OpenID Connect provider; fill in the Issuer"
       },
       "matchBy": "Account matching",
       "matchByHint": "Existing users are matched by this field after third-party sign-in",

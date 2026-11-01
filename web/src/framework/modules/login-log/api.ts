@@ -3,8 +3,11 @@ import { api, http } from '@/framework/request/http'
 import type { Page } from '@/framework/request/types'
 import { asBlob, exportRequest } from '../oper-log/api'
 
-export const LOGIN_TYPES = ['password', 'phone', 'wecom', 'dingtalk', 'feishu', 'google', 'github', 'oidc'] as const
+/** 已知的登录方式：内置两种 + 各登录插件写进 login_type 的门名（ldap / cas / saml / 2fa） */
+export const LOGIN_TYPES = ['password', 'phone', 'wecom', 'dingtalk', 'feishu', 'google', 'github', 'oidc', 'ldap', 'cas', 'saml', '2fa'] as const
 export type LoginType = (typeof LOGIN_TYPES)[number]
+/** 登录方式是开放集合：任何插件的 authenticator 名都会落到 login_type，没词条时按原值显示 */
+export type LoginTypeValue = LoginType | (string & {})
 
 /** 失败原因只给分类，不暴露细节（防账号枚举） */
 export type FailReason = 'credentials' | 'captcha' | 'locked' | 'disabled' | 'blocked' | 'other'
@@ -12,7 +15,7 @@ export type FailReason = 'credentials' | 'captcha' | 'locked' | 'disabled' | 'bl
 export interface LoginLog {
   id: string
   username: string
-  loginType: LoginType
+  loginType: LoginTypeValue
   ip: string
   location?: string
   browser?: string
@@ -51,5 +54,34 @@ export function useDeleteLoginLogs() {
   return useMutation({
     mutationFn: (ids: string[]) => api.del<null>('/login-logs', { ids: ids.join(',') }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['loginLog'] }),
+  })
+}
+
+/** 登录日志统计（与后端 /login-logs/stats 一一对应） */
+export interface NameValue { name: string; value: number }
+export interface StatsDay { date: string; total: number; failures: number }
+export interface StatsHour { hour: number; value: number }
+
+export interface LoginStats {
+  from: string
+  to: string
+  total: number
+  failures: number
+  sampled: boolean
+  days: StatsDay[]
+  hours: StatsHour[]
+  failReasons: NameValue[]
+  types: NameValue[]
+  browsers: NameValue[]
+  os: NameValue[]
+}
+
+export type LoginStatsFilter = Pick<LoginLogQuery, 'keyword' | 'status' | 'loginType' | 'startDate' | 'endDate'>
+
+export function useLoginStats(filter: LoginStatsFilter) {
+  return useQuery({
+    queryKey: ['loginLog', 'stats', filter],
+    queryFn: () => api.get<LoginStats>('/login-logs/stats', { ...filter }),
+    placeholderData: keepPreviousData,
   })
 }

@@ -13,6 +13,7 @@ import (
 
 	"nextMall--git/core"
 	"nextMall--git/core/auth"
+	"nextMall--git/core/event"
 	"nextMall--git/core/middleware"
 	"nextMall--git/core/response"
 	"nextMall--git/core/tenant"
@@ -48,18 +49,43 @@ func (m *module) ResolveExternalUser(ctx context.Context, method string, ext aut
 		return nil, errExternalDenied
 	}
 	name := strings.TrimSpace(ext.Username)
+	// provider 是写入 sys_user_identity 的绑定键；legacy 是升级前无 source id 的旧键（"ldap" / "cas"），
+	// 只用于读取存量绑定并在本次登录时迁移，新绑定一律写 provider。
+	provider, legacy := method, ""
+	if ext.ProviderKey != "" {
+		switch {
+		case strings.HasPrefix(ext.ProviderKey, directoryProviderPrefix):
+			if !validDirectoryIdentity(ext) {
+				return nil, errExternalDenied
+			}
+			method = ext.ProviderKey
+			provider = method
+			ext.MatchExisting = false
+		default:
+			old, ok := legacyProviderOf(ext.ProviderKey)
+			if !ok || old != method || len(ext.Subject) > 128 {
+				return nil, errExternalDenied
+			}
+			provider, legacy = ext.ProviderKey, old
+		}
+	}
 	if !usernameRe.MatchString(name) {
 		d.Log.Warn("external login refused: invalid username", zap.String("method", method))
 		return nil, errExternalDenied
 	}
-	id := &oauth.Identity{Provider: method, ExternalID: clip(firstNonEmpty(strings.TrimSpace(ext.Subject), name), 128),
+	id := &oauth.Identity{Provider: provider, ExternalID: clip(firstNonEmpty(strings.TrimSpace(ext.Subject), name), 128),
 		Name: ext.Nickname, Email: ext.Email, EmailVerified: true, Phone: ext.Phone}
-	u, err := identityUser(ctx, d.DB, method, id.ExternalID)
+	u, err := identityUser(ctx, d.DB, provider, id.ExternalID)
 	if err != nil {
 		return nil, err
 	}
+	if u == nil && legacy != "" {
+		if u, err = adoptLegacyBinding(ctx, d.DB, tid, legacy, id); err != nil {
+			return nil, err
+		}
+	}
 	if u == nil && ext.MatchExisting {
-		if u, err = matchByUsername(ctx, d, name, id); err != nil {
+		if u, err = matchByUsername(ctx, d, name, id, legacy); err != nil {
 			return nil, err
 		}
 	}
@@ -84,8 +110,167 @@ func (m *module) ResolveExternalUser(ctx context.Context, method string, ext aut
 	return au, nil
 }
 
-// matchByUsername 把外部身份绑到同名的已有账号：超管永不匹配；该账号在此方式下已有别的绑定也不覆盖。
-func matchByUsername(ctx context.Context, d *core.Deps, name string, id *oauth.Identity) (*User, error) {
+// 绑定键前缀：ldap-<id> 目录作用域（稳定 GUID 主体）；ldapu-<id> / cas-<id> 为按源隔离的登录名主体。
+const (
+	directoryProviderPrefix = "ldap-"
+	ldapUserProviderPrefix  = "ldapu-"
+	casProviderPrefix       = "cas-"
+)
+
+// legacyProviderOf 校验 ldapu-<digits> / cas-<digits>，返回升级前的旧绑定键。
+func legacyProviderOf(key string) (string, bool) {
+	for prefix, legacy := range map[string]string{ldapUserProviderPrefix: "ldap", casProviderPrefix: "cas"} {
+		if rest, ok := strings.CutPrefix(key, prefix); ok && len(key) <= 32 && rest != "" && strings.Trim(rest, "0123456789") == "" {
+			return legacy, true
+		}
+	}
+	return "", false
+}
+
+// adoptLegacyBinding 找到存量（无 source id）绑定并迁移到按源隔离的键，已绑定用户因此不会突然登不上。
+// 旧键没有记录来源，迁移是“先到先得”：之后该绑定只属于迁移它的那个源。
+func adoptLegacyBinding(ctx context.Context, db *gorm.DB, tid idgen.ID, legacy string, id *oauth.Identity) (*User, error) {
+	u, err := identityUser(ctx, db, legacy, id.ExternalID)
+	if err != nil || u == nil {
+		return nil, err
+	}
+	if u.TenantID != tid {
+		return nil, errExternalDenied
+	}
+	err = db.WithContext(ctx).Model(&identityRow{}).
+		Where("user_id = ? AND provider = ? AND external_id = ?", int64(u.ID), legacy, id.ExternalID).
+		Update("provider", id.Provider).Error
+	if err != nil {
+		if isDup(err) {
+			return nil, errExternalDenied
+		}
+		return nil, err
+	}
+	return u, nil
+}
+
+func validDirectoryIdentity(ext auth.ExternalIdentity) bool {
+	return strings.HasPrefix(ext.ProviderKey, directoryProviderPrefix) &&
+		len(ext.ProviderKey) <= 32 && len(ext.ProviderKey) > 5 &&
+		strings.Trim(ext.ProviderKey[5:], "0123456789") == "" &&
+		len(ext.Subject) > 0 && len(ext.Subject) <= 128 &&
+		ext.Subject == strings.TrimSpace(ext.Subject)
+}
+
+// SyncExternalUser never adopts an existing username. createExternal includes
+// quota checks, initial roles and the unique identity binding in one transaction.
+func (m *module) SyncExternalUser(ctx context.Context, ext auth.ExternalIdentity) (bool, error) {
+	d := m.deps.Load()
+	tid, ok := tenant.From(ctx)
+	if d == nil || !ok || tid == 0 || tenant.Skipped(ctx) ||
+		!validDirectoryIdentity(ext) || !usernameRe.MatchString(ext.Username) {
+		return false, errExternalDenied
+	}
+	existing, err := identityUser(ctx, d.DB, ext.ProviderKey, ext.Subject)
+	if err != nil {
+		return false, err
+	}
+	if existing == nil {
+		_, err := createExternal(ctx, d, ext.Username, ext.DefaultRole, &oauth.Identity{
+			Provider: ext.ProviderKey, ExternalID: ext.Subject, Name: ext.Nickname,
+			Email: ext.Email, Phone: ext.Phone,
+		}, ext.MappedRoleCodes...)
+		return err == nil, err
+	}
+	err = d.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		u, err := identityUser(ctx, tx, ext.ProviderKey, ext.Subject)
+		if err != nil {
+			return err
+		}
+		if u == nil {
+			return errExternalDenied
+		}
+		if u.TenantID != tid || u.IsSuper {
+			return errExternalDenied
+		}
+		// 后来被本地提升为内置角色的账号不再接受目录资料同步（否则目录侧可改它的邮箱 / 手机）。
+		if protected, err := isProtectedUser(ctx, tx, u); err != nil {
+			return err
+		} else if protected {
+			return nil
+		}
+		// Update only directory profile columns; status, roles, posts, department
+		// and credentials are local policy and remain untouched.
+		email := strings.ToLower(strings.TrimSpace(ext.Email))
+		if email != "" && (len(email) > 100 || !emailRe.MatchString(email)) {
+			return errExternalDenied
+		}
+		phone := normalizePhone(ext.Phone)
+		if strings.TrimSpace(ext.Phone) != "" && phone == "" {
+			return errExternalDenied
+		}
+		var n int64
+		if err := tx.Model(&User{}).Where("tenant_id = ? AND id <> ? AND (username = ? OR (? <> '' AND phone = ?))",
+			tid, u.ID, ext.Username, phone, phone).Count(&n).Error; err != nil {
+			return err
+		}
+		if n != 0 {
+			return errExternalDenied
+		}
+		return tx.Model(&User{}).Where("tenant_id = ? AND id = ? AND is_super = ?", tid, u.ID, false).
+			Updates(map[string]any{"username": ext.Username, "nickname": firstNonEmpty(clip(ext.Nickname, 64), ext.Username),
+				"email": email, "phone": phone}).Error
+	})
+	return false, err
+}
+
+// DeactivateMissingExternal 停用“由目录源 provider 绑定过、但本次同步已不在目录里”的本地账号。
+// keep 是本次同步看到的全部 subject。只动由该目录绑定过的账号（不碰本地账号），跳过超管与内置角色持有者；
+// 已停用的不重复处理。防误停：目录返回数不到已绑定数的一半时整体拒绝（目录故障 / 过滤器写错的典型表现）。
+func (m *module) DeactivateMissingExternal(ctx context.Context, provider string, keep map[string]bool) (int, error) {
+	d := m.deps.Load()
+	tid, ok := tenant.From(ctx)
+	if d == nil || !ok || tid == 0 || tenant.Skipped(ctx) ||
+		!strings.HasPrefix(provider, directoryProviderPrefix) || len(provider) <= len(directoryProviderPrefix) ||
+		strings.Trim(provider[len(directoryProviderPrefix):], "0123456789") != "" {
+		return 0, errExternalDenied
+	}
+	var rows []identityRow
+	if err := d.DB.WithContext(ctx).Where("tenant_id = ? AND provider = ?", int64(tid), provider).Find(&rows).Error; err != nil {
+		return 0, err
+	}
+	if len(rows) > 0 && len(keep)*2 < len(rows) {
+		return 0, errors.New("deactivation aborted: directory returned fewer than half of the bound accounts")
+	}
+	n := 0
+	for _, r := range rows {
+		if keep[r.ExternalID] {
+			continue
+		}
+		var u User
+		err := d.DB.WithContext(ctx).Where("tenant_id = ? AND id = ?", int64(tid), int64(r.UserID)).First(&u).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			continue
+		}
+		if err != nil {
+			return n, err
+		}
+		if u.Status != statusOn {
+			continue
+		}
+		if protected, err := isProtectedUser(ctx, d.DB, &u); err != nil {
+			return n, err
+		} else if protected {
+			continue
+		}
+		if err := d.DB.WithContext(ctx).Model(&User{}).Where("tenant_id = ? AND id = ? AND is_super = ?", int64(tid), int64(u.ID), false).
+			Update("status", statusOff).Error; err != nil {
+			return n, err
+		}
+		u.Status = statusOff
+		event.Publish(ctx, event.UserUpdated, userEvent(&u))
+		n++
+	}
+	return n, nil
+}
+
+// matchByUsername 把外部身份绑到同名的已有账号：超管和持有内置角色的账号永不匹配；该账号在此方式下已有别的绑定也不覆盖。
+func matchByUsername(ctx context.Context, d *core.Deps, name string, id *oauth.Identity, legacy string) (*User, error) {
 	var u User
 	err := d.DB.WithContext(ctx).Where("username = ?", name).First(&u).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -94,13 +279,24 @@ func matchByUsername(ctx context.Context, d *core.Deps, name string, id *oauth.I
 	if err != nil {
 		return nil, err
 	}
-	if u.IsSuper || u.Status != statusOn || u.TenantID != tenantOf(ctx) {
+	if u.Status != statusOn || u.TenantID != tenantOf(ctx) {
 		return nil, errExternalDenied
 	}
-	if has, err := hasIdentity(ctx, d.DB, u.ID, id.Provider); err != nil {
+	// 超管与持有内置角色（租户管理员等）的账号永不被外部目录同名绑定：目录管理员不应因此获得本地管理权。
+	if protected, err := isProtectedUser(ctx, d.DB, &u); err != nil {
 		return nil, err
-	} else if has {
+	} else if protected {
 		return nil, errExternalDenied
+	}
+	for _, p := range []string{id.Provider, legacy} {
+		if p == "" {
+			continue
+		}
+		if has, err := hasIdentity(ctx, d.DB, u.ID, p); err != nil {
+			return nil, err
+		} else if has {
+			return nil, errExternalDenied
+		}
 	}
 	if err := linkIdentity(ctx, d.DB, u.ID, id); err != nil {
 		if errors.Is(err, errOAuthConflict) {

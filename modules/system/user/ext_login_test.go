@@ -180,8 +180,9 @@ func TestPasswordLoginExternalDeniedIdentityStillCountsAsFailure(t *testing.T) {
 func expectCreateUntilQuota(e *env) {
 	e.mock.ExpectQuery("sys_user_identity").WillReturnRows(sqlmock.NewRows([]string{"id"}))
 	e.mock.ExpectQuery("count\\(\\*\\) FROM `sys_user`").WillReturnRows(countRows(0)) // 用户名未占用
-	e.mock.ExpectQuery("sys_role").WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(33))
+	// 建号事务：Begin -> 锁并校验默认角色(sys_role ... FOR UPDATE) -> 锁租户行 -> 计数 -> 插入
 	e.mock.ExpectBegin()
+	e.mock.ExpectQuery("sys_role.*FOR UPDATE").WillReturnRows(sqlmock.NewRows([]string{"id", "code"}).AddRow(33, "guest"))
 	expectTenantLock(e.mock)
 }
 

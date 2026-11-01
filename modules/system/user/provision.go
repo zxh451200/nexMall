@@ -9,17 +9,21 @@ import (
 
 type userProvisioner struct{ svc *service }
 
+// provisionActor 是 SCIM 等外部供号通道的操作者：数据范围同超管，但 guardTarget 不豁免，
+// 因此超管与持有内置角色的账号既不能被改资料，也不能被停用。
+var provisionActor = actor{Super: true, Provision: true}
+
 func (p userProvisioner) ProvisionUser(ctx context.Context, in core.ProvisionUserInput) (core.ProvisionedUser, error) {
 	if in.Username == "" {
-		return core.ProvisionedUser{}, bad("username is required")
+		return core.ProvisionedUser{}, bad("user.username_required")
 	}
 	status := in.Status
 	if status == "" {
 		status = statusOn
 	}
 	out, err := p.svc.create(ctx, userInput{
-		ExternalID: in.ExternalID, Username: in.Username, Nickname: in.Nickname, Email: in.Email, Phone: in.Phone, Status: status,
-	}, actor{Super: true})
+		ExternalID: in.ExternalID, Username: in.Username, Nickname: in.Nickname, Email: in.Email, Phone: in.Phone, Status: status, NoPassword: true,
+	}, provisionActor)
 	if err != nil {
 		return core.ProvisionedUser{}, err
 	}
@@ -68,7 +72,7 @@ func (p userProvisioner) UpdateProvisionedUser(ctx context.Context, id idgen.ID,
 	for _, post := range posts {
 		input.PostIDs = append(input.PostIDs, post.PostID.String())
 	}
-	out, err := p.svc.update(ctx, id, input, actor{Super: true})
+	out, err := p.svc.update(ctx, id, input, provisionActor)
 	if err != nil {
 		return core.ProvisionedUser{}, err
 	}
@@ -76,7 +80,7 @@ func (p userProvisioner) UpdateProvisionedUser(ctx context.Context, id idgen.ID,
 }
 
 func (p userProvisioner) DisableProvisionedUser(ctx context.Context, id idgen.ID) error {
-	return p.svc.setStatus(ctx, id, statusOff, actor{Super: true})
+	return p.svc.setStatus(ctx, id, statusOff, provisionActor)
 }
 
 func toProvisioned(u User) core.ProvisionedUser {

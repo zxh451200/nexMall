@@ -47,6 +47,7 @@ type Manager struct {
 	mu     sync.Mutex
 	cancel map[idgen.ID]context.CancelFunc // 本实例正在执行的任务
 	once   sync.Once
+	ready  atomic.Bool
 }
 
 // New 创建管理器（尚未启动）。
@@ -70,7 +71,7 @@ func New(o Options) *Manager {
 		o.CleanupEvery = time.Hour
 	}
 	if o.Now == nil {
-		o.Now = time.Now
+		o.Now = func() time.Time { return time.Now().UTC() }
 	}
 	if o.Log == nil {
 		o.Log = zap.NewNop()
@@ -87,6 +88,9 @@ func (m *Manager) Storage() storage.Storage { return m.o.Files }
 
 // Workers 返回并发 worker 数。
 func (m *Manager) Workers() int { return m.o.Workers }
+
+// Ready reports whether workers started successfully and have not been stopped.
+func (m *Manager) Ready() bool { return m != nil && m.ready.Load() && m.ctx.Err() == nil }
 
 func (m *Manager) skip() context.Context { return tenant.Skip(m.ctx) }
 
@@ -125,12 +129,14 @@ func (m *Manager) Start() error {
 		}
 		m.wg.Add(1)
 		go m.cleanupLoop()
+		m.ready.Store(true)
 	})
 	return err
 }
 
 // Stop 取消所有执行中的任务并等待 worker 退出。
 func (m *Manager) Stop() {
+	m.ready.Store(false)
 	m.stop()
 	m.wg.Wait()
 }

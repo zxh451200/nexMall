@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Download, Eraser, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Can } from '@/framework/auth/Can'
 import { AiFilterBox } from '@/framework/components/AiFilterBox'
 import { useConfirm } from '@/framework/components/ConfirmDialog'
+import { pageAfterDelete } from '@/framework/hooks/page-fallback'
 import { DataTable } from '@/framework/components/DataTable'
+import { DetailAction } from '@/framework/components/DetailAction'
 import { DateRangePicker, type DateRangeValue } from '@/framework/components/DateRangePicker'
 import { DictSelect } from '@/framework/components/DictSelect'
 import { DictTag } from '@/framework/components/DictTag'
@@ -17,6 +20,7 @@ import { Button } from '@/framework/ui/button'
 import { Input } from '@/framework/ui/input'
 import { Label } from '@/framework/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/framework/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/framework/ui/tabs'
 import {
   exportOperLogs,
   isExportTooMany,
@@ -30,6 +34,7 @@ import { OperLogDetailDialog } from './OperLogDetailDialog'
 import { blobExt } from '../user/api'
 import { saveBlob } from '../user/csv'
 import { fmtDateTime, stamp } from './format'
+import { OperStatsPanel } from './StatsPanel'
 
 interface Filters {
   keyword: string
@@ -63,6 +68,10 @@ export default function OperLogPage() {
   const [selected, setSelected] = useState<string[]>([])
   const [detail, setDetail] = useState<OperLog | null>(null)
   const [cleanOpen, setCleanOpen] = useState(false)
+  // 视图写进 URL：?view=stats 可直接分享
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'stats' ? 'stats' : 'logs'
+  const setView = (v: string) => setParams(v === 'stats' ? { view: v } : {}, { replace: true })
   const [cleanDays, setCleanDays] = useState<string>('30')
   const [exporting, setExporting] = useState(false)
 
@@ -85,7 +94,10 @@ export default function OperLogPage() {
   const onDelete = async (ids: string[]) => {
     if (!(await confirm({ destructive: true, description: t('operLog.confirm.delete', { count: ids.length }) }))) return
     try {
+      const rows = data?.list ?? []
+      const removed = rows.filter((r) => ids.includes(r.id)).length
       await del.mutateAsync(ids)
+      setPage(pageAfterDelete(page, rows.length, removed))
       setSelected([])
       toast.success(t('common.operateSuccess'))
     } catch (e) {
@@ -132,26 +144,15 @@ export default function OperLogPage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title={t('operLog.menu')}
-        description={t('operLog.description')}
-        actions={
-          <>
-            <Can perm="operLog:export">
-              <Button type="button" variant="outline" disabled={exporting} onClick={onExport}>
-                <Download className="me-2 size-4" aria-hidden="true" />
-                {t('operLog.action.export')}
-              </Button>
-            </Can>
-            <Can perm="operLog:delete">
-              <Button type="button" variant="outline" onClick={() => setCleanOpen(true)}>
-                <Eraser className="me-2 size-4" aria-hidden="true" />
-                {t('operLog.action.clean')}
-              </Button>
-            </Can>
-          </>
-        }
-      />
+      <PageHeader title={t('operLog.menu')} description={t('operLog.description')} />
+      {/* 列表与统计分屏：查操作记录的人不该先滚过一屏图表 */}
+      <Tabs value={view} onValueChange={setView}>
+        <TabsList className="w-fit">
+          <TabsTrigger value="logs">{t('operLog.view.logs')}</TabsTrigger>
+          <TabsTrigger value="stats">{t('operLog.view.stats')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="logs">
+          <div className="flex flex-col gap-4">
       <AiFilterBox
         scope="operLog"
         onApply={(f) => {
@@ -168,35 +169,40 @@ export default function OperLogPage() {
         }}
       />
       <FilterBar onSearch={search} onReset={reset}>
-        <div className="flex w-full flex-col gap-1.5 md:w-60">
-          <Label htmlFor="ol-keyword">{t('operLog.filter.keyword')}</Label>
-          <Input
-            id="ol-keyword"
-            value={draft.keyword}
-            placeholder={t('operLog.filter.keywordPlaceholder')}
-            onChange={(e) => setDraft({ ...draft, keyword: e.target.value })}
-          />
-        </div>
-        <div className="flex w-full flex-col gap-1.5 md:w-40">
-          <Label>{t('operLog.filter.type')}</Label>
-          <DictSelect dict="oper_type" value={draft.type} onChange={(v) => setDraft({ ...draft, type: v })} />
-        </div>
-        <div className="flex w-full flex-col gap-1.5 md:w-36">
-          <Label>{t('operLog.filter.status')}</Label>
-          <DictSelect dict="login_status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} />
-        </div>
-        <div className="flex w-full flex-col gap-1.5 md:w-64">
-          <Label>{t('operLog.filter.time')}</Label>
-          <DateRangePicker value={draft.range} onChange={(v) => setDraft({ ...draft, range: v })} />
-        </div>
+        <Input aria-label={t('operLog.filter.keyword')} className="md:w-60"
+          id="ol-keyword"
+          value={draft.keyword}
+          placeholder={t('operLog.filter.keywordPlaceholder')}
+          onChange={(e) => setDraft({ ...draft, keyword: e.target.value })}
+        />
+        <DictSelect dict="oper_type" value={draft.type} onChange={(v) => setDraft({ ...draft, type: v })} aria-label={t('operLog.filter.type')} className="md:w-40" placeholder={t('operLog.filter.type')} />
+        <DictSelect dict="login_status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} aria-label={t('operLog.filter.status')} className="md:w-36" placeholder={t('operLog.filter.status')} />
+        <DateRangePicker value={draft.range} onChange={(v) => setDraft({ ...draft, range: v })} ariaLabel={t('operLog.filter.time')} className="md:w-64" placeholder={t('operLog.filter.time')} />
       </FilterBar>
       <DataTable<OperLog>
+        toolbar={
+          <>
+            <Can perm="operLog:export">
+              <Button type="button" variant="outline" disabled={exporting} onClick={onExport}>
+                <Download className="me-2 size-4" aria-hidden="true" />
+                {t('operLog.action.export')}
+              </Button>
+            </Can>
+            <Can perm="operLog:delete">
+              <Button type="button" variant="outline" onClick={() => setCleanOpen(true)}>
+                <Eraser className="me-2 size-4" aria-hidden="true" />
+                {t('operLog.action.clean')}
+              </Button>
+            </Can>
+          </>
+        }
         columns={columns}
         data={data?.list ?? []}
         rowKey="id"
         loading={isLoading}
         columnSettingsKey="operLog"
         onRowClick={setDetail}
+        rowActions={(l) => <DetailAction onClick={() => setDetail(l)} />}
         selection={{ selected, onChange: setSelected }}
         batchActions={(ids) => (
           <Can perm="operLog:delete">
@@ -216,6 +222,12 @@ export default function OperLogPage() {
           },
         }}
       />
+          </div>
+        </TabsContent>
+        <TabsContent value="stats">
+          <OperStatsPanel />
+        </TabsContent>
+      </Tabs>
       <OperLogDetailDialog log={detail} onClose={() => setDetail(null)} />
       <ResponsiveDialog
         open={cleanOpen}

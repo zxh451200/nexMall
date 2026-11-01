@@ -31,6 +31,7 @@ import (
 	_ "nextMall--git/modules/system/config"
 	_ "nextMall--git/modules/system/dept"
 	_ "nextMall--git/modules/system/dict"
+	_ "nextMall--git/modules/system/language"
 	_ "nextMall--git/modules/system/menu"
 	_ "nextMall--git/modules/system/post"
 	_ "nextMall--git/modules/system/role"

@@ -6,11 +6,13 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { FormGrid, FormGridFull, FormLayout } from '@/framework/components/FormLayout'
 import { ResponsiveDialog } from '@/framework/components/ResponsiveDialog'
+import { SwitchField } from '@/framework/components/SwitchField'
+import { Badge } from '@/framework/ui/badge'
 import { Button } from '@/framework/ui/button'
 import { Checkbox } from '@/framework/ui/checkbox'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/framework/ui/form'
 import { Input } from '@/framework/ui/input'
-import { Switch } from '@/framework/ui/switch'
+import { cn } from '@/lib/utils'
 import {
   eventGroup,
   isValidWebhookUrl,
@@ -54,34 +56,48 @@ function EventPicker({ events, value, onChange }: { events: OpenEvent[]; value: 
   }
 
   return (
-    <div className="flex max-h-72 flex-col gap-4 overflow-y-auto rounded-md border border-border p-3">
+    <div className="overflow-hidden rounded-lg border border-border">
       {groups.map(([group, list]) => {
+        const label = t(`openapi.eventGroup.${group}`, { defaultValue: group })
         const picked = list.filter((e) => value.includes(e.name)).length
         const all = picked === list.length
         return (
-          <fieldset key={group} className="flex flex-col gap-1">
-            <legend className="sr-only">{t(`openapi.eventGroup.${group}`, { defaultValue: group })}</legend>
-            <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-foreground md:min-h-8">
+          <fieldset key={group} className="min-w-0 border-b border-border last:border-b-0">
+            <legend className="sr-only">{label}</legend>
+            <div className="flex items-center gap-2 bg-muted/50 px-3 py-2">
               <Checkbox
                 checked={all ? true : picked > 0 ? 'indeterminate' : false}
                 onCheckedChange={(c) => toggleGroup(list, c === true)}
-                aria-label={t(`openapi.eventGroup.${group}`, { defaultValue: group })}
+                aria-label={label}
               />
-              {t(`openapi.eventGroup.${group}`, { defaultValue: group })}
-              <span className="num text-xs font-normal text-muted-foreground">
+              <span className="text-sm font-medium text-foreground">{label}</span>
+              <Badge variant="secondary" className="num ms-auto px-1.5 py-0 text-[11px] font-medium text-muted-foreground">
                 {picked}/{list.length}
-              </span>
-            </label>
-            <div className="flex flex-col ps-6">
-              {list.map((e) => (
-                <label key={e.name} className="flex min-h-11 items-start gap-2 py-1.5 text-sm md:min-h-8">
-                  <Checkbox className="mt-0.5" checked={value.includes(e.name)} onCheckedChange={(c) => toggle(e.name, c === true)} />
-                  <span className="flex min-w-0 flex-col">
-                    <code className="font-mono text-xs text-foreground">{e.name}</code>
-                    <span className="text-xs text-muted-foreground">{e.description}</span>
-                  </span>
-                </label>
-              ))}
+              </Badge>
+            </div>
+            <div className="grid grid-cols-1 gap-1 p-2 md:grid-cols-2">
+              {list.map((e) => {
+                const on = value.includes(e.name)
+                return (
+                  <label
+                    key={e.name}
+                    className={cn(
+                      'flex min-h-11 cursor-pointer items-start gap-2.5 rounded-md border border-transparent px-2.5 py-1.5 transition-colors md:min-h-0',
+                      on ? 'bg-primary/5' : 'hover:bg-accent/60',
+                    )}
+                  >
+                    <Checkbox checked={on} onCheckedChange={(c) => toggle(e.name, c === true)} className="mt-0.5" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm text-foreground" title={e.description || e.name}>
+                        {e.description || e.name}
+                      </span>
+                      {e.description ? (
+                        <code className="block truncate font-mono text-[11px] text-muted-foreground">{e.name}</code>
+                      ) : null}
+                    </span>
+                  </label>
+                )
+              })}
             </div>
           </fieldset>
         )
@@ -188,18 +204,7 @@ export function WebhookFormDialog({ open, onOpenChange, editing, onCreated }: Pr
               />
             </FormGridFull>
             <FormGridFull>
-              <FormField
-                control={form.control}
-                name="enabled"
-                render={({ field }) => (
-                  <FormItem className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-border p-3">
-                    <FormLabel className="m-0">{t('openapi.webhooks.fields.enabled')}</FormLabel>
-                    <FormControl>
-                      <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
+              <SwitchField control={form.control} name="enabled" label={t('openapi.webhooks.fields.enabled')} />
             </FormGridFull>
           </FormGrid>
         </FormLayout>

@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Can } from '@/framework/auth/Can'
+import { usePermission } from '@/framework/auth/usePermission'
 import { DictTag } from '@/framework/components/DictTag'
 import { PageContainer, PageHeader } from '@/framework/components/PageHeader'
 import { SimpleFilterBar } from '@/framework/components/SimpleFilterBar'
@@ -11,17 +13,27 @@ import { TreeTable } from '@/framework/components/TreeTable'
 import { useConfirm } from '@/framework/components/ConfirmDialog'
 import type { Column } from '@/framework/components/table/types'
 import { Button } from '@/framework/ui/button'
-import { countDescendants, isTrimmed, useDeleteDept, useDeptTree, useSortDepts, type SysDept } from './api'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/framework/ui/tabs'
+import { PostSection } from '@/framework/modules/post/PostPage'
+import { countDescendants, isTrimmed, useDeleteDept, useMoveDept, useSortDepts, useDeptTree, type SysDept } from './api'
 import { DeptFormDialog } from './DeptFormDialog'
 
 export default function DeptPage() {
   const { t } = useTranslation()
   const confirm = useConfirm()
-  const { data = [], isLoading } = useDeptTree()
-  // 被数据范围裁剪的树只含部分同级，整体排序会得到 409，裁剪时不提供拖动排序
+  const { has } = usePermission()
+  const [params, setParams] = useSearchParams()
+  // 只有 post:list 的角色也进得来（旧地址 /system/post 重定向到此）：此时不请求部门树，只落到岗位标签
+  const canDept = has('dept:list')
+  const wanted = params.get('tab') === 'post' ? 'post' : 'dept'
+  const tab = wanted === 'dept' && !canDept ? 'post' : wanted
+  const setTab = (v: string) => setParams(v === 'post' ? { tab: 'post' } : {}, { replace: true })
+  const { data = [], isLoading } = useDeptTree(canDept)
+  // 被数据范围裁剪的树只含部分同级，整体排序会得到 409，裁剪时不提供拖动（排序与移动都不给）
   const trimmed = useMemo(() => isTrimmed(data), [data])
   const del = useDeleteDept()
   const sort = useSortDepts()
+  const move = useMoveDept()
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<SysDept | null>(null)
@@ -63,6 +75,10 @@ export default function DeptPage() {
     }
   }
 
+  // 拖动会写排序 / 移动部门，没有 dept:update 就不摆手柄（后端按同一权限码拦）
+  const canDrag = has('dept:update') && !filter.active && !trimmed
+  const sortColumn: Column<SysDept> = { key: 'sort', title: t('dept.col.sort'), align: 'end', render: (r) => <span className="num">{r.sort}</span> }
+
   const columns: Column<SysDept>[] = [
     {
       key: 'name',
@@ -73,16 +89,24 @@ export default function DeptPage() {
     { key: 'leaderName', title: t('dept.col.leader'), mobile: 'sub' },
     { key: 'phone', title: t('dept.col.phone') },
     { key: 'email', title: t('dept.col.email') },
-    { key: 'sort', title: t('dept.col.sort'), align: 'end', render: (r) => <span className="num">{r.sort}</span> },
+    // 拖拽可用时排序由拖动承担，再摆一列数字等于两套机制；只在拖拽被筛选禁用时露出来
+    ...(canDrag ? [] : [sortColumn]),
     { key: 'status', title: t('dept.col.status'), render: (r) => <DictTag dict="sys_status" value={r.status} /> },
   ]
 
   return (
     <PageContainer>
-      <PageHeader
-        title={t('dept.menu')}
-        description={t('dept.description')}
-        actions={
+      <PageHeader title={t('dept.menu')} description={t('dept.description')} />
+      <Tabs value={tab} onValueChange={setTab}>
+        {/* 岗位是三五条的查找表，和部门同属组织架构：并成一个页面，少一个一级菜单 */}
+        <TabsList className="w-fit">
+          {canDept ? <TabsTrigger value="dept">{t('dept.tabs.tree')}</TabsTrigger> : null}
+          {has('post:list') ? <TabsTrigger value="post">{t('dept.tabs.post')}</TabsTrigger> : null}
+        </TabsList>
+        <TabsContent value="dept" className="flex flex-col gap-3 md:gap-5">
+      <SimpleFilterBar filter={filter} placeholder={t('dept.col.name')} />
+      <TreeTable<SysDept>
+        toolbar={
           <Can perm="dept:create">
             <Button type="button" onClick={() => openCreate(null)}>
               <Plus className="me-2 size-4" aria-hidden="true" />
@@ -90,16 +114,14 @@ export default function DeptPage() {
             </Button>
           </Can>
         }
-      />
-      <SimpleFilterBar filter={filter} placeholder={t('dept.col.name')} />
-      <TreeTable<SysDept>
         columns={columns}
         data={shown}
         loading={isLoading}
         defaultExpandAll
         forceExpandAll={filter.active}
         columnSettingsKey="dept"
-        onReorder={filter.active || trimmed ? undefined : (pid, ids) => sort.mutateAsync({ parentId: pid, ids })}
+        onReorder={canDrag ? (pid, ids) => sort.mutateAsync({ parentId: pid, ids }) : undefined}
+        onMove={canDrag ? (id, parentId, afterId) => move.mutateAsync({ id, parentId, afterId }) : undefined}
         rowActions={(row) =>
           row.readonly ? null : (
             <>
@@ -129,6 +151,11 @@ export default function DeptPage() {
         defaultParentId={parentId}
         tree={data}
       />
+        </TabsContent>
+        <TabsContent value="post">
+          <PostSection />
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   )
 }

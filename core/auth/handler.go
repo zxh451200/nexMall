@@ -15,7 +15,8 @@ import (
 type Handler struct {
 	Svc *Service
 	Cfg *config.Config
-	// ForgotEnabled 报告「忘记密码」是否可用（邮件渠道已配置）；nil = 不可用。登录页据此显示 / 隐藏入口。
+	// ForgotEnabled 报告「忘记密码」的邮件渠道是否可用（SMTP 已配置）；nil = 邮件渠道不可用。
+	// 登录页入口的最终显隐 = 邮件或短信任一可用（Methods 里的 forgotChannels）。
 	ForgotEnabled func(ctx context.Context) bool
 }
 
@@ -53,7 +54,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 	req.IP, req.UserAgent = c.ClientIP(), c.Request.UserAgent()
-	ctx := c.Request.Context()
+	ctx := WithRequestInfo(c.Request.Context(), NewRequestInfo(c.Request, req.IP))
 	pwd := req.Type == "" || req.Type == "password"
 	preUser := ""
 	if pwd {
@@ -63,14 +64,18 @@ func (h *Handler) Login(c *gin.Context) {
 		response.Fail(c, err)
 		return
 	}
-	if pwd { // 同一用户名或 IP 连续失败达到阈值后，必须先通过图形验证码，通过前不会去碰密码校验
+	if pwd { // 「登录验证码」强制开启时必须先过图形验证码；否则同一用户名或 IP 连续失败达到阈值后才要求。
+		// 两种情况都在碰密码校验之前验证，通过前不会去比对密码。
 		need, err := h.Svc.LoginNeedsCaptcha(ctx, req.Username, req.IP)
 		if err != nil {
 			response.Fail(c, err)
 			return
 		}
+		if !need {
+			need = LoginCaptcha(ctx)
+		}
 		if need {
-			ok, err := h.Svc.VerifyCaptcha(ctx, req.CaptchaKey, req.Captcha)
+			ok, err := h.Svc.VerifyCaptcha(ctx, req.CaptchaKey, req.Captcha, req.IP)
 			if err != nil {
 				response.Fail(c, err)
 				return
@@ -118,7 +123,7 @@ func (h *Handler) LoginVerify(c *gin.Context) {
 	if !response.BindJSON(c, &req) {
 		return
 	}
-	out, err := h.Svc.CompleteLogin(c.Request.Context(), req.ChallengeID,
+	out, err := h.Svc.CompleteLogin(WithRequestInfo(c.Request.Context(), NewRequestInfo(c.Request, c.ClientIP())), req.ChallengeID,
 		LoginMeta{IP: c.ClientIP(), UserAgent: c.Request.UserAgent()}, GateAnswer{Kind: req.Kind, Code: req.Code})
 	if errors.Is(err, ErrNoProvider) {
 		response.Fail(c, response.Unavailable("auth.provider_missing"))
@@ -152,7 +157,7 @@ func (h *Handler) afterLoginFailure(c *gin.Context, req LoginRequest, err error,
 
 // Captcha GET /auth/captcha：返回 {key, image}，60 秒有效、一次性。
 func (h *Handler) Captcha(c *gin.Context) {
-	key, img, err := h.Svc.NewCaptcha(c.Request.Context())
+	key, img, err := h.Svc.NewCaptcha(c.Request.Context(), c.ClientIP())
 	if err != nil {
 		response.Fail(c, err)
 		return
@@ -169,7 +174,7 @@ func (h *Handler) Refresh(c *gin.Context) {
 	if !response.BindJSON(c, &body) {
 		return
 	}
-	pair, err := h.Svc.Refresh(c.Request.Context(), body.RefreshToken)
+	pair, err := h.Svc.Refresh(WithRequestInfo(c.Request.Context(), NewRequestInfo(c.Request, c.ClientIP())), body.RefreshToken)
 	switch {
 	case err == nil:
 		response.OK(c, pair)
@@ -236,6 +241,20 @@ func (h *Handler) Methods(c *gin.Context) {
 		}
 		providers = append(providers, provider{Key: k, Name: name})
 	}
-	forgot := h.ForgotEnabled != nil && h.ForgotEnabled(c.Request.Context())
-	response.OK(c, gin.H{"methods": methods, "providers": providers, "forgotEnabled": forgot})
+	forgotChannels := make([]string, 0, 2)
+	if h.ForgotEnabled != nil && h.ForgotEnabled(c.Request.Context()) {
+		forgotChannels = append(forgotChannels, "email")
+	}
+	if h.Cfg.SMS.Provider != "" { // 忘记密码也支持手机号短信找回（见 /auth/forgot/send-code）
+		forgotChannels = append(forgotChannels, "phone")
+	}
+	response.OK(c, gin.H{
+		"methods": methods, "providers": providers,
+		"forgotEnabled": len(forgotChannels) > 0, "forgotChannels": forgotChannels,
+		// 运行时开关（设置页「参数设置」的 user.register_enabled，默认关闭），与 /auth/register 的闸门同源
+		"registerEnabled": RegisterEnabled(c.Request.Context()),
+		// 「登录验证码」强制开启（设置页 login.captcha_enabled，出厂 true）：前端据此首屏显示验证码输入；
+		// 关闭时仍是自适应（连续失败达到阈值后要求），由失败响应的 reason 通知前端
+		"captchaEnabled": LoginCaptcha(c.Request.Context()),
+	})
 }
