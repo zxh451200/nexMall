@@ -240,18 +240,33 @@ function UserPanel() {
       {/* 顶部问候 + 头像 */}
       <div className="flex items-center gap-2.5 border-b border-[var(--mpc-line)] p-3">
         {store.loggedIn ? (
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--mpc-red-soft)] text-lg font-bold text-[var(--mpc-red)]">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--mpc-red)] to-[#a01212] text-lg font-bold text-white">
             {t('mallPc.user.name').slice(0, 1)}
           </div>
         ) : (
-          /* 自绘星形吉祥物头像 */
-          <svg viewBox="0 0 44 44" className="size-11 shrink-0" aria-hidden="true">
-            <circle cx="22" cy="22" r="21" fill="#fdeceb" />
-            <circle cx="22" cy="19" r="9" fill="#fff" stroke="var(--mpc-red)" strokeWidth="1.6" />
-            <circle cx="19" cy="18" r="1.4" fill="var(--mpc-red)" />
-            <circle cx="25" cy="18" r="1.4" fill="var(--mpc-red)" />
-            <path d="M19 22c1.8 1.6 4.2 1.6 6 0" stroke="var(--mpc-red)" strokeWidth="1.4" strokeLinecap="round" fill="none" />
-            <path d="M22 5.5l1.6 3.9 4.2.3-3.2 2.8 1 4.1-3.6-2.2-3.6 2.2 1-4.1-3.2-2.8 4.2-.3z" fill="var(--mpc-gold)" />
+          /* 自绘星形吉祥物：立体感小星（身体+腮红+高光），类似京东 JOY 的地位 */
+          <svg viewBox="0 0 48 48" className="size-12 shrink-0" aria-hidden="true">
+            <defs>
+              <linearGradient id="mpc-star-body" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#ff6f61" />
+                <stop offset="1" stopColor="var(--mpc-red)" />
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="23" fill="#fdeceb" />
+            {/* 身体 */}
+            <path d="M24 9c7 0 11.5 4.6 11.5 11 0 3.2-1.2 5.6-3 7.4l1.6 6.1c.2.9-.6 1.7-1.4 1.3l-4.6-2.2c-1.3.4-2.7.6-4.1.6-7 0-11.5-4.6-11.5-11S17 9 24 9z" fill="url(#mpc-star-body)" />
+            {/* 头顶小星 */}
+            <path d="M24 3.2l1.3 3.1 3.3.2-2.5 2.2.8 3.2-2.9-1.7-2.9 1.7.8-3.2-2.5-2.2 3.3-.2z" fill="var(--mpc-gold)" stroke="#e8a20c" strokeWidth="0.6" />
+            {/* 眼睛 + 腮红 + 微笑 */}
+            <circle cx="20" cy="21" r="1.7" fill="#3a1a18" />
+            <circle cx="28" cy="21" r="1.7" fill="#3a1a18" />
+            <circle cx="20.7" cy="20.4" r="0.5" fill="#fff" />
+            <circle cx="28.7" cy="20.4" r="0.5" fill="#fff" />
+            <ellipse cx="16.8" cy="24.5" rx="2" ry="1.2" fill="#ffb3ab" opacity="0.9" />
+            <ellipse cx="31.2" cy="24.5" rx="2" ry="1.2" fill="#ffb3ab" opacity="0.9" />
+            <path d="M21.5 26c1.5 1.3 3.5 1.3 5 0" stroke="#3a1a18" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+            {/* 高光 */}
+            <ellipse cx="19" cy="13.5" rx="4" ry="2.2" fill="#fff" opacity="0.35" transform="rotate(-25 19 13.5)" />
           </svg>
         )}
         <div className="min-w-0">
@@ -266,14 +281,37 @@ function UserPanel() {
       <div className="border-b border-[var(--mpc-line)] p-3">
         <p className="mb-2 text-xs font-semibold text-foreground">{t('mallPc.user.giftTitle')}</p>
         <div className="grid grid-cols-3 gap-1.5">
-          {GIFTS.map((k) => (
+          {GIFTS.map((k, i) => (
             <button
               key={k}
               type="button"
               onClick={() => store.showToast('mallPc.toast.demoOnly')}
-              className="flex flex-col items-center gap-1 rounded-sm bg-[var(--mpc-red-soft)] py-2 text-[10px] text-[var(--mpc-red)] transition-transform hover:-translate-y-0.5"
+              className="flex flex-col items-center gap-1 rounded-sm bg-gradient-to-b from-[#fff5f4] to-[var(--mpc-red-soft)] py-2 text-[10px] text-[var(--mpc-red)] transition-transform hover:-translate-y-0.5"
             >
-              <Gift className="size-4" aria-hidden="true" />
+              {/* 立体红包 / 金币 / 星豆 三种小插画 */}
+              {i === 0 && (
+                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+                  <rect x="4" y="5" width="16" height="15" rx="2" fill="#e33025" />
+                  <rect x="4" y="5" width="16" height="5" rx="2" fill="#c81623" />
+                  <circle cx="12" cy="12" r="3.4" fill="var(--mpc-gold)" />
+                  <text x="12" y="14.6" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#8f1015">¥</text>
+                  <path d="M4 5l8 5 8-5" stroke="#a51013" strokeWidth="1" fill="none" />
+                </svg>
+              )}
+              {i === 1 && (
+                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="var(--mpc-gold)" />
+                  <circle cx="12" cy="12" r="6.6" fill="#f7c948" />
+                  <text x="12" y="15.6" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#8f1015">1</text>
+                  <ellipse cx="9" cy="8" rx="3" ry="1.6" fill="#fff" opacity="0.5" transform="rotate(-30 9 8)" />
+                </svg>
+              )}
+              {i === 2 && (
+                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="#e33025" />
+                  <path d="M12 6.2l1.7 3.4 3.8.3-2.9 2.5.9 3.7-3.5-2.1-3.5 2.1.9-3.7-2.9-2.5 3.8-.3z" fill="var(--mpc-gold)" />
+                </svg>
+              )}
               <span className="px-0.5 text-center leading-3">{t(k)}</span>
             </button>
           ))}
@@ -299,24 +337,27 @@ function UserPanel() {
             {t('mallPc.user.brandMore')} ›
           </button>
         </div>
-        <div className="flex gap-1.5">
-          {BRAND_LETTERS.map((ch, i) => (
+        {/* 京东式品牌 logo 块：深色底 + 品牌字标，每块下方「进入品牌」 */}
+        <div className="grid grid-cols-4 gap-1.5">
+          {SHOPS.slice(0, 4).map((s, i) => (
             <button
-              key={ch}
+              key={s.id}
               type="button"
-              aria-label={t(SHOPS[i].nameKey)}
-              onClick={() => store.openShop(SHOPS[i].id)}
-              className="flex size-10 flex-1 items-center justify-center rounded-sm text-base font-bold text-white transition-transform hover:scale-105"
-              style={{ background: `linear-gradient(135deg, var(--mpc-art-${SHOPS[i].art}a), var(--mpc-art-${SHOPS[i].art}b))` }}
+              aria-label={t(s.nameKey)}
+              onClick={() => store.openShop(s.id)}
+              className="group flex flex-col items-center gap-1"
             >
-              {ch}
+              <span
+                className="flex h-10 w-full items-center justify-center rounded-sm text-sm font-black tracking-wide text-white transition-transform group-hover:scale-105"
+                style={{ background: ['#20242f', '#101014', '#5c1a1e', '#1d2b22'][i % 4] }}
+              >
+                {t(s.nameKey).slice(0, 2)}
+              </span>
+              <span className="text-[10px] leading-3 text-muted-foreground transition-colors group-hover:text-[var(--mpc-red)]">
+                {t('mallPc.user.enterBrand')}
+              </span>
             </button>
           ))}
-        </div>
-        <div className="mt-1.5 flex gap-3 text-[11px] text-muted-foreground">
-          <button type="button" onClick={() => store.openShop(SHOPS[0].id)} className="truncate transition-colors hover:text-[var(--mpc-red)]">
-            {t('mallPc.user.enterBrand')} »
-          </button>
         </div>
       </div>
 
