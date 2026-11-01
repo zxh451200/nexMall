@@ -693,9 +693,10 @@ function ServiceContent() {
   )
 }
 
-export function DetailModal() {
+export function DetailModal({ mode = 'modal' }: { mode?: 'modal' | 'page' }) {
   const { t } = useTranslation()
   const store = useStore()
+  const isPage = mode === 'page'
   const product = store.detail
   const tab = store.detailTab
   const [spec, setSpec] = useState(SPEC_OPTIONS[0])
@@ -707,7 +708,8 @@ export function DetailModal() {
     setSpec(SPEC_OPTIONS[0])
     setQty(1)
     setStuck(false)
-  }, [product?.id])
+    if (isPage && product) window.scrollTo(0, 0)
+  }, [product?.id, isPage, product])
 
   useEffect(() => {
     if (!product) return
@@ -718,9 +720,9 @@ export function DetailModal() {
     return () => window.removeEventListener('keydown', onKey)
   }, [product, store])
 
-  // 吸顶条（顶：标题+收藏星；底：加购条）：内容滚动越过预览区（tabs 行顶部）后出现
+  // 吸顶条（顶：标题+收藏星；底：加购条）：弹层内滚动越过预览区后出现
   useEffect(() => {
-    if (!product) return
+    if (!product || isPage) return
     const el = scrollRef.current
     if (!el) return
     const onScroll = () => {
@@ -730,7 +732,19 @@ export function DetailModal() {
     }
     el.addEventListener('scroll', onScroll, { passive: true })
     return () => el.removeEventListener('scroll', onScroll)
-  }, [product])
+  }, [product, isPage])
+
+  // 整页模式：底部加购条恒显，顶部标题条滚动越过预览区后出现（监听 window 滚动）
+  useEffect(() => {
+    if (!product || !isPage) return
+    const onScroll = () => {
+      const tabs = document.querySelector<HTMLElement>('[data-dm-tabs]')
+      if (!tabs) return
+      setStuck(window.scrollY + 60 > tabs.getBoundingClientRect().top + window.scrollY)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [product, isPage])
 
   if (!product) return null
   const rCount = reviewCount(product.id)
@@ -767,10 +781,24 @@ export function DetailModal() {
   ]
 
   return (
-    <div className="mpc-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-2 md:p-4" onClick={store.closeDetail} role="dialog" aria-modal="true" aria-label={t(product.nameKey)}>
+    <div
+      className={
+        isPage
+          ? 'bg-white pb-20'
+          : 'mpc-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-2 md:p-4'
+      }
+      onClick={isPage ? undefined : store.closeDetail}
+      role={isPage ? undefined : 'dialog'}
+      aria-modal={isPage ? undefined : true}
+      aria-label={t(product.nameKey)}
+    >
       <div
-        className="mpc-modal relative flex max-h-[94vh] w-full max-w-[1100px] flex-col overflow-hidden bg-white shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+        className={
+          isPage
+            ? 'mpc-container mx-auto w-full'
+            : 'mpc-modal relative flex max-h-[94vh] w-full max-w-[1100px] flex-col overflow-hidden bg-white shadow-2xl'
+        }
+        onClick={isPage ? undefined : (e) => e.stopPropagation()}
       >
         {/* 面包屑 + 关闭 */}
         <div className="flex items-center gap-2 border-b border-[var(--mpc-line)] px-4 py-2.5 text-xs text-muted-foreground">
@@ -796,8 +824,8 @@ export function DetailModal() {
         {/* 店头横幅（京东新版：logo+自营标+店名+欢迎语 | 关注/客服+店内搜索+热搜词） */}
         <ShopBanner product={product} />
 
-        {/* 弹层主体滚动区（relative 使 tabs 的 offsetTop 可用于吸顶判断） */}
-        <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto">
+        {/* 弹层/整页 主体滚动区（relative 使 tabs 的 offsetTop 可用于吸顶判断） */}
+        <div ref={scrollRef} className={isPage ? 'relative' : 'relative min-h-0 flex-1 overflow-y-auto'}>
           {/* 三栏购买区 */}
           <div className="flex flex-col gap-4 p-4 lg:flex-row lg:gap-5">
             <Gallery product={product} />
@@ -858,7 +886,8 @@ export function DetailModal() {
           </div>
         </div>
 
-        {/* 顶部吸顶条：商品名 + 收藏星（越过预览区后从顶部滑入） */}
+        {/* 顶部吸顶条：商品名 + 收藏星（弹层模式；整页模式由站点头部承担） */}
+        {!isPage && (
         <div
           className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 border-b border-[var(--mpc-line)] bg-white/95 px-4 py-2 backdrop-blur transition-transform duration-200 ${
             stuck ? 'translate-y-0 shadow-[0_2px_10px_rgba(0,0,0,0.08)]' : '-translate-y-full'
@@ -870,14 +899,19 @@ export function DetailModal() {
             <StarFav active={fav} onClick={() => store.toggleFavorite(product.id)} className="size-4.5" />
           </div>
         </div>
+        )}
 
-        {/* 底部吸顶加购条：越过预览区后从底部滑入（新版大视频主图下的主要加购入口） */}
+        {/* 底部吸顶加购条：弹层内滚动出现；整页模式固定在窗口底部恒显（新版大视频主图下的主要加购入口） */}
         <div
-          className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-[var(--mpc-line)] bg-white/95 px-4 py-2.5 backdrop-blur transition-transform duration-200 ${
-            stuck ? 'translate-y-0 shadow-[0_-2px_12px_rgba(0,0,0,0.12)]' : 'translate-y-full'
-          }`}
+          className={
+            isPage
+              ? 'fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-[var(--mpc-line)] bg-white px-4 py-2.5 shadow-[0_-2px_12px_rgba(0,0,0,0.12)]'
+              : `pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-[var(--mpc-line)] bg-white/95 px-4 py-2.5 backdrop-blur transition-transform duration-200 ${
+                  stuck ? 'translate-y-0 shadow-[0_-2px_12px_rgba(0,0,0,0.12)]' : 'translate-y-full'
+                }`
+          }
         >
-          <div className={`flex min-w-0 flex-1 items-center gap-3 ${stuck ? 'pointer-events-auto' : ''}`}>
+          <div className={`flex min-w-0 flex-1 items-center gap-3 ${isPage || stuck ? 'pointer-events-auto' : ''}`}>
             <ArtImage product={product} className="hidden size-10 shrink-0 sm:block" />
             <div className="min-w-0">
               <p className="truncate text-xs leading-4">{t(product.nameKey)}</p>
@@ -887,7 +921,7 @@ export function DetailModal() {
               </p>
             </div>
           </div>
-          <div className={`flex shrink-0 items-center gap-2 ${stuck ? 'pointer-events-auto' : ''}`}>
+          <div className={`flex shrink-0 items-center gap-2 ${isPage || stuck ? 'pointer-events-auto' : ''}`}>
             <button
               type="button"
               onClick={() => {

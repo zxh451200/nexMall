@@ -1,14 +1,14 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-11-01T09:32:48.134Z",
+  "recordedAt": "2026-11-01T09:51:26.932Z",
   "sessionId": "sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004",
   "event": "PostToolUse",
-  "toolName": "Edit",
-  "file": "web/src/pages/mall-pc/components/Hero.tsx",
+  "toolName": "Write",
+  "file": "D:\\tmp\\fix_actcard.cjs",
   "outcome": "clear",
   "coverage": "complete",
   "findingCount": 0,
-  "durationMs": 30,
+  "durationMs": 9,
   "hostState": "hook_complete",
   "reportHint": ".mimosa/reports/"
 }

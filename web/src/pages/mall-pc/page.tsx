@@ -159,37 +159,44 @@ function PageBody() {
   const { t } = useTranslation()
   const store = useStore()
   const filterActive = !!store.search.trim() || !!store.catFilter
+  // 独立商城入口（store.html）下，详情按京东方式以整页呈现；后台壳内保持弹层
+  const asPage = useMemo(() => /store\.html$/.test(window.location.pathname), [])
+  const inDetailPage = asPage && !!store.detail
 
   return (
     <div className="min-h-full bg-[var(--mpc-topbar)] pb-4">
       <TopBar />
       <SiteBanner />
       <ChannelStrip />
-      <CategoryNav />
-      <Hero />
-      <StickyCombo />
+      {!inDetailPage && <CategoryNav />}
+      {!inDetailPage && <Hero />}
+      {!inDetailPage && <StickyCombo />}
 
-      <main className="mpc-container flex flex-col gap-6 px-2 pt-5">
-        {filterActive ? (
-          <ResultsSection />
-        ) : (
-          <>
-            <MiniCards />
-            <FlashSale />
-            <LiveFloor />
-            <ProductFloor floorId="f1" titleKey="mallPc.f1.title" subKey="mallPc.f1.sub" tone={1} />
-            <ProductFloor floorId="f2" titleKey="mallPc.f2.title" subKey="mallPc.f2.sub" tone={3} />
-            <ProductFloor floorId="f3" titleKey="mallPc.f3.title" subKey="mallPc.f3.sub" tone={5} />
-            <Waterfall />
-            <CouponFloor />
-          </>
-        )}
-        <p className="pt-2 text-center text-xs text-muted-foreground">{t('mallPc.mockBanner')}</p>
-      </main>
+      {inDetailPage ? (
+        <DetailModal mode="page" />
+      ) : (
+        <main className="mpc-container flex flex-col gap-6 px-2 pt-5">
+          {filterActive ? (
+            <ResultsSection />
+          ) : (
+            <>
+              <MiniCards />
+              <FlashSale />
+              <LiveFloor />
+              <ProductFloor floorId="f1" titleKey="mallPc.f1.title" subKey="mallPc.f1.sub" tone={1} />
+              <ProductFloor floorId="f2" titleKey="mallPc.f2.title" subKey="mallPc.f2.sub" tone={3} />
+              <ProductFloor floorId="f3" titleKey="mallPc.f3.title" subKey="mallPc.f3.sub" tone={5} />
+              <Waterfall />
+              <CouponFloor />
+            </>
+          )}
+          <p className="pt-2 text-center text-xs text-muted-foreground">{t('mallPc.mockBanner')}</p>
+        </main>
+      )}
 
       <SiteFooter />
 
-      <DetailModal />
+      {!asPage && <DetailModal />}
       <ShopModal />
       <CartDrawer />
       <FavoritesDrawer />

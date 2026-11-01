@@ -501,28 +501,28 @@
     },
     "actCard": {
       "c1": {
-        "title": "Lucky red packets",
+        "title": "Red Packets",
         "sub": "Daily claim"
       },
       "c2": {
-        "title": "Mega subsidy",
+        "title": "Mega Subsidy",
         "sub": "Big coupons"
       },
       "c3": {
-        "title": "Digital carnival",
-        "sub": "50% off"
+        "title": "Digital Fest",
+        "sub": "Up to 50% off"
       },
       "c4": {
-        "title": "Hot clearance",
-        "sub": "Limited deals"
+        "title": "Clearance",
+        "sub": "Limited offers"
       },
       "c5": {
-        "title": "Buy more, earn more",
-        "sub": "Stack savings"
+        "title": "Buy More",
+        "sub": "Extra coupons"
       },
       "c6": {
         "title": "Trade-in",
-        "sub": "Up to ¥800 back"
+        "sub": "Up to ¥800"
       }
     },
     "ch": {
@@ -691,7 +691,22 @@
       "svcTip2": "Fast returns: door pickup · refund within 24h",
       "thumbPrev": "Previous thumbnails",
       "thumbNext": "Next thumbnails",
-      "alsoPage": "View recommendation group {{n}}"
+      "alsoPage": "View recommendation group {{n}}",
+      "followShop": "Follow Store",
+      "searchShop": "Search Store",
+      "searchAll": "Search All",
+      "hotSearch": "Hot Searches",
+      "videoThumb": "Product Video",
+      "thumbExpand": "Expand thumbnails",
+      "pause": "Pause",
+      "play": "Play",
+      "videoTime": "Video playing",
+      "videoTag": "Official video",
+      "alsoPlus": "PLUS Price",
+      "quickAdd": "Add",
+      "quickBuy": "Buy",
+      "alsoCount": "{{count}} also viewed",
+      "tabAlso": "Recommended"
     },
     "spec": {
       "optA": "Starlight White",
@@ -700,27 +715,27 @@
       "optD": "Gift Box Edition"
     },
     "cart": {
-      "title": "Cart",
-      "count": "{{count}} items",
-      "close": "Close",
-      "empty": "Your cart is empty",
-      "goBrowse": "Keep shopping",
-      "selectAll": "Select all",
-      "checked": "{{count}} items selected",
-      "payable": "Total",
-      "checkout": "Checkout",
-      "remove": "Remove",
-      "coupon": "Coupons",
-      "noCoupon": "No coupons yet — visit the Coupon Center",
-      "couponLocked": "spend ¥{{min}} more",
-      "discount": "−¥{{off}} coupon",
-      "addSuccess": "Added to cart",
-      "orderSuccess": "Order placed (demo only, no real charge)",
-      "select": "Select item",
-      "plusSaved": "PLUS saved ¥{{saved}}",
       "addedTitle": "Added to cart",
-      "addedGo": "Go to cart & checkout",
-      "addedKeep": "Keep shopping"
+      "addedGo": "Go to cart",
+      "addedKeep": "Keep shopping",
+      "title": "My Cart",
+      "count": "items",
+      "close": "Close",
+      "empty": "Your cart is empty — go pick something you love",
+      "goBrowse": "Browse",
+      "select": "Select",
+      "remove": "Remove",
+      "coupon": "Coupon",
+      "noCoupon": "No coupon available",
+      "couponLocked": "¥{{n}} away from usable",
+      "selectAll": "Select all",
+      "checked": "Selected",
+      "plusSaved": "PLUS saved ¥{{n}}",
+      "discount": "Discount",
+      "payable": "Total",
+      "orderSuccess": "Order placed (demo)",
+      "checkout": "Checkout",
+      "addSuccess": "Added to cart"
     },
     "fav": {
       "title": "Favorites",
@@ -1147,7 +1162,12 @@
       "a10": "Owner here: it really works, just get it.",
       "a11": "Tip: pairs even better with the same-series accessories.",
       "a12": "I bought three — the whole family uses them."
-    }
+    },
+    "favorites": "Favorites",
+    "coupons": "Coupons",
+    "followedShops": "Followed Stores",
+    "isPlus": "PLUS Member",
+    "followedStreamers": "Followed Streamers"
   },
   "nf": {
     "aria": "Lost parcel illustration",

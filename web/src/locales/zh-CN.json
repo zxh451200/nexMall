@@ -515,7 +515,7 @@
       },
       "c5": {
         "title": "多买多返",
-        "sub": "越买越省"
+        "sub": "返券加码"
       },
       "c6": {
         "title": "以旧换新",
@@ -688,7 +688,22 @@
       "svcTip2": "极速退换：上门取件 · 24h 退款",
       "thumbPrev": "上一组缩略图",
       "thumbNext": "下一组缩略图",
-      "alsoPage": "查看第 {{n}} 组推荐"
+      "alsoPage": "查看第 {{n}} 组推荐",
+      "followShop": "关注店铺",
+      "searchShop": "搜本店",
+      "searchAll": "搜全站",
+      "hotSearch": "店内热搜",
+      "videoThumb": "商品视频",
+      "thumbExpand": "展开全部缩略图",
+      "pause": "暂停",
+      "play": "播放",
+      "videoTime": "视频播放中",
+      "videoTag": "官方视频",
+      "alsoPlus": "PLUS 到手价",
+      "quickAdd": "加购",
+      "quickBuy": "购买",
+      "alsoCount": "{{count}} 人也看过",
+      "tabAlso": "推荐"
     },
     "spec": {
       "optA": "星辰白",
@@ -697,27 +712,27 @@
       "optD": "尊享礼盒"
     },
     "cart": {
-      "title": "购物车",
-      "count": "共 {{count}} 件",
-      "close": "关闭",
-      "empty": "购物车还是空的",
-      "goBrowse": "去逛逛",
-      "selectAll": "全选",
-      "checked": "已选 {{count}} 件",
-      "payable": "应付总额",
-      "checkout": "去结算",
-      "remove": "删除",
-      "coupon": "优惠券",
-      "noCoupon": "暂无可用券，去领券中心看看",
-      "couponLocked": "差 {{min}} 元可用",
-      "discount": "券已减 {{off}}",
-      "addSuccess": "已加入购物车",
-      "orderSuccess": "下单成功（演示，不会真实扣款）",
-      "select": "勾选此商品",
-      "plusSaved": "PLUS 已省 {{saved}} 元",
       "addedTitle": "成功加入购物车",
       "addedGo": "去购物车结算",
-      "addedKeep": "继续购物"
+      "addedKeep": "继续购物",
+      "title": "我的购物车",
+      "count": "件商品",
+      "close": "关闭",
+      "empty": "购物车还是空的，快去挑选心仪的商品吧",
+      "goBrowse": "去逛逛",
+      "select": "选择",
+      "remove": "删除",
+      "coupon": "优惠券",
+      "noCoupon": "暂无可用优惠券",
+      "couponLocked": "还差 {{n}} 元可用",
+      "selectAll": "全选",
+      "checked": "已选",
+      "plusSaved": "PLUS 已省 {{n}} 元",
+      "discount": "优惠",
+      "payable": "应付总额",
+      "orderSuccess": "下单成功（演示）",
+      "checkout": "去结算",
+      "addSuccess": "已加入购物车"
     },
     "fav": {
       "title": "我的收藏",
@@ -1144,7 +1159,12 @@
       "a10": "同款用户路过：确实好用，可以闭眼入。",
       "a11": "小技巧：搭配同系列的配件使用体验更好。",
       "a12": "我买了三件，全家人都在用。"
-    }
+    },
+    "favorites": "我的收藏",
+    "coupons": "我的优惠券",
+    "followedShops": "关注的店铺",
+    "isPlus": "PLUS 会员",
+    "followedStreamers": "关注的主播"
   },
   "nf": {
     "aria": "迷路的包裹插画",
