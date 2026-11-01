@@ -500,12 +500,30 @@
       }
     },
     "actCard": {
-      "c1": { "title": "Lucky red packets", "sub": "Daily claim" },
-      "c2": { "title": "Mega subsidy", "sub": "Big coupons" },
-      "c3": { "title": "Digital carnival", "sub": "50% off" },
-      "c4": { "title": "Hot clearance", "sub": "Limited deals" },
-      "c5": { "title": "Buy more, earn more", "sub": "Stack savings" },
-      "c6": { "title": "Trade-in", "sub": "Up to ¥800 back" }
+      "c1": {
+        "title": "Lucky red packets",
+        "sub": "Daily claim"
+      },
+      "c2": {
+        "title": "Mega subsidy",
+        "sub": "Big coupons"
+      },
+      "c3": {
+        "title": "Digital carnival",
+        "sub": "50% off"
+      },
+      "c4": {
+        "title": "Hot clearance",
+        "sub": "Limited deals"
+      },
+      "c5": {
+        "title": "Buy more, earn more",
+        "sub": "Stack savings"
+      },
+      "c6": {
+        "title": "Trade-in",
+        "sub": "Up to ¥800 back"
+      }
     },
     "ch": {
       "label": "Channel navigation",
@@ -531,7 +549,9 @@
       "flash": "Brand flash sale",
       "flashChip": "Hourly round",
       "ship": "¥9.9 shipping",
-      "shipTag": "up"
+      "shipTag": "up",
+      "newBadge": "New Arrivals",
+      "oneYuan": "¥1 Flash"
     },
     "wf": {
       "hotTitle": "Trending now",

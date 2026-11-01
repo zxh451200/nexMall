@@ -74,7 +74,7 @@ export function MiniCards() {
               LIVE
             </span>
             <span className="absolute bottom-1.5 start-1.5 rounded-full bg-black/40 px-2 py-0.5 text-[10px] text-white backdrop-blur">
-              {t('mallPc.live.r1').slice(0, 10)} · 桃**
+              {t('mallPc.live.r1').slice(0, 10)} · {LIVE_MAP['lv1']?.streamer}
             </span>
           </button>
           <p className="mt-1.5 text-xs font-semibold text-[var(--mpc-red)]">{t('mallPc.mini.liveTip')}</p>

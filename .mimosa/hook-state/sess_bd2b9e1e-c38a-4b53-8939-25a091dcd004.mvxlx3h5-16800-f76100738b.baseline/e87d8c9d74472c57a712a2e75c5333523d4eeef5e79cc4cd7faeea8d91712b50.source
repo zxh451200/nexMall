@@ -101,28 +101,46 @@ export function Waterfall() {
   }, [])
 
   // 组装瀑布流条目：第 3 位后插热点云卡，第 8 位后插大红促销卡
-  const cells: ReactNode[] = []
+  const entries: ReactNode[] = []
   sorted.slice(0, visible).forEach((p, i) => {
-    cells.push(
-      <div key={p.id} className="mb-3 break-inside-avoid">
+    entries.push(
+      <div key={p.id} className="break-inside-avoid">
         <ProductCard product={p} />
       </div>,
     )
     if (i === 2) {
-      cells.push(
-        <div key="wf-hot" className="mb-3 break-inside-avoid">
+      entries.push(
+        <div key="wf-hot" className="break-inside-avoid">
           <HotWordsCard />
         </div>,
       )
     }
     if (i === 7) {
-      cells.push(
-        <div key="wf-promo" className="mb-3 break-inside-avoid">
+      entries.push(
+        <div key="wf-promo" className="break-inside-avoid">
           <PromoCard />
         </div>,
       )
     }
   })
+
+  // 显式列分配（替代 CSS columns）：columns 均衡布局会被最长列拉高产生底部空白，
+  // 按断点建 N 个列容器轮转分配，容器高度恒等于最高列，无空带。
+  const [cols, setCols] = useState(4)
+  useEffect(() => {
+    const queries: Array<[MediaQueryList, number]> = [
+      [window.matchMedia('(min-width: 1280px)'), 5],
+      [window.matchMedia('(min-width: 1024px)'), 4],
+      [window.matchMedia('(min-width: 640px)'), 3],
+    ]
+    const update = () => setCols(queries.find(([q]) => q.matches)?.[1] ?? 2)
+    update()
+    queries.forEach(([q]) => q.addEventListener('change', update))
+    return () => queries.forEach(([q]) => q.removeEventListener('change', update))
+  }, [])
+
+  const columns: ReactNode[][] = Array.from({ length: cols }, () => [])
+  entries.forEach((node, i) => columns[i % cols].push(node))
 
   return (
     <Reveal className="scroll-mt-20">
@@ -145,11 +163,17 @@ export function Waterfall() {
           />
         </div>
 
-        {/* 瀑布流 */}
-        <div className="mt-3 columns-2 gap-3 sm:columns-3 lg:columns-4 xl:columns-5">{cells}</div>
+        {/* 瀑布流：显式列容器 */}
+        <div className="mt-3 flex items-start gap-3">
+          {columns.map((col, ci) => (
+            <div key={ci} className="flex min-w-0 flex-1 flex-col gap-3">
+              {col}
+            </div>
+          ))}
+        </div>
 
         {/* 加载更多 */}
-        <div className="flex justify-center pb-2 pt-1">
+        <div className="flex justify-center pb-2 pt-3">
           {done ? (
             <span className="text-xs text-muted-foreground">{t('mallPc.wf.noMore')}</span>
           ) : (

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261101T090631088Z-25196-767769b2732f",
+  "runStatus": "inconclusive",
+  "errors": [
+    "baseline-read:web/store-dist/assets/page-C-hzcGFz.js: baseline_snapshot_unreadable: file is missing from task baseline",
+    "baseline-read:web/store-dist/assets/page-Dafy5ozW.js: baseline_snapshot_unreadable: file is missing from task baseline",
+    "baseline-read:web/store-dist/assets/store-DvwOw9vW.js: baseline_snapshot_unreadable: file is missing from task baseline",
+    "baseline-read:web/store-dist/assets/zap-GoLBWZJG.js: baseline_snapshot_unreadable: file is missing from task baseline",
+    "scan:web/src/pages/mall-pc/data.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/pages/mall-pc/components/Waterfall.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/pages/mall-pc/components/MiniCards.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/store-dist/assets/page-C-hzcGFz.js: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/store-dist/assets/page-Dafy5ozW.js: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/store-dist/assets/store-DvwOw9vW.js: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/store-dist/assets/zap-GoLBWZJG.js: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": "7e668cae459db51ef93031595a7ec1dbf9e19540",
+  "diffHash": "8574374cfcbc024b2b471ea7fd9e3bc02df8b679ec9dfac73237f1d2e153222f",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-11-01T09:06:31.088Z",
+  "timing": {
+    "startedAt": "2026-11-01T09:06:27.756Z",
+    "completedAt": "2026-11-01T09:06:31.088Z",
+    "durationMs": 3332
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "baseline_snapshot_unreadable": 4,
+      "scanner_failed": 7,
+      "project_check_failed": 11
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T090631088Z-25196-767769b2732f.json"
+}

@@ -587,11 +587,11 @@ export interface LiveRoom {
 }
 
 export const LIVE_ROOMS: LiveRoom[] = [
-  { id: 'lv1', titleKey: 'mallPc.live.r1', streamer: '桃**', icon: Smartphone, coverArt: 1, tone: 1, viewers: 12400, likes: 86000, productIds: ['p01', 'p03', 'p02'] },
-  { id: 'lv2', titleKey: 'mallPc.live.r2', streamer: '糖**', icon: CookingPot, coverArt: 6, tone: 3, viewers: 8600, likes: 42000, productIds: ['p13', 'p14', 'p15'] },
-  { id: 'lv3', titleKey: 'mallPc.live.r3', streamer: '柚**', icon: Sparkles, coverArt: 5, tone: 5, viewers: 5300, likes: 28000, productIds: ['p10', 'p11', 'p12'] },
-  { id: 'lv4', titleKey: 'mallPc.live.r4', streamer: '北**', icon: Shirt, coverArt: 4, tone: 4, viewers: 21000, likes: 135000, productIds: ['p07', 'p08', 'p09'] },
-  { id: 'lv5', titleKey: 'mallPc.live.r5', streamer: '笙**', icon: Sofa, coverArt: 2, tone: 2, viewers: 3900, likes: 15000, productIds: ['p16', 'p17', 'p18'] },
+  { id: 'lv1', titleKey: 'mallPc.live.r1', streamer: '桃桃酱', icon: Smartphone, coverArt: 1, tone: 1, viewers: 12400, likes: 86000, productIds: ['p01', 'p03', 'p02'] },
+  { id: 'lv2', titleKey: 'mallPc.live.r2', streamer: '糖糖爱分享', icon: CookingPot, coverArt: 6, tone: 3, viewers: 8600, likes: 42000, productIds: ['p13', 'p14', 'p15'] },
+  { id: 'lv3', titleKey: 'mallPc.live.r3', streamer: '柚子小姐', icon: Sparkles, coverArt: 5, tone: 5, viewers: 5300, likes: 28000, productIds: ['p10', 'p11', 'p12'] },
+  { id: 'lv4', titleKey: 'mallPc.live.r4', streamer: '北方有佳物', icon: Shirt, coverArt: 4, tone: 4, viewers: 21000, likes: 135000, productIds: ['p07', 'p08', 'p09'] },
+  { id: 'lv5', titleKey: 'mallPc.live.r5', streamer: '笙歌晚', icon: Sofa, coverArt: 2, tone: 2, viewers: 3900, likes: 15000, productIds: ['p16', 'p17', 'p18'] },
 ]
 
 export const LIVE_MAP: Record<string, LiveRoom> = Object.fromEntries(LIVE_ROOMS.map((r) => [r.id, r]))

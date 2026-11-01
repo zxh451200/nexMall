@@ -1,6 +1,6 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-11-01T08:57:42.977Z",
+  "recordedAt": "2026-11-01T09:14:06.324Z",
   "sessionId": "sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004",
   "event": "PostToolUse",
   "toolName": "Edit",
@@ -8,7 +8,7 @@
   "outcome": "clear",
   "coverage": "complete",
   "findingCount": 0,
-  "durationMs": 43,
+  "durationMs": 34,
   "hostState": "hook_complete",
   "reportHint": ".mimosa/reports/"
 }
