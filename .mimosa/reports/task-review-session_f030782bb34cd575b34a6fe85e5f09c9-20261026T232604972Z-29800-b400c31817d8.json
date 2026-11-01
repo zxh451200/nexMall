@@ -1,0 +1,551 @@
+{
+  "schema_version": "mimosa-task-review/v2",
+  "run_id": "20261026T232604972Z-29800-b400c31817d8",
+  "run_status": "inconclusive",
+  "errors": [
+    {
+      "stage": "scan",
+      "target": "shop-web/src/components/menu-select.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/components/site-header.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/types/mall.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/api/mall.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/pages/home-page.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/i18n/zh-CN.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/i18n/en-US.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/i18n/ar-SA.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/catalog/demo_seed.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/lib/queries.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    }
+  ],
+  "coverage": {
+    "schema_version": "mimosa-hook-coverage/v1",
+    "status": "partial",
+    "scope": "hook_observed_diff",
+    "baseline": {
+      "complete": true,
+      "captured_files": 1389,
+      "candidate_limit": 5000,
+      "truncated": false,
+      "enumeration_error_count": 0,
+      "snapshot_error_count": 0,
+      "compensated_target_count": 10
+    },
+    "change_tracking": {
+      "touched_observed": 10,
+      "touched_retained": 10,
+      "truncated": false,
+      "bash_mutation": true,
+      "bash_discovered": 10,
+      "bash_discovery_limit": 80,
+      "bash_discovery_truncated": false
+    },
+    "candidates": {
+      "eligible_files": 10,
+      "selected_files": 10,
+      "limit": 20,
+      "truncated": false
+    },
+    "scanning": {
+      "required_files": 10,
+      "scanned_files": 0,
+      "skipped_files": 0,
+      "failed_files": 10,
+      "project_checks_required": 0,
+      "project_checks_completed": 0
+    },
+    "notification": {
+      "eligible_findings": 0,
+      "detailed_findings": 0,
+      "detail_limit": 3,
+      "truncated": false
+    },
+    "reason_counts": {
+      "scanner_failed": 10,
+      "project_check_failed": 10
+    },
+    "reasons": [
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/menu-select.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/site-header.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/types/mall.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/api/mall.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/home-page.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/zh-CN.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/en-US.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/ar-SA.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/demo_seed.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/lib/queries.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/menu-select.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/site-header.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/types/mall.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/api/mall.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/home-page.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/zh-CN.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/en-US.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/ar-SA.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/demo_seed.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/lib/queries.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      }
+    ],
+    "reasons_truncated": false
+  },
+  "generated_at": "2026-10-26T23:26:04.972Z",
+  "session_id": "session_f030782bb34cd575b34a6fe85e5f09c9",
+  "target": ".",
+  "revision": null,
+  "rules_version": "unavailable",
+  "diff_hash": "f3322f3baa0f710b6da9fbc0a61bbc05756280f1169d04ff3a53c4a993c7acc0",
+  "diff": {
+    "algorithm": "sha256",
+    "changed_file_count": 10,
+    "changed_files": [
+      {
+        "file": "internal/modules/catalog/demo_seed.go",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 1
+          },
+          {
+            "start": 11,
+            "end": 11
+          },
+          {
+            "start": 46,
+            "end": 46
+          },
+          {
+            "start": 49,
+            "end": 62
+          },
+          {
+            "start": 65,
+            "end": 91
+          },
+          {
+            "start": 96,
+            "end": 100
+          },
+          {
+            "start": 104,
+            "end": 116
+          },
+          {
+            "start": 126,
+            "end": 132
+          },
+          {
+            "start": 137,
+            "end": 138
+          },
+          {
+            "start": 161,
+            "end": 193
+          }
+        ],
+        "before_hash": "ce7bf3e3d92da6d40bbeb14e27ffc1063d5374d6068f0200ad4e03cebb48eaea",
+        "after_hash": "1476a961c2d0687dc2ee1ac0919a9943ce6e94951d883899a929be62282e8e9a"
+      },
+      {
+        "file": "shop-web/src/api/mall.ts",
+        "ranges": [
+          {
+            "start": 8,
+            "end": 8
+          },
+          {
+            "start": 121,
+            "end": 122
+          },
+          {
+            "start": 130,
+            "end": 131
+          },
+          {
+            "start": 142,
+            "end": 150
+          }
+        ],
+        "before_hash": "e8db6b016bad2803e3757732cb2325b01816226bceceb74e5283898d78d862f5",
+        "after_hash": "57b719af51ec1275b697e3943b60b7d0ca2945d655e7832601010c9a701cc0d4"
+      },
+      {
+        "file": "shop-web/src/components/menu-select.tsx",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 100
+          }
+        ],
+        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_hash": "1191115c4682de124852ae0289f83e6f2775027422842c52fec99d3b5bc8d38f"
+      },
+      {
+        "file": "shop-web/src/components/site-header.tsx",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 3
+          },
+          {
+            "start": 5,
+            "end": 5
+          },
+          {
+            "start": 7,
+            "end": 7
+          },
+          {
+            "start": 13,
+            "end": 19
+          },
+          {
+            "start": 29,
+            "end": 30
+          },
+          {
+            "start": 32,
+            "end": 35
+          },
+          {
+            "start": 37,
+            "end": 54
+          },
+          {
+            "start": 56,
+            "end": 65
+          },
+          {
+            "start": 67,
+            "end": 67
+          },
+          {
+            "start": 70,
+            "end": 130
+          },
+          {
+            "start": 132,
+            "end": 165
+          }
+        ],
+        "before_hash": "7982db634c2b0477ed7e0c04e574ef09705b34e7807e245120560d92c46cc078",
+        "after_hash": "59b605c2586d453e7ff7c14cd2e02372d270f692bc89f342986521eb141fd26a"
+      },
+      {
+        "file": "shop-web/src/i18n/ar-SA.ts",
+        "ranges": [
+          {
+            "start": 172,
+            "end": 186
+          }
+        ],
+        "before_hash": "728f45ac9a4df15055ca82b5ae9fddc637a21edafe8514f4bf7b71f16d49d0d2",
+        "after_hash": "2b699b191f31381369eff0793bca00e77e0f4dd8eefbc22405e1b1c36fd241d3"
+      },
+      {
+        "file": "shop-web/src/i18n/en-US.ts",
+        "ranges": [
+          {
+            "start": 173,
+            "end": 187
+          }
+        ],
+        "before_hash": "2309610c37f0e7a29cd04e0554c61c73cecf2a6092001e384b8c68cb3b8e479a",
+        "after_hash": "4aa2ffdd53c9b0915fa0ffc4c4a31b60cbb07ccf7ed4e77661195dc1c75e72c5"
+      },
+      {
+        "file": "shop-web/src/i18n/zh-CN.ts",
+        "ranges": [
+          {
+            "start": 170,
+            "end": 184
+          }
+        ],
+        "before_hash": "319815584229b71109183b1afd426d3ac397a66b580bd507927bd6a3d303e15a",
+        "after_hash": "1ebde826336a3b8158b34919e24e2515fb1c58f435cdc188f1110f5951ac7538"
+      },
+      {
+        "file": "shop-web/src/lib/queries.ts",
+        "ranges": [
+          {
+            "start": 22,
+            "end": 23
+          }
+        ],
+        "before_hash": "e70f1aef9a512edb32ad863a1a280065bb3d8d183a34da7083eb9b0ba5b95282",
+        "after_hash": "3b0f50852babbf72fb8d10fb67f8f5ed5c170f6cfd06afd960130d49f68e4aab"
+      },
+      {
+        "file": "shop-web/src/pages/home-page.tsx",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 1
+          },
+          {
+            "start": 6,
+            "end": 6
+          },
+          {
+            "start": 8,
+            "end": 8
+          },
+          {
+            "start": 13,
+            "end": 13
+          },
+          {
+            "start": 27,
+            "end": 28
+          },
+          {
+            "start": 38,
+            "end": 43
+          },
+          {
+            "start": 45,
+            "end": 45
+          },
+          {
+            "start": 47,
+            "end": 54
+          },
+          {
+            "start": 58,
+            "end": 66
+          },
+          {
+            "start": 176,
+            "end": 186
+          },
+          {
+            "start": 199,
+            "end": 212
+          },
+          {
+            "start": 303,
+            "end": 320
+          }
+        ],
+        "before_hash": "b2a2e65d890282c4215098ae8dc7b6a61b9ca25c5f1d93d15521f9b1410c9faa",
+        "after_hash": "8edd15ec0428f23893e0fe148a94141feaee0ae728b719961d13df2e10e406fb"
+      },
+      {
+        "file": "shop-web/src/types/mall.ts",
+        "ranges": [
+          {
+            "start": 11,
+            "end": 17
+          }
+        ],
+        "before_hash": "3e967c0c04f579159cdf36ca4fef5cbf8c29d3431ad110c6c49419bf67f8e841",
+        "after_hash": "57b4d1c242f9abae4cf0992d05071e7c8cca55be6225ccb15703c29ec30ced67"
+      }
+    ]
+  },
+  "timing": {
+    "started_at": "2026-10-26T23:25:56.200Z",
+    "completed_at": "2026-10-26T23:26:04.972Z",
+    "duration_ms": 8772,
+    "measurement": "hook_wall_clock"
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "model_calls": 0,
+    "measurement": "known-zero"
+  },
+  "telemetry": {
+    "schemaVersion": "mimosa-gate-telemetry/v1",
+    "profile": "gate",
+    "operation": "Stop",
+    "outcome": "partial/INCONCLUSIVE",
+    "latencyMs": 8772,
+    "peakMemoryBytes": 113971200,
+    "memoryMeasurement": "max-observed-process-rss",
+    "scannedFiles": 0,
+    "cache": {
+      "hits": 0,
+      "misses": 0,
+      "measurement": "not-applicable"
+    },
+    "denyCount": 0,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "modelCalls": 0,
+      "measurement": "known-zero"
+    }
+  },
+  "finding_count": 0,
+  "rewake_finding_count": 0,
+  "evidence_boundary": {
+    "scan": "candidate",
+    "static_fix_verification": "observed_static_only",
+    "runtime_verification": "not_performed"
+  },
+  "finding_events": [],
+  "findings": [],
+  "artifacts": {
+    "immutable_report": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261026T232604972Z-29800-b400c31817d8.json",
+    "latest_report": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9.json",
+    "history_summary": ".mimosa/history/run-20261026T232604972Z-29800-b400c31817d8.json"
+  }
+}

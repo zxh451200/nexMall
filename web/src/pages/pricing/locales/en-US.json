@@ -1,0 +1,25 @@
+{
+  "pricing": {
+    "menu": "Pricing",
+    "description": "Manage pricing",
+    "searchPlaceholder": "Search keyword",
+    "empty": "No data yet",
+    "action": {
+      "add": "Add pricing",
+      "edit": "Edit pricing"
+    },
+    "field": {
+      "code": "Code",
+      "name": "Name",
+      "status": "Status",
+      "currency": "Currency",
+      "priceDisplay": "Price Display",
+      "markupBp": "Markup Bp",
+      "roundingStep": "Rounding Step",
+      "timezone": "Timezone"
+    },
+    "validation": {
+      "codeRequired": "Code is required"
+    }
+  }
+}

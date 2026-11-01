@@ -1,0 +1,76 @@
+{
+  "payment": {
+    "menu": "Payment Center",
+    "description": "Payments, channels, refunds and callbacks are managed by the payment plugin; business orders started via /mall/pay reconcile here",
+    "searchPlaceholder": "Search payment no. / biz no.",
+    "providersHint": "Available channel providers",
+    "configInvalid": "Channel config must be a JSON object with string values",
+    "configHint": "JSON key/value pairs; secrets are stored encrypted by the plugin and never echoed back",
+    "closeConfirm": "Closing payment {{no}} stops the payer from completing it. Close?",
+    "deleteChannelConfirm": "Deleting channel {{name}} keeps historical payments but new ones can no longer use it. Delete?",
+    "tab": {
+      "orders": "Payments",
+      "channels": "Channels",
+      "refunds": "Refunds",
+      "callbacks": "Callbacks"
+    },
+    "status": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Failed",
+      "closed": "Closed",
+      "refunding": "Refunding",
+      "partially_refunded": "Partially refunded",
+      "refunded": "Refunded"
+    },
+    "refundStatus": {
+      "pending": "Processing",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    },
+    "enabled": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "callback": {
+      "ok": "OK",
+      "failed": "Failed"
+    },
+    "field": {
+      "paymentNo": "Payment no.",
+      "subject": "Subject",
+      "bizNo": "Biz no.",
+      "amount": "Amount",
+      "channel": "Channel",
+      "status": "Status",
+      "code": "Code",
+      "name": "Name",
+      "enabled": "Enabled",
+      "sort": "Sort",
+      "hasConfig": "Configured",
+      "config": "Channel config",
+      "refundNo": "Refund no.",
+      "reason": "Reason",
+      "operator": "Operator",
+      "ok": "Result",
+      "result": "Result"
+    },
+    "filter": {
+      "allStatus": "All statuses"
+    },
+    "action": {
+      "close": "Close payment",
+      "addChannel": "Add channel"
+    },
+    "dialog": {
+      "addChannel": "Add payment channel",
+      "editChannel": "Edit payment channel"
+    },
+    "empty": {
+      "orders": "No payments yet",
+      "channels": "No channels yet",
+      "refunds": "No refunds yet",
+      "callbacks": "No callbacks yet"
+    }
+  }
+}

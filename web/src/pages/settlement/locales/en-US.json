@@ -1,0 +1,153 @@
+{
+  "settlement": {
+    "menu": "Settlements",
+    "description": "Generate period settlements, review commission and refunds, and advance confirmation and payout",
+    "tab": {
+      "settlements": "Settlements",
+      "payouts": "Payout batches",
+      "rules": "Commission rules"
+    },
+    "payout": {
+      "empty": "No payout batches",
+      "success": "Operation completed",
+      "failed": "Operation failed. Please try again.",
+      "cancelHint": "Cancelling frees the settlements for a new batch; the batch header keeps an audit snapshot. Continue?",
+      "field": {
+        "batchNo": "Batch No",
+        "status": "Status",
+        "count": "Settlements",
+        "total": "Payout amount",
+        "createdAt": "Created at"
+      },
+      "status": {
+        "draft": "Draft",
+        "paid": "Paid",
+        "cancelled": "Cancelled"
+      },
+      "action": {
+        "create": "New payout batch",
+        "detail": "Details",
+        "pay": "Mark as paid",
+        "cancel": "Cancel batch"
+      },
+      "create": {
+        "title": "New payout batch",
+        "description": "Select confirmed settlements; all must share one currency",
+        "empty": "No confirmed settlements available",
+        "method": "Payout method",
+        "methodPlaceholder": "e.g. bank / manual",
+        "note": "Note",
+        "submit": "Create batch"
+      },
+      "pay": {
+        "title": "Mark as paid",
+        "receipt": "Receipt number",
+        "receiptPlaceholder": "Bank transaction or receipt reference",
+        "receiptRequired": "Receipt number is required",
+        "note": "Note",
+        "submit": "Confirm payout"
+      },
+      "detail": {
+        "title": "Batch details",
+        "period": "Period",
+        "amount": "Amount",
+        "empty": "No items"
+      }
+    },
+    "action": {
+      "generate": "Generate settlement",
+      "detail": "View details",
+      "confirmSettlement": "Confirm settlement",
+      "markPaid": "Mark as paid",
+      "addRule": "Add commission rule",
+      "editRule": "Edit commission rule"
+    },
+    "field": {
+      "period": "Period",
+      "status": "Status",
+      "gross": "Gross",
+      "commission": "Commission",
+      "refund": "Refunds",
+      "refunded": "Refunded",
+      "net": "Net payable",
+      "orderCount": "Orders",
+      "currency": "Currency",
+      "orderNo": "Order no.",
+      "categoryId": "Category ID",
+      "rate": "Commission rate",
+      "fixedCommission": "Fixed commission"
+    },
+    "filter": {
+      "allStatus": "All statuses"
+    },
+    "status": {
+      "draft": "Draft",
+      "confirmed": "Confirmed",
+      "paid": "Paid"
+    },
+    "ruleStatus": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "empty": "No settlements yet",
+    "confirmHint": "Once confirmed the amounts are locked and the period cannot be regenerated.",
+    "payHint": "Confirm the merchant has been paid? The settlement will be marked as paid.",
+    "generate": {
+      "description": "Aggregate gross, commission and refunds for orders completed within the selected period.",
+      "placeholder": "Select a settlement period",
+      "hint": "The end date must be later than the start date and the span cannot exceed {{max}} days.",
+      "success": "Settlement generated",
+      "failed": "Failed to generate settlement"
+    },
+    "detail": {
+      "title": "Settlement details",
+      "loadFailed": "Failed to load the settlement. Close and try again.",
+      "orders": "{{count}} orders",
+      "items": "Order items",
+      "noItems": "No line items"
+    },
+    "recon": {
+      "title": "Reconciliation summary",
+      "generatedAt": "Generated {{time}}",
+      "mismatchTitle": "Reconciliation does not balance, export is blocked",
+      "unavailable": "Reconciliation data is unavailable",
+      "exportCsv": "Export reconciliation CSV",
+      "exported": "Reconciliation CSV download started",
+      "exportFailed": "Failed to export the reconciliation CSV. Please try again.",
+      "discrepancyTitle": "Reconciliation discrepancies ({{count}})",
+      "discrepancyType": {
+        "missing_payment": "Missing payment",
+        "amount_mismatch": "Amount mismatch",
+        "refund_mismatch": "Refund mismatch",
+        "order_not_found": "Order not found"
+      }
+    },
+    "rule": {
+      "description": "Configure commission rate and fixed fee per product category. Rates are entered as percentages and stored as basis points.",
+      "empty": "No commission rules yet"
+    },
+    "hint": {
+      "categoryId": "Product category ID; ideally keep one active rule per category.",
+      "rate": "Percentage with up to two decimals; saved as basis points (5.5% -> 550 bp).",
+      "fixedCommission": "Integer in minor units (e.g. 50 means 0.50 for USD)."
+    },
+    "validation": {
+      "rangeRequired": "Select a complete settlement period",
+      "rangeOrder": "The end date must be later than the start date",
+      "rangeTooLong": "The settlement period cannot exceed {{max}} days",
+      "ruleCategoryRequired": "Category ID is required",
+      "ruleRateRange": "Commission rate must be between 0 and 100 with at most two decimals",
+      "ruleFixedInvalid": "Fixed commission must be an integer >= 0 (minor units)",
+      "ruleCurrencyInvalid": "Currency must be 3 letters"
+    },
+    "cards": {
+      "open": "Draft settlements",
+      "unit_one": "draft",
+      "unit_other": "drafts",
+      "period": "Period {{start}} – {{end}}",
+      "net": "Net payable {{amount}}",
+      "empty": "No draft settlements",
+      "openHint": "View settlements"
+    }
+  }
+}

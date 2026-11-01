@@ -1,0 +1,110 @@
+{
+  "content": {
+    "menu": "内容管理",
+    "description": "管理市场 Banner、多语言文章与各市场法务页面",
+    "tab": {
+      "banners": "Banner",
+      "articles": "文章",
+      "legal": "法务页",
+      "newsletter": "邮件订阅"
+    },
+    "field": {
+      "title": "标题",
+      "marketCode": "市场编码",
+      "market": "市场",
+      "image": "图片地址",
+      "link": "跳转链接",
+      "sort": "排序",
+      "status": "状态",
+      "startAt": "开始时间",
+      "endAt": "结束时间",
+      "period": "投放时间",
+      "slug": "Slug",
+      "summary": "摘要",
+      "bodyHtml": "正文",
+      "legalType": "文档类型",
+      "lang": "语言",
+      "version": "版本",
+      "effectiveAt": "生效时间",
+      "html": "正文内容",
+      "email": "邮箱",
+      "locale": "语言",
+      "source": "来源",
+      "createdAt": "订阅时间"
+    },
+    "newsletter": {
+      "export": "导出 CSV",
+      "exportDone": "CSV 已导出",
+      "empty": "暂无订阅记录"
+    },
+    "lang": {
+      "zh-CN": "简体中文",
+      "en-US": "English"
+    },
+    "banner": {
+      "add": "新增 Banner",
+      "edit": "编辑 Banner",
+      "description": "按市场投放首页 Banner，控制排序、启停与生效时间。",
+      "preview": "Banner 预览",
+      "deleteConfirm": "确定要删除该 Banner 吗？此操作不可恢复。",
+      "empty": "暂无 Banner"
+    },
+    "bannerStatus": {
+      "active": "投放中",
+      "disabled": "已停用"
+    },
+    "article": {
+      "add": "新增文章",
+      "edit": "编辑文章",
+      "description": "多语言文章正文，支持富文本编辑与发布状态管理。",
+      "searchPlaceholder": "搜索标题或 Slug",
+      "empty": "暂无文章",
+      "deleteConfirm": "确定要删除该文章吗？此操作不可恢复。",
+      "loadFailed": "文章详情加载失败，请关闭后重试",
+      "bodyPlaceholder": "输入正文内容…"
+    },
+    "articleStatus": {
+      "draft": "草稿",
+      "published": "已发布"
+    },
+    "legal": {
+      "add": "新增法务页",
+      "description": "按市场、语言与版本维护服务条款、隐私政策等法务页面。",
+      "bodyPlaceholder": "输入法务页面正文…",
+      "deleteConfirm": "确定要删除该法务页吗？此操作不可恢复。",
+      "empty": "暂无法务页"
+    },
+    "legalType": {
+      "terms": "服务条款",
+      "privacy": "隐私政策",
+      "refund": "退款政策",
+      "shipping": "配送政策",
+      "cookies": "Cookie 政策"
+    },
+    "hint": {
+      "marketCode": "市场编码，如 GLOBAL / US / EU；同一市场内按排序展示。",
+      "image": "支持绝对 URL 或站内相对路径，建议宽高比 8:3。",
+      "link": "可留空表示不可点击；支持站内路径或完整 URL。",
+      "sort": "数字越小越靠前。",
+      "startAt": "留空表示立即生效。",
+      "endAt": "留空表示不设结束时间。",
+      "slug": "小写字母、数字与连字符，作为文章唯一标识。",
+      "market": "市场编码，如 GLOBAL / US / EU。",
+      "version": "版本号，建议使用日期，如 2025-01-01。",
+      "effectiveAt": "留空表示立即生效。"
+    },
+    "validation": {
+      "marketRequired": "市场编码不能为空",
+      "marketInvalid": "市场编码只能包含大写字母、数字与连字符（2-16 位）",
+      "titleRequired": "标题不能为空",
+      "imageRequired": "图片地址不能为空",
+      "sortInvalid": "排序必须为不小于 0 的整数",
+      "timeRangeInvalid": "结束时间必须晚于开始时间",
+      "slugRequired": "Slug 不能为空",
+      "slugInvalid": "Slug 只能包含小写字母、数字与连字符",
+      "articleTitleRequired": "该语言的标题不能为空",
+      "versionRequired": "版本不能为空",
+      "htmlRequired": "正文内容不能为空"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261027T232851530Z-13900-2fe83b06cc81",
+  "runStatus": "inconclusive",
+  "errors": [
+    "scan:internal/modules/catalog/service.go: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:internal/modules/catalog/ratings.go: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:internal/modules/catalog/demo_seed.go: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/types/mall.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/api/mall.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/components/product-card.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/components/mobile-tab-bar.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/App.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/zh-CN.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/en-US.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/ar-SA.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/components/support-chat.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": null,
+  "diffHash": "3aca973baad6c9c4d52cdb37d5fba825d472a207454209e76f8a87265b1f55cc",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-10-27T23:28:51.530Z",
+  "timing": {
+    "startedAt": "2026-10-27T23:28:47.832Z",
+    "completedAt": "2026-10-27T23:28:51.530Z",
+    "durationMs": 3698
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "scanner_failed": 12,
+      "project_check_failed": 12
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261027T232851530Z-13900-2fe83b06cc81.json"
+}

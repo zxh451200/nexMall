@@ -1,0 +1,30 @@
+{
+  "shop": {
+    "menu": "店铺",
+    "description": "管理店铺资料与营业状态",
+    "searchPlaceholder": "搜索店铺名称或标识",
+    "empty": "暂无店铺",
+    "action": {
+      "add": "新增店铺",
+      "edit": "编辑店铺"
+    },
+    "field": {
+      "name": "店铺名称",
+      "handle": "店铺标识",
+      "status": "状态",
+      "ownerTid": "所属租户 ID",
+      "marketCode": "市场",
+      "contactEmail": "联系邮箱"
+    },
+    "status": {
+      "active": "营业中",
+      "suspended": "已暂停",
+      "closed": "已关闭"
+    },
+    "validation": {
+      "nameRequired": "店铺名称不能为空",
+      "handleInvalid": "只能使用小写字母、数字和连字符，且首尾须为字母或数字",
+      "ownerTidRequired": "所属租户 ID 不能为空"
+    }
+  }
+}

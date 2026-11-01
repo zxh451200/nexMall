@@ -1,0 +1,54 @@
+{
+  "plugin_workflow": {
+    "title": "Workflow",
+    "description": "Start, track and complete approval flows",
+    "dir": "Workflow",
+    "menu": "Approvals",
+    "perm": {
+      "start": "Start / withdraw",
+      "approve": "Approve",
+      "edit": "Manage definitions"
+    },
+    "tabs": {
+      "todo": "My todo",
+      "done": "My done",
+      "all": "All instances",
+      "defs": "Definitions"
+    },
+    "fields": {
+      "defName": "Definition name",
+      "defKey": "Definition key",
+      "status": "Status",
+      "updatedAt": "Updated"
+    },
+    "defCreate": "New definition",
+    "defEdit": "Edit definition",
+    "defDeleteConfirm": "Delete definition \"{{name}}\"?",
+    "defNameKeyRequired": "Name and key are required",
+    "defStatus": {
+      "draft": "Draft",
+      "published": "Published",
+      "disabled": "Disabled"
+    },
+    "fromTemplate": "Start from a template",
+    "fromTemplateBlank": "Blank definition",
+    "empty": "No instances",
+    "loading": "Loading…",
+    "total": "{{count}} in total",
+    "prev": "Prev",
+    "next": "Next",
+    "submitter": "Submitted by",
+    "commentPlaceholder": "Comment (optional)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "escalate": "Escalate",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "Withdraw this instance? It cannot be resumed.",
+    "status": {
+      "running": "Running",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Withdrawn"
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "trade": {
+    "menu": "Trade",
+    "description": "Manage orders and refunds",
+    "searchPlaceholder": "Search keyword",
+    "empty": "No data yet",
+    "status": {
+      "pending": "Pending payment",
+      "paid": "Paid",
+      "shipped": "Shipped",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "filter": {
+      "allStatus": "All statuses"
+    },
+    "action": {
+      "add": "Add trade",
+      "edit": "Edit trade",
+      "ship": "Ship",
+      "complete": "Complete",
+      "cancel": "Cancel",
+      "export": "Export CSV"
+    },
+    "detail": {
+      "title": "Order details",
+      "loadFailed": "Failed to load order details. Close and try again.",
+      "total": "Order total",
+      "refunded": "Refunded",
+      "remaining": "Refundable",
+      "items": "Items",
+      "noItems": "No order items",
+      "qtyLine": "{{qty}} × {{unit}}",
+      "refunds": "Refund history",
+      "noRefunds": "No refunds yet"
+    },
+    "refund": {
+      "title": "Refund",
+      "amount": "Refund amount (major unit)",
+      "amountPlaceholder": "Leave empty to refund in full",
+      "amountHint": "Up to {{amount}}; leave empty to refund the remaining amount",
+      "reason": "Reason",
+      "reasonPlaceholder": "Optional, up to 255 characters",
+      "restock": "Restock inventory (only for unshipped or returned orders)",
+      "restockHint": "For shipped orders, confirm the goods have been returned before restocking.",
+      "restocked": "Inventory restocked",
+      "submit": "Refund",
+      "success": "Refund submitted",
+      "failed": "Refund failed. Please try again.",
+      "amountInvalid": "Enter a valid refund amount",
+      "exceeds": "Refund amount cannot exceed the remaining {{amount}}",
+      "blockedPending": "Pending orders cannot be refunded",
+      "blockedCancelled": "Cancelled orders cannot be refunded",
+      "blockedRefunded": "This order has been refunded",
+      "blockedNothingLeft": "Nothing left to refund"
+    },
+    "field": {
+      "groupNo": "Group No",
+      "orderNo": "Order No",
+      "status": "Status",
+      "totalMinor": "Total Minor",
+      "currency": "Currency",
+      "shopTid": "Shop Tid"
+    },
+    "validation": {
+      "groupNoRequired": "Group No is required"
+    },
+    "shipment": {
+      "printLabel": "Print label",
+      "printFailed": "Failed to open the shipping label. Please try again.",
+      "popupBlocked": "The browser blocked the new tab. Allow pop-ups and try again."
+    },
+    "returns": {
+      "title": "Return requests",
+      "empty": "No return requests",
+      "success": "Review saved",
+      "failed": "Failed to review. Please try again.",
+      "field": {
+        "orderNo": "Order No",
+        "reason": "Reason",
+        "amount": "Refund amount",
+        "status": "Status",
+        "createdAt": "Requested at"
+      },
+      "status": {
+        "requested": "Pending review",
+        "approved": "Refunded",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled"
+      },
+      "action": {
+        "decide": "Review"
+      },
+      "dialog": {
+        "title": "Review return request",
+        "description": "Order {{orderNo}}",
+        "note": "Review note",
+        "notePlaceholder": "Recommended when rejecting",
+        "restock": "Restock after a successful refund (confirm goods returned first)",
+        "approve": "Approve and refund",
+        "reject": "Reject"
+      }
+    },
+    "illegalTransition": "This action is not allowed in the current status",
+    "cards": {
+      "todayPaid": "Today's revenue",
+      "pendingShip": "Awaiting shipment",
+      "pendingUnit_one": "order",
+      "pendingUnit_other": "orders",
+      "openOrders": "View orders awaiting shipment",
+      "revenue7d": "Revenue · last 7 days",
+      "revenueSeries": "Revenue ({{currency}})",
+      "mixedCurrency": "Mixed currencies",
+      "unavailable": "Data unavailable"
+    }
+  },
+  "fulfillment": {
+    "shipment": {
+      "trackTitle": "Tracking",
+      "trackSync": "Sync tracking",
+      "trackSyncing": "Syncing…",
+      "trackSynced": "Tracking synced",
+      "trackFailed": "Failed to sync tracking",
+      "trackEmpty": "No tracking events yet"
+    }
+  }
+}

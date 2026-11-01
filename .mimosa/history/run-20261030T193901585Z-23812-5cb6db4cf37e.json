@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261030T193901585Z-23812-5cb6db4cf37e",
+  "runStatus": "inconclusive",
+  "errors": [
+    "scan:shop-web/src/pages/checkout-page.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": null,
+  "diffHash": "b71733855a9041951565d2c0f618d6630a82a505f89034f6dd16dc1e8447986b",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-10-30T19:39:01.585Z",
+  "timing": {
+    "startedAt": "2026-10-30T19:38:57.288Z",
+    "completedAt": "2026-10-30T19:39:01.585Z",
+    "durationMs": 4297
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "scanner_failed": 1,
+      "project_check_failed": 1
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261030T193901585Z-23812-5cb6db4cf37e.json"
+}

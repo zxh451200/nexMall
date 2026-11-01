@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261030T183435596Z-25608-145808449308",
+  "runStatus": "inconclusive",
+  "errors": [
+    "scan:shop-web/src/lib/countries.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/lib/market.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/pages/checkout-page.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/components/site-header.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/zh-CN.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/en-US.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/ar-SA.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/types/mall.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:internal/modules/trade/service.go: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:plugins/payment/cashier.go: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": null,
+  "diffHash": "743111819d164139f223e27f29cead1374a4c688bd325798a478c3345cb64f25",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-10-30T18:34:35.596Z",
+  "timing": {
+    "startedAt": "2026-10-30T18:34:30.714Z",
+    "completedAt": "2026-10-30T18:34:35.596Z",
+    "durationMs": 4882
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "scanner_failed": 10,
+      "project_check_failed": 10
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261030T183435596Z-25608-145808449308.json"
+}

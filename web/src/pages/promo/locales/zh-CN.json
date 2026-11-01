@@ -1,0 +1,56 @@
+{
+  "promo": {
+    "menu": "优惠券",
+    "description": "管理优惠券的面值、门槛、有效期与启停状态",
+    "searchPlaceholder": "搜索优惠码或名称",
+    "empty": "暂无优惠券",
+    "action": {
+      "add": "新增优惠券",
+      "edit": "编辑优惠券"
+    },
+    "filter": {
+      "allStatus": "全部状态"
+    },
+    "type": {
+      "fixed": "固定减免",
+      "percent": "折扣（基点）"
+    },
+    "status": {
+      "active": "生效中",
+      "disabled": "已停用"
+    },
+    "field": {
+      "code": "优惠码",
+      "name": "名称",
+      "type": "类型",
+      "value": "面值",
+      "minSubtotalMinor": "最低消费",
+      "startsAt": "开始时间",
+      "endsAt": "结束时间",
+      "totalQty": "发放总量",
+      "usage": "已用 / 总量",
+      "perMember": "每人限领",
+      "status": "状态"
+    },
+    "unit": {
+      "minor": "最小货币单位"
+    },
+    "hint": {
+      "valueFixed": "固定减免：按最小货币单位（minor units）填写整数。",
+      "valuePercent": "折扣：按基点填写，500 = 5%，上限 10000（即 100%）。",
+      "minSubtotalMinor": "订单小计达到该金额才可用，按最小货币单位填写；0 表示无门槛。",
+      "startsAt": "留空时由服务端取当前时间。",
+      "endsAt": "留空表示不设结束时间。"
+    },
+    "validation": {
+      "codeRequired": "优惠码不能为空",
+      "valueInvalid": "面值必须为整数",
+      "valueFixedPositive": "固定减免面值必须大于 0（最小货币单位）",
+      "valuePercentRange": "折扣基点必须在 1 到 10000 之间",
+      "minSubtotalInvalid": "最低消费必须为不小于 0 的整数",
+      "totalQtyInvalid": "发放总量必须为不小于 0 的整数",
+      "perMemberInvalid": "每人限领必须为不小于 0 的整数",
+      "timeRangeInvalid": "结束时间必须晚于开始时间"
+    }
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261027T234625996Z-15092-6c8d81e1f76c",
+  "runId": "20261027T234625996Z-15092-6c8d81e1f76c",
+  "runStatus": "inconclusive",
+  "coverage": {
+    "status": "partial",
+    "reasons": [
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/service.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/favorite.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/favorite_http.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/api/member.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/lib/queries.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/product-card.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/favorites-card.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/account-page.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/zh-CN.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/en-US.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/ar-SA.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/service.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/favorite.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/favorite_http.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/api/member.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/lib/queries.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/product-card.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/favorites-card.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/account-page.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/zh-CN.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/en-US.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/ar-SA.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      }
+    ]
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": null,
+  "diffHash": "5c61088d6c48edf04fcb241b234e8cc84af3bec771c1e53086a60600155460d9",
+  "rulesVersion": "unavailable",
+  "sessionHash": "c8cd58a5d1b22ae6b548cb69e2099ab9b571cce3ed129ae73df8dc4e017a70e2",
+  "reportRef": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261027T234625996Z-15092-6c8d81e1f76c.json",
+  "events": [],
+  "observedFindingIds": [],
+  "verifiedFiles": [],
+  "recordedAt": "2026-10-27T23:46:27.242Z"
+}

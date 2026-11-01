@@ -1,0 +1,36 @@
+{
+  "marketing": {
+    "title": "营销活动",
+    "description": "秒杀与拼团：限时价、库存配额、成团进度",
+    "tab": {
+      "flash": "秒杀",
+      "groupbuy": "拼团"
+    },
+    "action": {
+      "addFlash": "新建秒杀",
+      "editFlash": "编辑秒杀",
+      "addGroup": "新建拼团",
+      "editGroup": "编辑拼团",
+      "activities": "查看开团"
+    },
+    "field": {
+      "title": "名称",
+      "skuId": "SKU ID",
+      "price": "价格",
+      "priceMinor": "价格（最小货币单位）",
+      "sold": "已售/配额",
+      "perOrder": "单笔限购",
+      "minMembers": "成团人数",
+      "startAt": "开始时间",
+      "endAt": "结束时间",
+      "quota": "总量（0=不限）",
+      "status": "状态",
+      "activity": "团 ID",
+      "progress": "进度",
+      "expireAt": "到期时间"
+    },
+    "empty": "暂无活动",
+    "noActivities": "暂无开团记录",
+    "invalid": "请填写 SKU、价格与起止时间"
+  }
+}

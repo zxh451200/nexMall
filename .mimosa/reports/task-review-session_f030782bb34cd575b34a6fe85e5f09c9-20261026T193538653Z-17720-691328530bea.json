@@ -1,0 +1,337 @@
+{
+  "schema_version": "mimosa-task-review/v2",
+  "run_id": "20261026T193538653Z-17720-691328530bea",
+  "run_status": "inconclusive",
+  "errors": [
+    {
+      "stage": "scan",
+      "target": "shop-web/src/lib/sanitize.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/components/smart-image.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/components/product-card.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/pages/cart-page.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/pages/product-page.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/pages/checkout-page.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/pricing/service.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    }
+  ],
+  "coverage": {
+    "schema_version": "mimosa-hook-coverage/v1",
+    "status": "partial",
+    "scope": "hook_observed_diff",
+    "baseline": {
+      "complete": true,
+      "captured_files": 1384,
+      "candidate_limit": 5000,
+      "truncated": false,
+      "enumeration_error_count": 0,
+      "snapshot_error_count": 0,
+      "compensated_target_count": 7
+    },
+    "change_tracking": {
+      "touched_observed": 7,
+      "touched_retained": 7,
+      "truncated": false,
+      "bash_mutation": true,
+      "bash_discovered": 7,
+      "bash_discovery_limit": 80,
+      "bash_discovery_truncated": false
+    },
+    "candidates": {
+      "eligible_files": 7,
+      "selected_files": 7,
+      "limit": 20,
+      "truncated": false
+    },
+    "scanning": {
+      "required_files": 7,
+      "scanned_files": 0,
+      "skipped_files": 0,
+      "failed_files": 7,
+      "project_checks_required": 0,
+      "project_checks_completed": 0
+    },
+    "notification": {
+      "eligible_findings": 0,
+      "detailed_findings": 0,
+      "detail_limit": 3,
+      "truncated": false
+    },
+    "reason_counts": {
+      "scanner_failed": 7,
+      "project_check_failed": 7
+    },
+    "reasons": [
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/lib/sanitize.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/smart-image.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/product-card.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/cart-page.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/product-page.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/checkout-page.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/pricing/service.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/lib/sanitize.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/smart-image.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/product-card.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/cart-page.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/product-page.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/pages/checkout-page.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/pricing/service.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      }
+    ],
+    "reasons_truncated": false
+  },
+  "generated_at": "2026-10-26T19:35:38.653Z",
+  "session_id": "session_f030782bb34cd575b34a6fe85e5f09c9",
+  "target": ".",
+  "revision": null,
+  "rules_version": "unavailable",
+  "diff_hash": "98b9b4ece8d217faf4b007503090944c37b8dab700147c37d1835f12ea9c1000",
+  "diff": {
+    "algorithm": "sha256",
+    "changed_file_count": 7,
+    "changed_files": [
+      {
+        "file": "internal/modules/pricing/service.go",
+        "ranges": [
+          {
+            "start": 111,
+            "end": 111
+          }
+        ],
+        "before_hash": "3f878da11ae55672aeac87967325305395eb545ab4c2f3abbf091c6a8f83765f",
+        "after_hash": "5279e38ae3f2bc6827778ade834414e0db29732384952cca4ecf087c50c29519"
+      },
+      {
+        "file": "shop-web/src/components/product-card.tsx",
+        "ranges": [
+          {
+            "start": 27,
+            "end": 27
+          }
+        ],
+        "before_hash": "0e3b3670e440073f563dc44fcf7d1c55ad4f1ea525e0152c43595d41613d0d0c",
+        "after_hash": "bcbc9213b5006427b7d54544594cefd243c1698d40528c14e806d2aff674b49c"
+      },
+      {
+        "file": "shop-web/src/components/smart-image.tsx",
+        "ranges": [
+          {
+            "start": 15,
+            "end": 16
+          },
+          {
+            "start": 19,
+            "end": 69
+          },
+          {
+            "start": 78,
+            "end": 84
+          }
+        ],
+        "before_hash": "f93c6e4e3f74b9491cf4e979b9f4abb1a77181d009eea62689f8acf3d5306ab4",
+        "after_hash": "6f4132cf0850ca5bef263b55be254d71df795117ffb65eda3dc703176fa870a0"
+      },
+      {
+        "file": "shop-web/src/lib/sanitize.ts",
+        "ranges": [
+          {
+            "start": 163,
+            "end": 168
+          }
+        ],
+        "before_hash": "ace1033169be90bab78ff92e443dbb99202ecc8aaf01522172450b986dd22d52",
+        "after_hash": "aa1de317b340859580c21e35e6ddbe515495e71f2d81898073d94a8770a05ec3"
+      },
+      {
+        "file": "shop-web/src/pages/cart-page.tsx",
+        "ranges": [
+          {
+            "start": 96,
+            "end": 96
+          }
+        ],
+        "before_hash": "1bdee873cecfe78102f3ad4ca5012db5c0976f3a9a2a172af69dc584b25f6acf",
+        "after_hash": "88a46acaceab3fc3fd51666a07f9dae0010e798bf22bb5afc6e225d74e471232"
+      },
+      {
+        "file": "shop-web/src/pages/checkout-page.tsx",
+        "ranges": [
+          {
+            "start": 1208,
+            "end": 1208
+          }
+        ],
+        "before_hash": "cf78aa564ba8130d64c8e56306b5e48f23f0333897ff8c49d02482b57778b485",
+        "after_hash": "58d03bc95d2304595222a06df3ad1d01bf601a32bc1896134d5901b574c337c2"
+      },
+      {
+        "file": "shop-web/src/pages/product-page.tsx",
+        "ranges": [
+          {
+            "start": 228,
+            "end": 228
+          }
+        ],
+        "before_hash": "e253452a80c2f0631f25a79d833b0e35bab1e9b01c906ba99e8c571da8aa0f47",
+        "after_hash": "e85c4fe59e49118b2df6d115a4a2a72f9319263bf0420f18bb9b0dae0eafa0b3"
+      }
+    ]
+  },
+  "timing": {
+    "started_at": "2026-10-26T19:35:33.201Z",
+    "completed_at": "2026-10-26T19:35:38.653Z",
+    "duration_ms": 5452,
+    "measurement": "hook_wall_clock"
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "model_calls": 0,
+    "measurement": "known-zero"
+  },
+  "telemetry": {
+    "schemaVersion": "mimosa-gate-telemetry/v1",
+    "profile": "gate",
+    "operation": "Stop",
+    "outcome": "partial/INCONCLUSIVE",
+    "latencyMs": 5452,
+    "peakMemoryBytes": 118038528,
+    "memoryMeasurement": "max-observed-process-rss",
+    "scannedFiles": 0,
+    "cache": {
+      "hits": 0,
+      "misses": 0,
+      "measurement": "not-applicable"
+    },
+    "denyCount": 0,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "modelCalls": 0,
+      "measurement": "known-zero"
+    }
+  },
+  "finding_count": 0,
+  "rewake_finding_count": 0,
+  "evidence_boundary": {
+    "scan": "candidate",
+    "static_fix_verification": "observed_static_only",
+    "runtime_verification": "not_performed"
+  },
+  "finding_events": [],
+  "findings": [],
+  "artifacts": {
+    "immutable_report": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261026T193538653Z-17720-691328530bea.json",
+    "latest_report": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9.json",
+    "history_summary": ".mimosa/history/run-20261026T193538653Z-17720-691328530bea.json"
+  }
+}

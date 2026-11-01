@@ -1,0 +1,69 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { addCartItem, fetchCart, removeCartItem } from '@/api/mall'
+import { t } from '@/i18n'
+
+import { track } from './analytics'
+import { getAnonToken, setAnonToken, useAnonToken } from './session'
+import { forgetSkuArt } from './sku-art'
+import type { Cart } from '@/types/mall'
+
+export function emptyCart(anonToken = ''): Cart {
+  return {
+    anonToken,
+    items: [],
+    totalMinor: 0,
+    currency: 'CNY',
+    currencyExpert: 2,
+  }
+}
+
+export const queryKeys = {
+  products: (page: number, keyword: string, market?: string, category?: string, sort?: string) =>
+    ['products', page, keyword, market ?? '', category ?? '', sort ?? ''] as const,
+  product: (id: string) => ['product', id] as const,
+  cart: (token: string | null) => ['cart', token] as const,
+}
+
+export function useCartQuery() {
+  const token = useAnonToken()
+  return useQuery({
+    queryKey: queryKeys.cart(token),
+    queryFn: () => (token ? fetchCart(token) : Promise.resolve(emptyCart())),
+    staleTime: 5_000,
+  })
+}
+
+export function useAddToCart() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { skuId: string; qty: number }) =>
+      addCartItem({ anonToken: getAnonToken(), skuId: input.skuId, qty: input.qty }),
+    onSuccess: (cart, input) => {
+      if (cart.anonToken) setAnonToken(cart.anonToken)
+      const token = cart.anonToken || getAnonToken()
+      queryClient.setQueryData(queryKeys.cart(token), cart)
+      track('add_to_cart', { skuId: input.skuId, props: { qty: input.qty } })
+    },
+  })
+}
+
+export function useRemoveCartItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (skuId: string) => {
+      const token = getAnonToken()
+      if (!token) throw new Error(t('cart.expired'))
+      return removeCartItem(skuId, token)
+    },
+    onSuccess: (cart, skuId) => {
+      forgetSkuArt(skuId)
+      if (cart.anonToken) setAnonToken(cart.anonToken)
+      queryClient.setQueryData(queryKeys.cart(cart.anonToken || getAnonToken()), cart)
+    },
+  })
+}
+
+export function cartCount(cart: Cart | undefined): number {
+  return cart ? cart.items.reduce((total, item) => total + item.qty, 0) : 0
+}

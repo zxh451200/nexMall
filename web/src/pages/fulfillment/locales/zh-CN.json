@@ -1,0 +1,62 @@
+{
+  "fulfillment": {
+    "menu": "履约",
+    "description": "管理各国家的运费模板与发货单",
+    "empty": "暂无运费模板",
+    "action": {
+      "add": "新增模板",
+      "edit": "编辑模板"
+    },
+    "field": {
+      "name": "模板名称",
+      "country": "国家/地区",
+      "baseMinor": "基础运费",
+      "perKgMinor": "每公斤加价",
+      "freeOverMinor": "满额包邮门槛",
+      "status": "状态"
+    },
+    "status": {
+      "active": "生效中",
+      "disabled": "已停用"
+    },
+    "unit": {
+      "minor": "最小货币单位"
+    },
+    "section": {
+      "fees": "费用"
+    },
+    "hint": {
+      "minor": "金额均按最小货币单位（minor units，整数）填写。"
+    },
+    "validation": {
+      "nameRequired": "模板名称不能为空",
+      "countryInvalid": "国家/地区代码必须为两位字母",
+      "baseInvalid": "基础运费必须为不小于 0 的整数",
+      "perKgInvalid": "每公斤加价必须为不小于 0 的整数",
+      "freeOverInvalid": "满额包邮门槛必须为不小于 0 的整数"
+    },
+    "shipment": {
+      "title": "发货单",
+      "formTitle": "新建发货单",
+      "empty": "暂无发货记录",
+      "carrier": "承运商",
+      "trackingNo": "运单号",
+      "trackingLine": "运单号：{{trackingNo}}",
+      "shippedAt": "发货时间",
+      "submit": "发货",
+      "markInTransit": "标记为运输中",
+      "markDelivered": "标记为已送达",
+      "success": "发货成功",
+      "inTransitSuccess": "已标记为运输中",
+      "deliveredSuccess": "已标记为送达",
+      "failed": "操作失败，请稍后重试",
+      "carrierRequired": "承运商不能为空",
+      "trackingRequired": "运单号不能为空"
+    },
+    "shipmentStatus": {
+      "created": "已创建",
+      "in_transit": "运输中",
+      "delivered": "已送达"
+    }
+  }
+}

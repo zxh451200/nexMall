@@ -1,0 +1,33 @@
+{
+  "member": {
+    "menu": "Members",
+    "description": "Search and disable customer accounts; disabling takes effect immediately and revokes issued tokens",
+    "searchPlaceholder": "Search email / nickname",
+    "empty": "No members yet",
+    "confirmDisable": "After disabling, {{email}} can no longer sign in and all issued tokens are revoked immediately. Disable?",
+    "confirmEnable": "Restore sign-in for {{email}}. Enable?",
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "verified": {
+      "yes": "Verified",
+      "no": "Unverified"
+    },
+    "field": {
+      "email": "Email",
+      "nickname": "Nickname",
+      "phone": "Phone",
+      "spend": "Total spend",
+      "verified": "Email verified",
+      "status": "Status"
+    },
+    "filter": {
+      "allStatus": "All statuses"
+    },
+    "action": {
+      "disable": "Disable",
+      "enable": "Enable"
+    }
+  }
+}

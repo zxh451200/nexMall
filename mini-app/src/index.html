@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>NexMall</title>
+  <style>
+    /* H5 根节点是 body；小程序端同名语义色定义在 app.scss 的 page 选择器里。 */
+    :root {
+      --color-bg: #f5f6f8;
+      --color-surface: #ffffff;
+      --color-fg: #1f2329;
+      --color-muted: #6b7280;
+      --color-line: #e5e7eb;
+      --color-primary: #0f766e;
+      --color-primary-soft: #ccfbf1;
+      --color-danger: #dc2626;
+      --color-warning: #b45309;
+      --color-warning-soft: #fef3c7;
+      --color-success: #15803d;
+      --primary-color: var(--color-primary);
+      --button-border-radius: 999px;
+      --button-border-radius-max: 999px;
+    }
+    html,
+    body,
+    #app {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* H5 预览：Taro 的 TabBar 也是 fixed 的，操作栏要抬到它上面，否则会盖住主按钮。 */
+    body:has(taro-tabbar) .bottom-bar {
+      bottom: calc(50px + env(safe-area-inset-bottom));
+    }
+    body:has(taro-tabbar) .page--flush {
+      padding-bottom: calc(200px + env(safe-area-inset-bottom));
+    }
+    .weui-tabbar__icon {
+      display: none !important;
+    }
+    .weui-tabbar__label {
+      margin-top: 0 !important;
+      font-size: 12px !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+</body>
+</html>

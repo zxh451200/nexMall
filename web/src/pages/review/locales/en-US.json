@@ -1,0 +1,26 @@
+{
+  "review": {
+    "menu": "Reviews",
+    "description": "Moderate product reviews; hidden reviews leave the storefront immediately",
+    "searchPlaceholder": "Filter by product ID",
+    "empty": "No reviews yet",
+    "status": {
+      "published": "Published",
+      "hidden": "Hidden"
+    },
+    "field": {
+      "rating": "Rating",
+      "content": "Content",
+      "author": "Author",
+      "product": "Product ID",
+      "status": "Status"
+    },
+    "filter": {
+      "allStatus": "All statuses"
+    },
+    "action": {
+      "hide": "Hide",
+      "show": "Publish"
+    }
+  }
+}

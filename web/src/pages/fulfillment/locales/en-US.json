@@ -1,0 +1,62 @@
+{
+  "fulfillment": {
+    "menu": "Fulfillment",
+    "description": "Manage shipping templates by country and shipments",
+    "empty": "No shipping templates yet",
+    "action": {
+      "add": "Add template",
+      "edit": "Edit template"
+    },
+    "field": {
+      "name": "Template name",
+      "country": "Country/region",
+      "baseMinor": "Base fee",
+      "perKgMinor": "Per kg",
+      "freeOverMinor": "Free over",
+      "status": "Status"
+    },
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "unit": {
+      "minor": "minor units"
+    },
+    "section": {
+      "fees": "Fees"
+    },
+    "hint": {
+      "minor": "All amounts are integers in minor units."
+    },
+    "validation": {
+      "nameRequired": "Template name is required",
+      "countryInvalid": "Country code must be two letters",
+      "baseInvalid": "Base fee must be an integer >= 0",
+      "perKgInvalid": "Per-kg fee must be an integer >= 0",
+      "freeOverInvalid": "Free-shipping threshold must be an integer >= 0"
+    },
+    "shipment": {
+      "title": "Shipment",
+      "formTitle": "New shipment",
+      "empty": "No shipments yet",
+      "carrier": "Carrier",
+      "trackingNo": "Tracking number",
+      "trackingLine": "Tracking: {{trackingNo}}",
+      "shippedAt": "Shipped at",
+      "submit": "Ship",
+      "markInTransit": "Mark in transit",
+      "markDelivered": "Mark as delivered",
+      "success": "Shipment created",
+      "inTransitSuccess": "Marked as in transit",
+      "deliveredSuccess": "Marked as delivered",
+      "failed": "Operation failed. Please try again.",
+      "carrierRequired": "Carrier is required",
+      "trackingRequired": "Tracking number is required"
+    },
+    "shipmentStatus": {
+      "created": "Created",
+      "in_transit": "In transit",
+      "delivered": "Delivered"
+    }
+  }
+}

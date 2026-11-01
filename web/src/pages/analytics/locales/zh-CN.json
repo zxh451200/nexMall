@@ -1,0 +1,48 @@
+{
+  "analytics": {
+    "menu": "事件分析",
+    "description": "前台浏览、加购、结算与支付转化；仅统计用户同意分析 Cookie 后的事件",
+    "loadFailed": "事件数据加载失败，请稍后重试",
+    "action": {
+      "refresh": "刷新"
+    },
+    "range": {
+      "label": "统计范围",
+      "7": "最近 7 天",
+      "30": "最近 30 天",
+      "90": "最近 90 天"
+    },
+    "kpi": {
+      "total": "事件总数",
+      "pageView": "页面浏览",
+      "productView": "商品浏览",
+      "addToCart": "加入购物车",
+      "purchase": "支付成功",
+      "conversion": "浏览→支付转化"
+    },
+    "chart": {
+      "title": "事件趋势",
+      "empty": "所选范围内还没有事件"
+    },
+    "table": {
+      "title": "最近事件",
+      "empty": "暂无事件",
+      "name": "事件",
+      "path": "页面",
+      "product": "商品",
+      "member": "会员",
+      "time": "时间"
+    },
+    "filter": {
+      "all": "全部事件"
+    },
+    "event": {
+      "page_view": "页面浏览",
+      "product_view": "商品浏览",
+      "add_to_cart": "加入购物车",
+      "begin_checkout": "发起结算",
+      "purchase": "支付成功",
+      "search": "搜索"
+    }
+  }
+}

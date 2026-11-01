@@ -1,0 +1,547 @@
+/* ===== mall-mp ===== 局部样式：只作用于 .mall-mp-scope 内部，品牌色变量定义在 theme.css 的 mall-mp 块 */
+
+.mall-mp-scope {
+  font-synthesis-weight: none;
+}
+
+/* 隐藏滚动条（内容仍可滚动） */
+.mpm-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.mpm-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 隐藏轮播滚动条并按 snap 滑动 */
+.mpm-snap {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.mpm-snap > * {
+  scroll-snap-align: center;
+  flex-shrink: 0;
+}
+
+/* 骨架屏微光 */
+@keyframes mpm-shimmer {
+  0% {
+    background-position: -360px 0;
+  }
+  100% {
+    background-position: 360px 0;
+  }
+}
+.mpm-skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--muted-foreground) / 0.12) 37%,
+    hsl(var(--muted)) 63%
+  );
+  background-size: 720px 100%;
+  animation: mpm-shimmer 1.3s infinite linear;
+}
+
+/* tab 内容切换进场 */
+@keyframes mpm-tab-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.mpm-tab-enter {
+  animation: mpm-tab-enter 0.28s ease-out;
+}
+
+/* 子页面（搜索/订单等）侧滑进场 */
+@keyframes mpm-page-enter {
+  from {
+    opacity: 0.4;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.mpm-page-enter {
+  animation: mpm-page-enter 0.26s ease-out;
+}
+
+/* 底部弹层上滑 */
+@keyframes mpm-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.mpm-sheet-up {
+  animation: mpm-sheet-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 遮罩淡入 */
+@keyframes mpm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.mpm-fade-in {
+  animation: mpm-fade-in 0.22s ease-out;
+}
+
+/* 加购 +1 飘字 */
+@keyframes mpm-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-44px) scale(0.9);
+  }
+}
+.mpm-float-up {
+  animation: mpm-float-up 0.9s ease-out forwards;
+}
+
+/* 角标跳一下 */
+@keyframes mpm-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.mpm-bump {
+  animation: mpm-bump 0.4s ease-out;
+}
+
+/* 价格弹出 */
+@keyframes mpm-pop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.mpm-pop {
+  animation: mpm-pop 0.35s ease-out;
+}
+
+/* 热搜词上滑替换 */
+@keyframes mpm-word-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mpm-word-up {
+  animation: mpm-word-up 0.35s ease-out;
+}
+
+/* 收藏心形爆一下 */
+@keyframes mpm-heart {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.6);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.mpm-heart {
+  animation: mpm-heart 0.45s ease-out;
+}
+
+/* 旋转 loading */
+@keyframes mpm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.mpm-spin {
+  animation: mpm-spin 0.8s linear infinite;
+}
+
+/* 秒杀进度条扫光 */
+@keyframes mpm-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+.mpm-sheen {
+  animation: mpm-sheen 1.8s ease-in-out infinite;
+}
+
+/* 券领取缩放反馈 */
+@keyframes mpm-claim {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.86);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.mpm-claim {
+  animation: mpm-claim 0.35s ease-out;
+}
+
+/* 下单成功对勾弹出 */
+@keyframes mpm-check {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.mpm-check {
+  animation: mpm-check 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 卡片按压缩放 */
+.mpm-press {
+  transition: transform 0.15s ease;
+}
+.mpm-press:active {
+  transform: scale(0.94);
+}
+.mpm-press-sm {
+  transition: transform 0.12s ease;
+}
+.mpm-press-sm:active {
+  transform: scale(0.96);
+}
+
+/* ===== 评价 / 物流 / 客服 IM ===== */
+
+/* 物流当前节点高亮脉冲（外圈扩散） */
+@keyframes mpm-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 8px hsl(var(--primary) / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
+  }
+}
+.mpm-pulse-ring {
+  animation: mpm-pulse-ring 1.6s ease-out infinite;
+}
+
+/* IM 消息气泡进场 */
+@keyframes mpm-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.mpm-bubble-in {
+  animation: mpm-bubble-in 0.24s ease-out;
+}
+
+/* 打字中三个点跳动 */
+@keyframes mpm-dot-jump {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.mpm-dot-jump {
+  animation: mpm-dot-jump 1s ease-in-out infinite;
+}
+.mpm-dot-jump:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.mpm-dot-jump:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* 星级点选爆一下 */
+@keyframes mpm-star-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.45) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+.mpm-star-pop {
+  animation: mpm-star-pop 0.35s ease-out;
+}
+
+/* 点赞红心/数字弹跳 */
+@keyframes mpm-like-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.4);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.mpm-like-pop {
+  animation: mpm-like-pop 0.4s ease-out;
+}
+
+/* 评价列表项进场（轻微上滑） */
+@keyframes mpm-review-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mpm-review-in {
+  animation: mpm-review-in 0.3s ease-out both;
+}
+
+/* IM 面板全屏上滑 */
+.mpm-im-enter {
+  animation: mpm-sheet-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===== PLUS 会员 / 直播间 / 问大家 / 收银台 ===== */
+
+/* LIVE 徽标闪烁 */
+@keyframes mpm-live-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.mpm-live-blink {
+  animation: mpm-live-blink 1.2s ease-in-out infinite;
+}
+
+/* 直播间 SVG 光斑呼吸 */
+@keyframes mpm-breath {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.9;
+  }
+}
+.mpm-breath {
+  animation: mpm-breath 4s ease-in-out infinite;
+  transform-origin: center;
+}
+.mpm-breath-slow {
+  animation: mpm-breath 6.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* 直播间点赞飘心（向上漂移 + 淡出 + 轻微左右摆） */
+@keyframes mpm-heart-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(0, -12px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-x, 0px), -150px) scale(0.8);
+  }
+}
+.mpm-heart-fly {
+  animation: mpm-heart-fly 1.4s ease-out forwards;
+}
+
+/* 弹幕进场（自下而上） */
+@keyframes mpm-danmaku-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.mpm-danmaku-in {
+  animation: mpm-danmaku-in 0.3s ease-out;
+}
+
+/* 直播间讲解商品卡轮换滑入 */
+@keyframes mpm-present-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.mpm-present-in {
+  animation: mpm-present-in 0.35s ease-out;
+}
+
+/* PLUS 横幅流光 */
+@keyframes mpm-plus-shine {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+.mpm-plus-shine {
+  animation: mpm-plus-shine 2.8s ease-in-out infinite;
+}
+
+/* 收银台密码格点亮弹出 */
+@keyframes mpm-dot-pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.mpm-dot-pop {
+  animation: mpm-dot-pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 收银台验证中脉冲 */
+@keyframes mpm-pay-verify {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.3);
+  }
+  70% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 12px hsl(var(--primary) / 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
+  }
+}
+.mpm-pay-verify {
+  animation: mpm-pay-verify 1s ease-out infinite;
+}
+
+/* 虚拟键盘按键按压 */
+.mpm-key {
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+.mpm-key:active {
+  transform: scale(0.92);
+  background-color: hsl(var(--muted));
+}
+
+/* 问答列表项进场 */
+@keyframes mpm-qa-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mpm-qa-in {
+  animation: mpm-qa-in 0.3s ease-out both;
+}
+
+/* 会员浮层权益行进场（依次错峰） */
+.mpm-benefit-in {
+  animation: mpm-qa-in 0.32s ease-out both;
+}
+.mpm-benefit-in:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.mpm-benefit-in:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.mpm-benefit-in:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.mpm-benefit-in:nth-child(5) {
+  animation-delay: 0.2s;
+}
+.mpm-benefit-in:nth-child(6) {
+  animation-delay: 0.25s;
+}

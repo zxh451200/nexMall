@@ -1,0 +1,507 @@
+{
+  "schema_version": "mimosa-task-review/v2",
+  "run_id": "20261027T232851530Z-13900-2fe83b06cc81",
+  "run_status": "inconclusive",
+  "errors": [
+    {
+      "stage": "scan",
+      "target": "internal/modules/catalog/service.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/catalog/ratings.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/catalog/demo_seed.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/types/mall.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/api/mall.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/components/product-card.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/components/mobile-tab-bar.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/App.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/i18n/zh-CN.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/i18n/en-US.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/i18n/ar-SA.ts",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "shop-web/src/components/support-chat.tsx",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    }
+  ],
+  "coverage": {
+    "schema_version": "mimosa-hook-coverage/v1",
+    "status": "partial",
+    "scope": "hook_observed_diff",
+    "baseline": {
+      "complete": true,
+      "captured_files": 1398,
+      "candidate_limit": 5000,
+      "truncated": false,
+      "enumeration_error_count": 0,
+      "snapshot_error_count": 0,
+      "compensated_target_count": 12
+    },
+    "change_tracking": {
+      "touched_observed": 12,
+      "touched_retained": 12,
+      "truncated": false,
+      "bash_mutation": false,
+      "bash_discovered": 0,
+      "bash_discovery_limit": 80,
+      "bash_discovery_truncated": false
+    },
+    "candidates": {
+      "eligible_files": 12,
+      "selected_files": 12,
+      "limit": 20,
+      "truncated": false
+    },
+    "scanning": {
+      "required_files": 12,
+      "scanned_files": 0,
+      "skipped_files": 0,
+      "failed_files": 12,
+      "project_checks_required": 0,
+      "project_checks_completed": 0
+    },
+    "notification": {
+      "eligible_findings": 0,
+      "detailed_findings": 0,
+      "detail_limit": 3,
+      "truncated": false
+    },
+    "reason_counts": {
+      "scanner_failed": 12,
+      "project_check_failed": 12
+    },
+    "reasons": [
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/service.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/ratings.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/demo_seed.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/types/mall.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/api/mall.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/product-card.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/mobile-tab-bar.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/App.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/zh-CN.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/en-US.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/ar-SA.ts",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/support-chat.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/service.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/ratings.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/demo_seed.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/types/mall.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/api/mall.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/product-card.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/mobile-tab-bar.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/App.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/zh-CN.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/en-US.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/i18n/ar-SA.ts",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "shop-web/src/components/support-chat.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      }
+    ],
+    "reasons_truncated": false
+  },
+  "generated_at": "2026-10-27T23:28:51.530Z",
+  "session_id": "session_f030782bb34cd575b34a6fe85e5f09c9",
+  "target": ".",
+  "revision": null,
+  "rules_version": "unavailable",
+  "diff_hash": "3aca973baad6c9c4d52cdb37d5fba825d472a207454209e76f8a87265b1f55cc",
+  "diff": {
+    "algorithm": "sha256",
+    "changed_file_count": 12,
+    "changed_files": [
+      {
+        "file": "internal/modules/catalog/demo_seed.go",
+        "ranges": [
+          {
+            "start": 8,
+            "end": 8
+          },
+          {
+            "start": 160,
+            "end": 215
+          }
+        ],
+        "before_hash": "1476a961c2d0687dc2ee1ac0919a9943ce6e94951d883899a929be62282e8e9a",
+        "after_hash": "854f50824e6ba1a454e5ec4c39c5feaa65adbfcd6c78bdd575248f16de9e7158"
+      },
+      {
+        "file": "internal/modules/catalog/ratings.go",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 47
+          }
+        ],
+        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_hash": "5b8567d9f3935d13d8ac45910a161487ca963ac8810cf3fa11d137f63991099b"
+      },
+      {
+        "file": "internal/modules/catalog/service.go",
+        "ranges": [
+          {
+            "start": 33,
+            "end": 36
+          },
+          {
+            "start": 398,
+            "end": 398
+          }
+        ],
+        "before_hash": "265f4251ae59a7651d0e6afcc7b7429f43aedea0ddcc8d85e0a82cef4d27bb7a",
+        "after_hash": "ba6dea375a47f9bfa4c1fffe5124c513d92bc470f0cd529ec35496abc4fb0e87"
+      },
+      {
+        "file": "shop-web/src/api/mall.ts",
+        "ranges": [
+          {
+            "start": 43,
+            "end": 44
+          }
+        ],
+        "before_hash": "57b719af51ec1275b697e3943b60b7d0ca2945d655e7832601010c9a701cc0d4",
+        "after_hash": "ef5f1cced0a85038090810390f644277dc2df4d5b2bc5a0617b843abdfc5497a"
+      },
+      {
+        "file": "shop-web/src/App.tsx",
+        "ranges": [
+          {
+            "start": 6,
+            "end": 6
+          },
+          {
+            "start": 47,
+            "end": 47
+          },
+          {
+            "start": 67,
+            "end": 67
+          }
+        ],
+        "before_hash": "b1217c7876b71822cd58053fe36e644f24c551c4febe30d66b3450dbb2deaed0",
+        "after_hash": "2926ca6c18091682796b3624d3746c006d56429667bbcea742809f32f4db66b3"
+      },
+      {
+        "file": "shop-web/src/components/mobile-tab-bar.tsx",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 56
+          }
+        ],
+        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_hash": "3b9aa51dd5cba223ed80d6d2072ba18688320a6c07c4ef3635c79e1f48cf26b8"
+      },
+      {
+        "file": "shop-web/src/components/product-card.tsx",
+        "ranges": [
+          {
+            "start": 7,
+            "end": 7
+          },
+          {
+            "start": 13,
+            "end": 13
+          },
+          {
+            "start": 16,
+            "end": 16
+          },
+          {
+            "start": 44,
+            "end": 54
+          }
+        ],
+        "before_hash": "750f49a9ba88d2726bffbd4a135b14cb6e63631bcd2ac8eb13039a50ea8240da",
+        "after_hash": "c2ae38907fe2daeaa967ec0fc2dd24d96c2cee5e593b8d36b185add6d7bcdef2"
+      },
+      {
+        "file": "shop-web/src/components/support-chat.tsx",
+        "ranges": [
+          {
+            "start": 37,
+            "end": 37
+          }
+        ],
+        "before_hash": "aef89888b953cf40b824709c0d45647a7b8aa964a58faf61f469667db6607a93",
+        "after_hash": "43ebf786597d0b43bccc0dfec03ec8bc00cb8b782e0ecd91417f8a564923191a"
+      },
+      {
+        "file": "shop-web/src/i18n/ar-SA.ts",
+        "ranges": [
+          {
+            "start": 237,
+            "end": 237
+          }
+        ],
+        "before_hash": "fe8c982007f9d17fdafd8cfb2bf28f10655689958119c76b1edb8cdd879d91c1",
+        "after_hash": "c3b577f190f08d834660994a59d3f91d7675b5a83e144db9fa721ec34dfdbb00"
+      },
+      {
+        "file": "shop-web/src/i18n/en-US.ts",
+        "ranges": [
+          {
+            "start": 238,
+            "end": 238
+          }
+        ],
+        "before_hash": "5fea669c04c5d6178a98a40e3b6690e80f4de314f20e8466603edf58c61dd39d",
+        "after_hash": "59b5a072aa358bd7271b29480cc52802f4a2e81dd88985522bfb25899efb3075"
+      },
+      {
+        "file": "shop-web/src/i18n/zh-CN.ts",
+        "ranges": [
+          {
+            "start": 234,
+            "end": 234
+          }
+        ],
+        "before_hash": "03d0c301e3f1a3f717e3dc46b00d0f6c3cec6473eb67bf47d8b992cf87e32779",
+        "after_hash": "d8f979fe472299a4de0370f7ac2d261192ab6513f8ebf712484dd6dce93ae440"
+      },
+      {
+        "file": "shop-web/src/types/mall.ts",
+        "ranges": [
+          {
+            "start": 26,
+            "end": 28
+          }
+        ],
+        "before_hash": "57b4d1c242f9abae4cf0992d05071e7c8cca55be6225ccb15703c29ec30ced67",
+        "after_hash": "2228ac904e9829c4e87f9d046a59406656d424a0ec38c719e4e3261c6b14530a"
+      }
+    ]
+  },
+  "timing": {
+    "started_at": "2026-10-27T23:28:47.832Z",
+    "completed_at": "2026-10-27T23:28:51.530Z",
+    "duration_ms": 3698,
+    "measurement": "hook_wall_clock"
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "model_calls": 0,
+    "measurement": "known-zero"
+  },
+  "telemetry": {
+    "schemaVersion": "mimosa-gate-telemetry/v1",
+    "profile": "gate",
+    "operation": "Stop",
+    "outcome": "partial/INCONCLUSIVE",
+    "latencyMs": 3698,
+    "peakMemoryBytes": 117813248,
+    "memoryMeasurement": "max-observed-process-rss",
+    "scannedFiles": 0,
+    "cache": {
+      "hits": 0,
+      "misses": 0,
+      "measurement": "not-applicable"
+    },
+    "denyCount": 0,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "modelCalls": 0,
+      "measurement": "known-zero"
+    }
+  },
+  "finding_count": 0,
+  "rewake_finding_count": 0,
+  "evidence_boundary": {
+    "scan": "candidate",
+    "static_fix_verification": "observed_static_only",
+    "runtime_verification": "not_performed"
+  },
+  "finding_events": [],
+  "findings": [],
+  "artifacts": {
+    "immutable_report": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261027T232851530Z-13900-2fe83b06cc81.json",
+    "latest_report": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9.json",
+    "history_summary": ".mimosa/history/run-20261027T232851530Z-13900-2fe83b06cc81.json"
+  }
+}

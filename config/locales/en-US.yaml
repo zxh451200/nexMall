@@ -1,0 +1,244 @@
+im:
+  assignee_forbidden: Only the current owner or a super admin can release or transfer this conversation
+  plugin_inactive: Customer service plugin is not active
+  visitor_required: Visitor identity is required
+  sender_invalid: Invalid message sender
+  content_required: Message content is required
+  conv_closed: This conversation has been closed
+  conv_not_found: Conversation not found
+  attachment_invalid: Invalid attachment URL
+  attachment_type: Only images or PDF/ZIP/TXT/CSV files are supported
+  attachment_too_large: Attachment must be smaller than 10MB
+  attachment_unavailable: Attachment storage is not configured
+  stream_ticket_invalid: Invalid stream ticket
+
+# Business error messages (override built-in keys of the same name).
+catalog:
+  search_not_configured: Product search engine is not configured
+  amount_required: Unit price is required
+  currency_invalid: Invalid currency code
+  currency_mismatch: All SKUs of a product must use the same currency
+  out_of_stock: Not enough stock
+  product_not_found: Product not found or unavailable
+  sku_not_found: SKU not found
+  sku_code_exists: This SKU code is already used by another product in your shop
+  title_required: Product title is required
+
+content:
+  article_not_found: Article not found
+  banner_not_found: Banner not found
+  lang_duplicate: Duplicate language entry
+  lang_invalid: Invalid language code
+  langs_required: At least one language version is required
+  legal_not_found: Legal text is not configured
+  slug_invalid: Slug may contain letters, digits and hyphens only
+  slug_taken: Slug is already taken
+  status_invalid: Invalid status
+  time_invalid: Invalid time format
+  title_required: Title is required
+  window_invalid: End time must be after start time
+
+customs:
+  already_declared: A declaration already exists for this order
+  buyer_tax_id_too_long: Buyer tax ID is too long
+  declaration_not_found: Declaration not found
+  desc_en_required: English description is required
+  desc_en_too_long: English description is too long
+  duplicate_item: Duplicate SKU in the declaration
+  duty_invalid: Invalid duty rate
+  hs_code_invalid: HS code must be 4, 6, 8 or 10 digits
+  hs_exists: HS code already exists
+  hs_not_found: HS code not found
+  hs_status_invalid: Invalid HS code status
+  incoterm_invalid: Incoterm must be DDP or DDU
+  invalid_state: The declaration state does not allow this action
+  items_required: At least one declaration line is required
+  items_too_many: Too many declaration lines
+  order_not_declarable: The order cannot be declared in its current state
+  origin_country_invalid: Origin country must be a 2-letter code
+  parent_code_invalid: Invalid parent HS code
+  responsible_person_too_long: EU responsible person name is too long
+  seller_vat_no_too_long: Seller VAT number is too long
+  sku_not_in_order: The SKU is not part of this order
+  weight_invalid: Invalid weight
+
+fulfillment:
+  tracker_not_configured: Tracking provider is not configured
+  tracking_failed: Failed to sync tracking events. Please try again.
+  already_shipped: The order has already been shipped
+  amount_invalid: Invalid amount
+  carrier_required: Carrier is required
+  carrier_too_long: Carrier name is too long
+  country_invalid: Invalid country code
+  invalid_status: Invalid status
+  order_not_shippable: Only paid orders can be shipped
+  shipment_not_found: Shipment not found
+  status_regression: Status cannot move backwards
+  template_name_required: Template name is required
+  template_name_too_long: Template name is too long
+  template_not_found: Shipping template not found
+  template_status_invalid: Invalid template status
+  tracking_no_required: Tracking number is required
+  tracking_no_too_long: Tracking number is too long
+
+member:
+  address_coordinates_invalid: Invalid coordinates
+  address_not_found: Address not found
+  address_phone_invalid: Invalid phone number
+  address_postal_invalid: Invalid postal code
+  address_required: Shipping address is required
+  country_unsupported: This country is not supported yet
+  email_taken: This email is already registered
+  password_length: Password must be 8-72 characters
+  points_invalid: Invalid points amount
+  not_found: Member not found
+  status_invalid: Invalid member status
+  reset_invalid: The reset link is invalid or has expired. Please request a new one.
+  verify_invalid: The verification link is invalid or has expired. Please request a new one.
+  erase_confirm_required: Account deletion requires explicit confirmation (confirm=true)
+  invalid_credentials: Incorrect email or password
+  invalid_token: Session is no longer valid, please sign in again
+  wechat_login_failed: WeChat sign-in failed. Please try again.
+  wechat_not_configured: WeChat sign-in is not configured
+  phone_invalid: Invalid phone number
+  phone_taken: This phone number is already bound to another account
+  sms_unavailable: SMS service is not enabled
+  code_invalid: Invalid or expired verification code
+  code_too_many: Too many attempts, please retry later
+  unauthorized: Please sign in first
+  phone_not_registered: This phone number is not registered yet. Please sign up first
+  oauth_not_configured: This sign-in provider is not configured yet. Set its credentials on the server first
+  oauth_provider_unknown: Unsupported sign-in provider
+  oauth_state_invalid: Sign-in session expired. Please start again
+  oauth_redirect_invalid: Invalid callback URL
+  oauth_failed: Third-party sign-in failed. Please try again
+
+payment:
+  payer_required: This account is not linked to WeChat, so WeChat Pay is unavailable
+  txn_not_found: Payment transaction not found
+
+points:
+  insufficient: Not enough points
+
+pricing:
+  currency_invalid: Invalid currency
+  currency_mismatch: Product currency differs from the market currency
+  derive_failed: Price calculation failed
+  invalid_fx_rate: Invalid FX rate
+  items_out_of_range: A quote must contain 1-50 lines
+  market_not_found: Market not found
+  missing_fx_rate: No FX rate is configured for this market
+  qty_out_of_range: Quantity must be between 1 and 99
+  tax_failed: Tax calculation failed
+  flash_limit_exceeded: Quantity exceeds the flash-sale per-order limit
+  flash_not_found: Flash sale not found
+  flash_sold_out: Flash sale is sold out
+  time_invalid: Invalid time format
+
+promo:
+  claim_closed: This coupon cannot be claimed right now
+  claim_limit: You have reached the per-member claim limit
+  code_invalid: Invalid coupon code format
+  code_taken: Coupon code already exists
+  not_found: Coupon not found
+  status_invalid: Invalid coupon status
+  time_invalid: Invalid time format
+  total_below_used: Total quantity cannot be less than the used quantity
+  type_invalid: Invalid coupon type
+  value_invalid: Invalid coupon value
+  window_invalid: End time must be after start time
+
+review:
+  purchase_required: Only verified buyers can review this product
+  already_reviewed: This product has already been reviewed for that order
+  rating_invalid: Rating must be between 1 and 5
+  content_invalid: Review text cannot exceed 1000 characters
+  status_invalid: Invalid review status
+  not_found: Review not found
+
+settlement:
+  category_invalid: Invalid category
+  currency_invalid: Invalid currency
+  currency_mismatch: The period contains orders in multiple currencies; settle each currency separately
+  fixed_invalid: Invalid fixed commission
+  not_found: Settlement not found
+  period_invalid: Invalid settlement period
+  period_too_long: The period cannot exceed 92 days
+  rate_invalid: Commission rate must be between 0 and 10000 basis points
+  recon_mismatch: Reconciliation does not balance; export blocked
+  rule_exists: A default commission rule already exists for this currency
+  rule_not_found: Commission rule not found
+  rule_status_invalid: Invalid commission rule status
+  status_invalid: The settlement state does not allow this action
+
+shop:
+  kyc_locked: KYC is under review or approved and cannot be changed
+  kyc_incomplete: Complete the entity, contact, documents and payout account details
+  kyc_docs_invalid: Documents must be HTTPS links or site-relative paths, at most 10
+  kyc_not_found: KYC record not found
+  kyc_not_pending: Only pending KYC records can be reviewed
+  kyc_note_required: A reason is required when rejecting
+  handle_invalid: Shop handle may contain lowercase letters, digits and hyphens only
+  handle_taken: Shop handle is already taken
+  name_required: Shop name is required
+  not_found: Shop not found
+  owner_not_found: Owner tenant does not exist
+
+trade:
+  address_country_invalid: Country must be a 2-letter code
+  address_phone_invalid: Invalid recipient phone number
+  cart_checked_out: The cart has already been checked out
+  cart_forbidden: This cart belongs to another member
+  cart_empty: Your cart is empty
+  cart_not_found: Cart not found
+  cart_item_not_found: This item is not in your cart
+  qty_invalid: Quantity must be greater than 0
+  coupon_invalid: The coupon is not usable
+  currency_mismatch: Currency mismatch
+  email_required: Email is required for guest checkout
+  group_not_found: Order not found
+  group_not_payable: The order cannot be paid in its current state
+  illegal_transition: Illegal status transition
+  order_not_found: Order not found
+  order_not_refundable: The order is not refundable in its current state
+  order_refunded: Refund exceeds the refundable amount
+  refund_not_found: Refund not found
+  order_not_returnable: This order is not eligible for a return
+  return_reason_required: Please provide a return reason
+  return_already_open: This order already has a pending return request
+  return_not_found: Return request not found
+  return_not_pending: This return request cannot be changed in its current state
+  return_already_decided: This return request has already been handled
+  payout_not_found: Payout batch not found
+  payout_not_draft: Only draft payout batches can be changed
+  settlement_not_confirmed: Only confirmed settlements can be paid out
+  settlement_currency_mismatch: All settlements in a payout batch must share one currency
+  settlement_already_in_payout: This settlement already belongs to another payout batch
+  payout_empty: Select at least one settlement
+  payout_settlement_changed: Settlement status changed; refresh and try again
+  payout_receipt_required: Receipt number is required
+  qty_too_large: Quantity per item cannot exceed 99
+  quote_failed: Unable to price this order
+  refund_exceeded: Refund exceeds the order amount
+  address_required: Email or shipping information is required
+  groupbuy_activity_closed: This group has ended
+  groupbuy_activity_full: This group is full
+  groupbuy_activity_not_found: Group buy activity not found
+  groupbuy_closed: The group buy is not active
+  groupbuy_joined: You have already joined this group
+  groupbuy_limit_exceeded: Quantity exceeds the group-buy per-order limit
+  groupbuy_not_found: Group buy not found
+  groupbuy_sold_out: The group buy quota is exhausted
+
+analytics:
+  empty_batch: No events to record
+  unknown_event: Unsupported event type
+  too_many_events: At most 20 events per request
+  invalid_props: Event properties must be valid JSON under 4KB
+
+media:
+  invalid_width: Unsupported image width
+  unsupported_type: Unsupported image type
+  too_large: Image is too large
+  generate_failed: Failed to process the image, please retry later
+  newsletter_invalid: Please enter a valid email address

@@ -1,0 +1,891 @@
+{
+  "schema_version": "mimosa-task-review/v2",
+  "run_id": "20261026T184801220Z-12168-504aa95d9701",
+  "run_status": "inconclusive",
+  "errors": [
+    {
+      "stage": "candidate-select",
+      "target": "web/src/pages/review/api.ts",
+      "reason": "candidate_limit_exceeded: 16 changed reviewable file(s) were not scanned because the limit is 20"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/pkg/audit/audit.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/catalog/service.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/pricing/flash.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/trade/groupbuy.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/review/service.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/review/handler.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/review/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/review/seed.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/member/admin.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/member/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/member/seed.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/catalog/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/content/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/customs/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/fulfillment/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/pricing/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/promo/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/settlement/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/shop/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    },
+    {
+      "stage": "scan",
+      "target": "internal/modules/trade/module.go",
+      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+    }
+  ],
+  "coverage": {
+    "schema_version": "mimosa-hook-coverage/v1",
+    "status": "partial",
+    "scope": "hook_observed_diff",
+    "baseline": {
+      "complete": true,
+      "captured_files": 1386,
+      "candidate_limit": 5000,
+      "truncated": false,
+      "enumeration_error_count": 0,
+      "snapshot_error_count": 0,
+      "compensated_target_count": 36
+    },
+    "change_tracking": {
+      "touched_observed": 36,
+      "touched_retained": 36,
+      "truncated": false,
+      "bash_mutation": false,
+      "bash_discovered": 0,
+      "bash_discovery_limit": 80,
+      "bash_discovery_truncated": false
+    },
+    "candidates": {
+      "eligible_files": 36,
+      "selected_files": 20,
+      "limit": 20,
+      "truncated": true
+    },
+    "scanning": {
+      "required_files": 20,
+      "scanned_files": 0,
+      "skipped_files": 0,
+      "failed_files": 20,
+      "project_checks_required": 0,
+      "project_checks_completed": 0
+    },
+    "notification": {
+      "eligible_findings": 0,
+      "detailed_findings": 0,
+      "detail_limit": 3,
+      "truncated": false
+    },
+    "reason_counts": {
+      "candidate_limit_exceeded": 1,
+      "scanner_failed": 20,
+      "project_check_failed": 21
+    },
+    "reasons": [
+      {
+        "code": "candidate_limit_exceeded",
+        "stage": "candidate-select",
+        "target": "web/src/pages/review/api.ts",
+        "detail": "16 changed reviewable file(s) were not scanned because the limit is 20",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/pkg/audit/audit.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/service.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/pricing/flash.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/trade/groupbuy.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/review/service.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/review/handler.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/review/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/review/seed.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/admin.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/seed.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/content/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/customs/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/fulfillment/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/pricing/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/promo/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/settlement/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/shop/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "internal/modules/trade/module.go",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "candidate-select",
+        "target": "web/src/pages/review/api.ts",
+        "detail": "candidate_limit_exceeded: 16 changed reviewable file(s) were not scanned because the limit is 20",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/pkg/audit/audit.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/service.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/pricing/flash.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/trade/groupbuy.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/review/service.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/review/handler.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/review/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/review/seed.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/admin.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/member/seed.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/catalog/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/content/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/customs/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/fulfillment/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/pricing/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/promo/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/settlement/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/shop/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "internal/modules/trade/module.go",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affects_completion": true
+      }
+    ],
+    "reasons_truncated": false
+  },
+  "generated_at": "2026-10-26T18:48:01.220Z",
+  "session_id": "session_f030782bb34cd575b34a6fe85e5f09c9",
+  "target": ".",
+  "revision": null,
+  "rules_version": "unavailable",
+  "diff_hash": "ba6b878bc0189b5fef856f3107714142ce025fb71116f87c3785aa87ce76eb3b",
+  "diff": {
+    "algorithm": "sha256",
+    "changed_file_count": 20,
+    "changed_files": [
+      {
+        "file": "internal/modules/catalog/module.go",
+        "ranges": [
+          {
+            "start": 8,
+            "end": 8
+          },
+          {
+            "start": 30,
+            "end": 33
+          },
+          {
+            "start": 41,
+            "end": 41
+          }
+        ],
+        "before_hash": "6f5790e51bac15e5456895d7e708b8c6a79da33bd7268b34e5b81e657f8f1453",
+        "after_hash": "b4ef13dba37a51a40c34a947342fc5d168107ea0e5650bc5830b8c4625578dd7"
+      },
+      {
+        "file": "internal/modules/catalog/service.go",
+        "ranges": [
+          {
+            "start": 344,
+            "end": 364
+          }
+        ],
+        "before_hash": "80fd4b10a4e84112c0d2b27d668677a3ed7d85cdb9736250e7a5bc55eabc8a03",
+        "after_hash": "645dd3b01d5a2c55dda2eb8971e263f9dcd1edd27748f268a4b87900c6ae707c"
+      },
+      {
+        "file": "internal/modules/content/module.go",
+        "ranges": [
+          {
+            "start": 11,
+            "end": 11
+          },
+          {
+            "start": 32,
+            "end": 34
+          },
+          {
+            "start": 37,
+            "end": 39
+          },
+          {
+            "start": 42,
+            "end": 43
+          }
+        ],
+        "before_hash": "dbec62c7fd2325329a1910da77ba7b132f8414765d045f57b97a9c714bdd0429",
+        "after_hash": "4139ed66432cba5e6080008108145fd23bd23052bb1a6cc06f6acbdb2c00fc26"
+      },
+      {
+        "file": "internal/modules/customs/module.go",
+        "ranges": [
+          {
+            "start": 8,
+            "end": 8
+          },
+          {
+            "start": 38,
+            "end": 39
+          },
+          {
+            "start": 41,
+            "end": 41
+          },
+          {
+            "start": 45,
+            "end": 45
+          }
+        ],
+        "before_hash": "369dccdda250a24cf5988f612af3a069c9be7440018288edcf7a4513de346805",
+        "after_hash": "9b846629f25003a65e9779c1d49ddac87958d47301293933fcecccd902002562"
+      },
+      {
+        "file": "internal/modules/fulfillment/module.go",
+        "ranges": [
+          {
+            "start": 13,
+            "end": 13
+          },
+          {
+            "start": 44,
+            "end": 46
+          },
+          {
+            "start": 48,
+            "end": 48
+          },
+          {
+            "start": 52,
+            "end": 53
+          }
+        ],
+        "before_hash": "a691ff3a83384f60e87b46495ab79ad49110c96db829e8b3f2d7d90c5de10c2b",
+        "after_hash": "9556944c17ed3e75941f6e35a431d03925d9de08f40b6fec2fb9098db4936eee"
+      },
+      {
+        "file": "internal/modules/member/admin.go",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 130
+          }
+        ],
+        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_hash": "0f3062409d966a55d0a9b8754d0f67720f1b8b5ec3daade2e98dcd9d001a43a0"
+      },
+      {
+        "file": "internal/modules/member/module.go",
+        "ranges": [
+          {
+            "start": 12,
+            "end": 12
+          },
+          {
+            "start": 28,
+            "end": 31
+          },
+          {
+            "start": 34,
+            "end": 37
+          },
+          {
+            "start": 39,
+            "end": 39
+          },
+          {
+            "start": 112,
+            "end": 116
+          }
+        ],
+        "before_hash": "48e78c64a692a00f07b16c1b472a8e5f88447b49939884357260b1a76a037d70",
+        "after_hash": "97a49ac7966f64ebbd9f1c70d874f8654a5df218ac8a9d210608a68bd4a092ee"
+      },
+      {
+        "file": "internal/modules/member/seed.go",
+        "ranges": [
+          {
+            "start": 6,
+            "end": 7
+          },
+          {
+            "start": 114,
+            "end": 122
+          }
+        ],
+        "before_hash": "4f1e271b069d81ed412ffa430f2cff71906899c73dd6c6b72e986222aad1e969",
+        "after_hash": "13effd0e9a09ef85afec52876a82a93571464e55a84517f334d4f10d88b5ff0f"
+      },
+      {
+        "file": "internal/modules/pricing/flash.go",
+        "ranges": [
+          {
+            "start": 40,
+            "end": 41
+          },
+          {
+            "start": 135,
+            "end": 135
+          },
+          {
+            "start": 141,
+            "end": 143
+          },
+          {
+            "start": 147,
+            "end": 153
+          }
+        ],
+        "before_hash": "00fd0085a620e002999911894e3b32470d587aa2c894ccab1c3c81779ab646f9",
+        "after_hash": "8d07d7b5e54ed6f9484847b5bed3ab4a4405e5b868fc615b84d31025a752cc55"
+      },
+      {
+        "file": "internal/modules/pricing/module.go",
+        "ranges": [
+          {
+            "start": 12,
+            "end": 12
+          },
+          {
+            "start": 43,
+            "end": 45
+          }
+        ],
+        "before_hash": "f96634a8570b6e1ca228eda43fc9eabe3f0724943df94f24270bbf5c9afa1540",
+        "after_hash": "adbcf2f7ef764c89b0668cdfd7705dd70987dbd73629c26e5778864f90abd1f5"
+      },
+      {
+        "file": "internal/modules/promo/module.go",
+        "ranges": [
+          {
+            "start": 11,
+            "end": 11
+          },
+          {
+            "start": 42,
+            "end": 44
+          }
+        ],
+        "before_hash": "d36d64f252bff3fb8125ce82e383c948e808aeaf828ad3b02af4b0e4525b63cf",
+        "after_hash": "e7effb1469ef991441ec88ea5f41d63f525708c1a364e4457dcef9bcd7d6b9b8"
+      },
+      {
+        "file": "internal/modules/review/handler.go",
+        "ranges": [
+          {
+            "start": 56,
+            "end": 110
+          }
+        ],
+        "before_hash": "958df6d592f96e246c317f1bdd1c6f60a338d68890725889f61317828600aece",
+        "after_hash": "e1747be103c4787895be09af44411c9dd39e1c609586007908bd415a3d13c2ea"
+      },
+      {
+        "file": "internal/modules/review/module.go",
+        "ranges": [
+          {
+            "start": 7,
+            "end": 7
+          },
+          {
+            "start": 12,
+            "end": 12
+          },
+          {
+            "start": 22,
+            "end": 29
+          },
+          {
+            "start": 36,
+            "end": 41
+          }
+        ],
+        "before_hash": "3d0aeadd482cbdbab5cb302a59ffc1b17f6468ee86674b82b3f2a2f3c48d889c",
+        "after_hash": "a109440209c3904405be728bcf2460de4d27ab04cd1aeb9bc5f98e90cff6aedd"
+      },
+      {
+        "file": "internal/modules/review/seed.go",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 16
+          }
+        ],
+        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_hash": "52c6302acf6990efe2fdd0ed6d592bd0b085de3fdcee554c9ef70a08c937e839"
+      },
+      {
+        "file": "internal/modules/review/service.go",
+        "ranges": [
+          {
+            "start": 142,
+            "end": 225
+          }
+        ],
+        "before_hash": "5e44fad44f972e9f44885047b9b590e3d619eed19eccc1e838d3015bb5b73ec7",
+        "after_hash": "6d2b1e5b10fd840636ba1c84ca49875dadfec173795f20ec36f88a934b92866a"
+      },
+      {
+        "file": "internal/modules/settlement/module.go",
+        "ranges": [
+          {
+            "start": 8,
+            "end": 8
+          },
+          {
+            "start": 38,
+            "end": 39
+          },
+          {
+            "start": 41,
+            "end": 41
+          },
+          {
+            "start": 46,
+            "end": 46
+          },
+          {
+            "start": 50,
+            "end": 50
+          },
+          {
+            "start": 52,
+            "end": 53
+          }
+        ],
+        "before_hash": "1de5745f1e118fe1f8ae34e390bb0a3d46c084bd4799f7b58a5dee69cb8a8f66",
+        "after_hash": "549b6406f0c9fb2c838285fb00ec141e780fa1ec15fe3b926bbd80c9cf8eacab"
+      },
+      {
+        "file": "internal/modules/shop/module.go",
+        "ranges": [
+          {
+            "start": 11,
+            "end": 11
+          },
+          {
+            "start": 34,
+            "end": 37
+          },
+          {
+            "start": 41,
+            "end": 42
+          },
+          {
+            "start": 46,
+            "end": 47
+          }
+        ],
+        "before_hash": "3af230d1fb0507d84cee8dceeb67626a4c06e27ef07a3bbcd8e3c28bb96a2cee",
+        "after_hash": "58e70aa2ca0eb53308358fe87c6cbe8991d85ffa471e8f89a0f5ef82ffa970e0"
+      },
+      {
+        "file": "internal/modules/trade/groupbuy.go",
+        "ranges": [
+          {
+            "start": 39,
+            "end": 40
+          },
+          {
+            "start": 188,
+            "end": 188
+          },
+          {
+            "start": 196,
+            "end": 198
+          },
+          {
+            "start": 210,
+            "end": 216
+          }
+        ],
+        "before_hash": "ed7163f101d22ee7a8238d72494785994a0e201e62ff1b730de4953e79d6f273",
+        "after_hash": "42bdfae6d56ab09890701385c16c00d79d532f1b4d04e104dc8f46cc93e50e84"
+      },
+      {
+        "file": "internal/modules/trade/module.go",
+        "ranges": [
+          {
+            "start": 12,
+            "end": 12
+          },
+          {
+            "start": 37,
+            "end": 38
+          },
+          {
+            "start": 44,
+            "end": 45
+          },
+          {
+            "start": 48,
+            "end": 50
+          }
+        ],
+        "before_hash": "ab8b5406d900df36623285be4b9902fdc8d522fc141d1bc79d91ea21fc6f263a",
+        "after_hash": "8b8cdbc0021e530226b3b716d097ef29ebe46eb6d2b195e3a590d2efd3b7157e"
+      },
+      {
+        "file": "internal/pkg/audit/audit.go",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 20
+          }
+        ],
+        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_hash": "f06ef6bfa3faa5731cc547a993161e8a2e80f3f2468ee2c3a6315a34b17ad430"
+      }
+    ]
+  },
+  "timing": {
+    "started_at": "2026-10-26T18:47:57.355Z",
+    "completed_at": "2026-10-26T18:48:01.220Z",
+    "duration_ms": 3865,
+    "measurement": "hook_wall_clock"
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "model_calls": 0,
+    "measurement": "known-zero"
+  },
+  "telemetry": {
+    "schemaVersion": "mimosa-gate-telemetry/v1",
+    "profile": "gate",
+    "operation": "Stop",
+    "outcome": "partial/INCONCLUSIVE",
+    "latencyMs": 3865,
+    "peakMemoryBytes": 108994560,
+    "memoryMeasurement": "max-observed-process-rss",
+    "scannedFiles": 0,
+    "cache": {
+      "hits": 0,
+      "misses": 0,
+      "measurement": "not-applicable"
+    },
+    "denyCount": 0,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "modelCalls": 0,
+      "measurement": "known-zero"
+    }
+  },
+  "finding_count": 0,
+  "rewake_finding_count": 0,
+  "evidence_boundary": {
+    "scan": "candidate",
+    "static_fix_verification": "observed_static_only",
+    "runtime_verification": "not_performed"
+  },
+  "finding_events": [],
+  "findings": [],
+  "artifacts": {
+    "immutable_report": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261026T184801220Z-12168-504aa95d9701.json",
+    "latest_report": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9.json",
+    "history_summary": ".mimosa/history/run-20261026T184801220Z-12168-504aa95d9701.json"
+  }
+}

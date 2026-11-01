@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261030T193302031Z-28872-e6c6056fc2d0",
+  "runStatus": "inconclusive",
+  "errors": [
+    "scan:shop-web/src/components/orders-card.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/pages/account-page.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/zh-CN.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/en-US.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/i18n/ar-SA.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:shop-web/src/api/mall.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": null,
+  "diffHash": "7af6a2c7c08de9e515b2a166c9a56c2777a43feb61314a278c5e6eb089507a30",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-10-30T19:33:02.031Z",
+  "timing": {
+    "startedAt": "2026-10-30T19:32:58.928Z",
+    "completedAt": "2026-10-30T19:33:02.031Z",
+    "durationMs": 3103
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "scanner_failed": 6,
+      "project_check_failed": 6
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261030T193302031Z-28872-e6c6056fc2d0.json"
+}

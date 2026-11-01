@@ -1,0 +1,25 @@
+{
+  "pricing": {
+    "menu": "Pricing",
+    "description": "管理Pricing",
+    "searchPlaceholder": "搜索关键字",
+    "empty": "暂无数据",
+    "action": {
+      "add": "新增Pricing",
+      "edit": "编辑Pricing"
+    },
+    "field": {
+      "code": "Code",
+      "name": "Name",
+      "status": "Status",
+      "currency": "Currency",
+      "priceDisplay": "Price Display",
+      "markupBp": "Markup Bp",
+      "roundingStep": "Rounding Step",
+      "timezone": "Timezone"
+    },
+    "validation": {
+      "codeRequired": "Code不能为空"
+    }
+  }
+}

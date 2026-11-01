@@ -1,0 +1,379 @@
+package catalog
+
+import (
+	"errors"
+	"fmt"
+	"time"
+
+	"gorm.io/gorm"
+
+	"nextMall--git/core/database"
+	"nextMall--git/pkg/idgen"
+)
+
+// seedDemoProducts 给首个在营店铺补一套演示商品（含动态 SVG 封面、分类与库存），
+// 让新装的商城前台开箱就有像样的货架。按 SKU 编码幂等：已存在（哪怕被改过）一律跳过。
+// 没有任何店铺时静默返回——商家入驻后下一次启动会自动补上。
+func seedDemoProducts(db *gorm.DB) error {
+	var shop struct {
+		TenantID int64 `gorm:"column:tenant_id"`
+	}
+	// 店铺是平台档案：owner_tid 指向店主租户，商品的 shop_tid / tenant_id 都用店主租户。
+	// 优先挂到演示店铺（handle=demo-shop），否则取第一个有名字的在营店铺，最后兜底取第一行。
+	if err := db.Raw("SELECT owner_tid AS tenant_id FROM biz_shop WHERE handle = 'demo-shop' AND owner_tid > 0").
+		Scan(&shop).Error; err != nil {
+		return err
+	}
+	if shop.TenantID == 0 {
+		if err := db.Raw("SELECT owner_tid AS tenant_id FROM biz_shop WHERE status = 'active' AND name <> '' AND owner_tid > 0 ORDER BY id LIMIT 1").
+			Scan(&shop).Error; err != nil {
+			return err
+		}
+	}
+	if shop.TenantID == 0 {
+		if err := db.Raw("SELECT owner_tid AS tenant_id FROM biz_shop WHERE owner_tid > 0 ORDER BY id LIMIT 1").Scan(&shop).Error; err != nil {
+			return err
+		}
+	}
+	if shop.TenantID == 0 {
+		return nil
+	}
+	tenant := idgen.ID(shop.TenantID)
+
+	// 自愈：把此前挂到其它店铺的演示商品搬正（SKU 编码由本种子固定，可安全识别）。
+	var strays []SKU
+	if err := db.Where("sku_code LIKE ? AND tenant_id <> ?", "DEMO-%", int64(tenant)).Find(&strays).Error; err != nil {
+		return err
+	}
+	for _, s := range strays {
+		if err := deleteProductTree(db, s.ProductID, s.ID); err != nil {
+			return err
+		}
+	}
+
+	// 自愈：清理 e2e 导入测试留下的垃圾商品（SKU 编码固定为 E2E- 前缀，e2e 重跑会再建）。
+	var e2e []SKU
+	if err := db.Where("sku_code LIKE ?", "E2E-%").Find(&e2e).Error; err != nil {
+		return err
+	}
+	seenProduct := make(map[idgen.ID]bool, len(e2e))
+	for _, s := range e2e {
+		if seenProduct[s.ProductID] {
+			continue
+		}
+		seenProduct[s.ProductID] = true
+		if err := deleteProductTree(db, s.ProductID, s.ID); err != nil {
+			return err
+		}
+	}
+	// 只剩标题、没有 SKU 的导入残留一并清掉。
+	if err := db.Where("title LIKE ?", "E2E 导入%").Delete(&Product{}).Error; err != nil {
+		return err
+	}
+
+	// 自愈：清掉演示店铺里既无封面也无分类的非演示商品（e2e 各流程留下的测试商品，
+	// 特征由本种子定义：有真实运营意图的商品应当有封面或分类）。只动锚定租户。
+	var swept []Product
+	if err := db.Where(
+		"tenant_id = ? AND category_id = 0 AND (cover IS NULL OR cover IN ('', '[]')) AND title NOT LIKE ?",
+		int64(tenant), "DEMO-%",
+	).Find(&swept).Error; err != nil {
+		return err
+	}
+	for _, p := range swept {
+		var skuRows []SKU
+		if err := db.Where("product_id = ?", int64(p.ID)).Find(&skuRows).Error; err != nil {
+			return err
+		}
+		for _, s := range skuRows {
+			if err := deleteProductTree(db, p.ID, s.ID); err != nil {
+				return err
+			}
+		}
+		// 无 SKU 的裸商品直接删
+		if err := db.Delete(&Product{}, int64(p.ID)).Error; err != nil {
+			return err
+		}
+	}
+
+	categoryIDs, err := seedDemoCategories(db)
+	if err != nil {
+		return err
+	}
+
+	cover := func(n int) string {
+		return fmt.Sprintf(`[{"url":"/api/v1/mall/demo-art/demo-%d.svg"}]`, n)
+	}
+	type demoItem struct {
+		code, title, desc, category string
+		minor                       int64
+	}
+	demos := []demoItem{
+		{"DEMO-001", "山雾系列 · 手冲咖啡壶", "304 不锈钢滤网，木纹手柄，350ml，一人食的清晨仪式感。", "厨房餐桌", 6800},
+		{"DEMO-002", "极简陶瓷马克杯 · 暖白", "1280℃ 高温烧制，杯壁 4mm 厚握感温润，可进洗碗机。", "厨房餐桌", 8900},
+		{"DEMO-003", "航空级铝保温杯 500ml", "6 小时保温 / 12 小时保冷，一键开合，单手可操作。", "出行旅行", 15900},
+		{"DEMO-004", "胡桃木手机支架", "整块北美胡桃木，三档角度可调，底部防滑硅胶垫。", "桌面数码", 6900},
+		{"DEMO-005", "香薰蜡烛 · 雪松林", "大豆蜡 + 雪松 / 岩兰草精油，燃烧约 45 小时。", "居家香氛", 12800},
+		{"DEMO-006", "帆布托特包 · 原色", "16 安粗帆布，内袋隔层，可装 14 寸笔记本。", "出行旅行", 9900},
+		{"DEMO-007", "旅行收纳套装 · 三件", "防水涤纶，网面透气，大中小三号按行李箱尺寸设计。", "出行旅行", 7900},
+		{"DEMO-008", "亚麻餐垫 · 莫兰迪绿", "天然亚麻双层缝制，可机洗，四片装。", "厨房餐桌", 4500},
+	}
+
+	for i, d := range demos {
+		var n int64
+		if err := db.Model(&SKU{}).Where("sku_code = ? AND tenant_id = ?", d.code, int64(tenant)).
+			Count(&n).Error; err != nil {
+			return err
+		}
+		if n > 0 {
+			// 已存在的演示商品补分类（此前版本创建时没有分类）。
+			if err := db.Model(&Product{}).
+				Where("tenant_id = ? AND category_id = 0 AND id IN (?)", int64(tenant),
+					db.Model(&SKU{}).Select("product_id").Where("sku_code = ? AND tenant_id = ?", d.code, int64(tenant))).
+				Update("category_id", categoryIDs[d.category]).Error; err != nil {
+				return err
+			}
+			continue
+		}
+		p := Product{
+			ShopTID: tenant, Title: d.title, Status: StatusActive,
+			CategoryID: categoryIDs[d.category],
+			Cover:      cover(i + 1), BaseAmount: d.minor, Currency: "CNY", CurrencyExpert: 2,
+			Description: d.desc,
+		}
+		p.TenantID = tenant
+		if err := db.Create(&p).Error; err != nil {
+			return err
+		}
+		sku := SKU{
+			ProductID: p.ID, SKUCode: d.code, Title: d.title,
+			BaseAmount: d.minor, Currency: "CNY", CurrencyExpert: 2, Status: StatusActive,
+		}
+		sku.TenantID = tenant
+		if err := db.Create(&sku).Error; err != nil {
+			return err
+		}
+		inv := Inventory{SKUID: sku.ID, WarehouseID: 0, QtyOnHand: 99}
+		inv.TenantID = tenant
+		if err := db.Create(&inv).Error; err != nil {
+			return err
+		}
+	}
+	if err := seedDemoReviews(db, tenant); err != nil {
+		return err
+	}
+	return seedDemoMarketing(db, tenant)
+}
+
+// demoFlashRow / demoGroupbuyRow 是营销表的最小种子映射（模型分属 pricing / trade 包，
+// catalog 不能反向导入；种子只写这几列，其余走默认值）。
+type demoFlashRow struct {
+	database.PlatformModel
+	TenantID       int64     `gorm:"column:tenant_id"`
+	SKUID          int64     `gorm:"column:sku_id"`
+	Title          string    `gorm:"column:title"`
+	PriceMinor     int64     `gorm:"column:price_minor"`
+	Currency       string    `gorm:"column:currency"`
+	CurrencyExpert int       `gorm:"column:currency_expert"`
+	StartAt        time.Time `gorm:"column:start_at"`
+	EndAt          time.Time `gorm:"column:end_at"`
+	Quota          int64     `gorm:"column:quota"`
+	SoldQty        int64     `gorm:"column:sold_qty"`
+	PerOrderLimit  int       `gorm:"column:per_order_limit"`
+	Status         string    `gorm:"column:status"`
+}
+
+func (demoFlashRow) TableName() string { return "biz_flash_sale" }
+
+type demoGroupbuyRow struct {
+	database.PlatformModel
+	TenantID       int64     `gorm:"column:tenant_id"`
+	SKUID          int64     `gorm:"column:sku_id"`
+	Title          string    `gorm:"column:title"`
+	PriceMinor     int64     `gorm:"column:price_minor"`
+	Currency       string    `gorm:"column:currency"`
+	CurrencyExpert int       `gorm:"column:currency_expert"`
+	MinMembers     int       `gorm:"column:min_members"`
+	PerOrderLimit  int       `gorm:"column:per_order_limit"`
+	StartAt        time.Time `gorm:"column:start_at"`
+	EndAt          time.Time `gorm:"column:end_at"`
+	Quota          int64     `gorm:"column:quota"`
+	SoldQty        int64     `gorm:"column:sold_qty"`
+	Status         string    `gorm:"column:status"`
+}
+
+func (demoGroupbuyRow) TableName() string { return "biz_groupbuy" }
+
+// seedDemoMarketing 给演示商品补一条秒杀与一条拼团规则，让「今日特惠」开箱非空。
+// 活动窗口自愈：已存在但过期（或 24h 内到期）时把结束时间顺延 7 天，演示永远在线。
+func seedDemoMarketing(db *gorm.DB, tenant idgen.ID) error {
+	type skuRef struct {
+		id       idgen.ID
+		title    string
+		minor    int64
+		flashMinor int64
+		groupMinor int64
+	}
+	flashPrices := map[string]int64{"DEMO-003": 12900} // 保温杯 15900 → 秒杀 12900
+	groupPrices := map[string]int64{"DEMO-001": 5980}  // 咖啡壶 6800 → 拼团 5980
+	refs := map[string]skuRef{}
+	for _, code := range []string{"DEMO-003", "DEMO-001"} {
+		var row struct {
+			ID       idgen.ID `gorm:"column:id"`
+			Title    string   `gorm:"column:title"`
+			Minor    int64    `gorm:"column:base_amount"`
+		}
+		if err := db.Raw("SELECT id, title, base_amount AS minor FROM biz_product_sku WHERE sku_code = ? AND tenant_id = ?",
+			code, int64(tenant)).Scan(&row).Error; err != nil {
+			return err
+		}
+		if row.ID != 0 {
+			refs[code] = skuRef{id: row.ID, title: row.Title, minor: row.Minor, flashMinor: flashPrices[code], groupMinor: groupPrices[code]}
+		}
+	}
+
+	now := time.Now().UTC()
+	// 秒杀：保温杯 15900 → 12900
+	if ref, ok := refs["DEMO-003"]; ok && ref.flashMinor > 0 {
+		var existing demoFlashRow
+		err := db.Where("tenant_id = ? AND sku_id = ?", int64(tenant), int64(ref.id)).
+			Order("id DESC").First(&existing).Error
+		switch {
+		case errors.Is(err, gorm.ErrRecordNotFound):
+			row := demoFlashRow{
+				TenantID: int64(tenant), SKUID: int64(ref.id),
+				Title: "限时秒杀 · " + ref.title, PriceMinor: ref.flashMinor,
+				Currency: "CNY", CurrencyExpert: 2,
+				StartAt: now.Add(-time.Hour), EndAt: now.Add(7 * 24 * time.Hour),
+				PerOrderLimit: 2, Status: "active",
+			}
+			if err := db.Create(&row).Error; err != nil {
+				return err
+			}
+		case err != nil:
+			return err
+		case existing.EndAt.Before(now.Add(24*time.Hour)) || existing.PriceMinor <= 0:
+			// 自愈：窗口过期或历史脏数据（价格为 0）一并修正
+			if err := db.Model(&demoFlashRow{}).Where("id = ?", int64(existing.ID)).
+				Updates(map[string]any{"end_at": now.Add(7 * 24 * time.Hour), "price_minor": ref.flashMinor}).Error; err != nil {
+				return err
+			}
+		}
+	}
+	// 拼团：咖啡壶 6800 → 5980，2 人成团
+	if ref, ok := refs["DEMO-001"]; ok && ref.groupMinor > 0 {
+		var existing demoGroupbuyRow
+		err := db.Where("tenant_id = ? AND sku_id = ?", int64(tenant), int64(ref.id)).
+			Order("id DESC").First(&existing).Error
+		switch {
+		case errors.Is(err, gorm.ErrRecordNotFound):
+			row := demoGroupbuyRow{
+				TenantID: int64(tenant), SKUID: int64(ref.id),
+				Title: "拼团优惠 · " + ref.title, PriceMinor: ref.groupMinor,
+				Currency: "CNY", CurrencyExpert: 2, MinMembers: 2, PerOrderLimit: 5,
+				StartAt: now.Add(-time.Hour), EndAt: now.Add(7 * 24 * time.Hour),
+				Status: "active",
+			}
+			if err := db.Create(&row).Error; err != nil {
+				return err
+			}
+		case err != nil:
+			return err
+		case existing.EndAt.Before(now.Add(24*time.Hour)) || existing.PriceMinor <= 0:
+			if err := db.Model(&demoGroupbuyRow{}).Where("id = ?", int64(existing.ID)).
+				Updates(map[string]any{"end_at": now.Add(7 * 24 * time.Hour), "price_minor": ref.groupMinor}).Error; err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// demoReviewRow 是 biz_review 的种子侧最小映射（review 模型在 review 包，catalog 不能反向导入）。
+type demoReviewRow struct {
+	database.PlatformModel
+	ProductID  int64  `gorm:"column:product_id"`
+	ShopTID    int64  `gorm:"column:shop_tid"`
+	MemberID   int64  `gorm:"column:member_id"`
+	OrderID    int64  `gorm:"column:order_id"`
+	Rating     int    `gorm:"column:rating"`
+	Content    string `gorm:"column:content"`
+	AuthorName string `gorm:"column:author_name"`
+	Status     string `gorm:"column:status"`
+}
+
+func (demoReviewRow) TableName() string { return "biz_review" }
+
+// seedDemoReviews 给演示商品补几条已发布评价（合成负数 order_id，永不与真实订单冲突），
+// 让前台商品卡片与详情页开箱就有评分。按 (order_id, product_id) 幂等。
+func seedDemoReviews(db *gorm.DB, tenant idgen.ID) error {
+	var products []Product
+	if err := db.Where("tenant_id = ?", int64(tenant)).Find(&products).Error; err != nil {
+		return err
+	}
+	reviews := []struct {
+		content, author string
+		rating          int
+	}{
+		{"包装很仔细，做工比图片还好，物流两天就到了。", "脉动**", 5},
+		{"性价比很高，质感在线，已经回购第二件。", "Lena**", 4},
+		{"送朋友的，对方很喜欢，会再来。", "小**熊", 5},
+	}
+	for i, p := range products {
+		for j, r := range reviews {
+			if (i+j)%2 == 0 && j == 2 {
+				continue // 每个商品 1-2 条，错开分布
+			}
+			orderID := int64(-100 - i*10 - j) // 合成负数：永不与真实订单 ID 冲突
+			var n int64
+			if err := db.Model(&demoReviewRow{}).Where("order_id = ? AND product_id = ?", orderID, int64(p.ID)).
+				Count(&n).Error; err != nil {
+				return err
+			}
+			if n > 0 {
+				continue
+			}
+			rv := demoReviewRow{
+				ProductID: int64(p.ID), ShopTID: int64(tenant), MemberID: 0, OrderID: orderID,
+				Rating: r.rating, Content: r.content, AuthorName: r.author, Status: "published",
+			}
+			if err := db.Create(&rv).Error; err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// deleteProductTree 按商品 + SKU 删除整棵商品树（库存 → SKU → 商品）。
+// 只用于种子自愈（DEMO-/E2E- 前缀的可识别测试数据），不用于业务删除。
+func deleteProductTree(db *gorm.DB, productID, skuID idgen.ID) error {
+	if err := db.Where("sku_id = ?", int64(skuID)).Delete(&Inventory{}).Error; err != nil {
+		return err
+	}
+	if err := db.Delete(&SKU{}, int64(skuID)).Error; err != nil {
+		return err
+	}
+	return db.Delete(&Product{}, int64(productID)).Error
+}
+
+// seedDemoCategories 幂等补齐演示分类（按名称判断，已存在不动），返回名称 → ID 映射。
+// biz_category 是平台级表，类目归平台运营管；这里只补演示启动所需的最小集合。
+func seedDemoCategories(db *gorm.DB) (map[string]idgen.ID, error) {
+	names := []string{"厨房餐桌", "出行旅行", "居家香氛", "桌面数码"}
+	out := make(map[string]idgen.ID, len(names))
+	for i, name := range names {
+		var row Category
+		if err := db.Where("name = ?", name).Order("id").First(&row).Error; err != nil {
+			if err != gorm.ErrRecordNotFound {
+				return nil, err
+			}
+			row = Category{Name: name, Sort: (i + 1) * 10, Status: StatusActive}
+			if err := db.Create(&row).Error; err != nil {
+				return nil, err
+			}
+		}
+		out[name] = row.ID
+	}
+	return out, nil
+}

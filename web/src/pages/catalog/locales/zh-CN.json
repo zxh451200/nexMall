@@ -1,0 +1,54 @@
+{
+  "catalog": {
+    "menu": "商品",
+    "description": "管理商品资料、价格与上架状态",
+    "searchPlaceholder": "搜索商品标题",
+    "empty": "暂无商品",
+    "detailLoadFailed": "商品详情加载失败，请关闭后重试",
+    "action": {
+      "add": "新增商品",
+      "edit": "编辑商品",
+      "addSku": "添加规格",
+      "removeSku": "删除规格",
+      "reindex": "重建搜索索引"
+    },
+    "reindexConfirm": "将清空并重建全量商品搜索索引，期间搜索结果可能短暂为空。确认继续？",
+    "reindexDone": "索引重建完成，共写入 {{count}} 条商品。",
+    "reindexFailed": "索引重建失败，请检查搜索服务配置后重试",
+    "section": {
+      "skus": "规格",
+      "skusHint": "价格按最小货币单位（minor units，整数）填写；不修改规格时，单规格商品继续沿用原有默认 SKU。同一商品的所有规格需使用同一币种。",
+      "skuIndex": "规格 {{index}}"
+    },
+    "field": {
+      "title": "商品标题",
+      "status": "状态",
+      "categoryId": "类目 ID",
+      "cover": "封面",
+      "baseAmount": "基础价格",
+      "currency": "币种",
+      "description": "商品描述",
+      "skuCode": "SKU 编码",
+      "skuTitle": "规格名称",
+      "skuAmount": "价格（最小货币单位）",
+      "skuCurrency": "规格币种",
+      "skuCurrencyHint": "留空取商品币种（当前 {{currency}}）",
+      "weightG": "重量（克）",
+      "qty": "库存",
+      "qtyEditHint": "已有 SKU 填 0 表示不改库存"
+    },
+    "validation": {
+      "titleRequired": "商品标题不能为空",
+      "skuCodeRequired": "SKU 编码不能为空",
+      "skuAmountInvalid": "价格必须为不小于 0 的整数（最小货币单位）",
+      "skuCurrencyInvalid": "币种必须为 3 位大写字母",
+      "weightInvalid": "重量必须为不小于 0 的整数",
+      "qtyInvalid": "库存必须为不小于 0 的整数",
+      "skuInvalid": "请检查规格填写"
+    },
+    "cards": {
+      "lowStock": "低库存商品",
+      "lowStockHint": "可售数 ≤ 10 的 SKU"
+    }
+  }
+}

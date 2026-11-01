@@ -1,0 +1,33 @@
+{
+  "member": {
+    "menu": "会员管理",
+    "description": "消费者账号检索与停用；停用即时生效，所有在发登录态立即失效",
+    "searchPlaceholder": "搜索邮箱 / 昵称",
+    "empty": "暂无会员",
+    "confirmDisable": "停用后 {{email}} 将无法登录，且所有在发令牌立即失效。确定停用？",
+    "confirmEnable": "恢复 {{email}} 的登录。确定启用？",
+    "status": {
+      "active": "正常",
+      "disabled": "已停用"
+    },
+    "verified": {
+      "yes": "已验证",
+      "no": "未验证"
+    },
+    "field": {
+      "email": "邮箱",
+      "nickname": "昵称",
+      "phone": "手机号",
+      "spend": "累计消费",
+      "verified": "邮箱验证",
+      "status": "状态"
+    },
+    "filter": {
+      "allStatus": "全部状态"
+    },
+    "action": {
+      "disable": "停用",
+      "enable": "启用"
+    }
+  }
+}

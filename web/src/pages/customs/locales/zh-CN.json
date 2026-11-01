@@ -1,0 +1,44 @@
+{
+  "customs": {
+    "menu": "关务",
+    "description": "维护 HS 编码、默认税率与监管条件，供订单申报选用",
+    "searchPlaceholder": "搜索 HS 编码或英文品名",
+    "empty": "暂无 HS 编码",
+    "action": {
+      "add": "新增 HS 编码",
+      "edit": "编辑 HS 编码"
+    },
+    "field": {
+      "code": "HS 编码",
+      "parentCode": "上级编码",
+      "descEn": "英文品名",
+      "duty": "默认税率",
+      "restricted": "受管制",
+      "status": "状态"
+    },
+    "status": {
+      "active": "生效中",
+      "disabled": "已停用"
+    },
+    "restricted": {
+      "yes": "受管制",
+      "no": "普通"
+    },
+    "form": {
+      "description": "税率按百分比填写，保存时自动换算为基点（1% = 100 bp）。"
+    },
+    "hint": {
+      "code": "2-10 位数字，可用点号分段，如 0101.2100。",
+      "parentCode": "可留空；填写时用于归类到上级章节。",
+      "duty": "按百分比填写，最多两位小数；提交时换算为基点（5.5% → 550 bp）。",
+      "restricted": "受管制的商品在申报时需要额外提供许可或证明。"
+    },
+    "validation": {
+      "codeRequired": "HS 编码不能为空",
+      "codeInvalid": "HS 编码格式不正确（2-10 位数字，可含点号）",
+      "descRequired": "英文品名不能为空",
+      "dutyRequired": "默认税率不能为空",
+      "dutyRange": "默认税率必须在 0 到 100 之间，最多两位小数"
+    }
+  }
+}

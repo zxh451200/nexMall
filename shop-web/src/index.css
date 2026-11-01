@@ -1,0 +1,253 @@
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin-ext.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-ext.woff2') format('woff2');
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 38 30% 96%;
+    --foreground: 30 10% 9%;
+    --card: 40 38% 98%;
+    --muted: 36 18% 91%;
+    --muted-foreground: 30 7% 42%;
+    --primary: 22 95% 48%;
+    --primary-foreground: 0 0% 100%;
+    --border: 34 16% 84%;
+    --destructive: 0 62% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --accent-soft: 34 38% 90%;
+    --ink-soft: 30 8% 24%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select,
+  summary,
+  a[href] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(60rem 40rem at 105% -10%, hsl(34 40% 88% / 0.55), transparent 60%),
+      radial-gradient(50rem 34rem at -10% 10%, hsl(8 40% 90% / 0.35), transparent 62%);
+    background-attachment: fixed;
+  }
+
+  /* 阿语优先使用支持 Arabic 的字体栈；系统缺字时再落回 system-ui。 */
+  [lang='ar'] body,
+  [dir='rtl'] body {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  /* RTL 下数字、价格、流水号一律隔离，避免被相邻双向文字重排。 */
+  [dir='rtl'] bdi,
+  [dir='rtl'] time,
+  [dir='rtl'] .tabular-nums {
+    unicode-bidi: isolate;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  @media (min-width: 768px) {
+    input,
+    select,
+    textarea {
+      font-size: inherit;
+    }
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* 英文小标/eyebrow 用大写 + 字距；RTL 下自动还原为正常阿语排版。 */
+  .eyebrow {
+    text-transform: uppercase;
+  }
+
+  /* 文章 / 法务正文：只给清洗白名单里的标签做最小排版，方向相关属性全用逻辑类。 */
+  .rich-text {
+    @apply break-words text-sm leading-7 text-muted-foreground;
+  }
+
+  .rich-text > * + * {
+    margin-top: 0.9rem;
+  }
+
+  .rich-text h2 {
+    @apply mt-7 text-xl font-semibold tracking-tight text-foreground;
+  }
+
+  .rich-text h3 {
+    @apply mt-6 text-base font-semibold text-foreground;
+  }
+
+  .rich-text strong {
+    @apply font-semibold text-foreground;
+  }
+
+  .rich-text ul {
+    @apply list-disc space-y-1.5 ps-5;
+  }
+
+  .rich-text ol {
+    @apply list-decimal space-y-1.5 ps-5;
+  }
+
+  .rich-text li {
+    @apply ps-1;
+  }
+
+  .rich-text blockquote {
+    @apply border-s-4 border-primary/30 ps-4 italic;
+  }
+
+  .rich-text a {
+    @apply text-primary underline underline-offset-2 transition hover:text-primary/80;
+  }
+
+  .rich-text img {
+    @apply my-4 h-auto max-w-full rounded-xl border border-border;
+  }
+}
+
+/*
+ * 这些规则必须放在所有 @layer 之外：Tailwind utilities 层晚于 components/base 层，
+ * 层顺序优先于选择器权重，放在层内压不住 `tracking-[...]` / `uppercase` 工具类。
+ */
+[lang='ar'] .eyebrow,
+[dir='rtl'] .eyebrow {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* 阿语没有大小写，也不适合拉丁式的字距（会拆开连写），统一还原。 */
+[lang='ar'] .uppercase {
+  text-transform: none;
+}
+
+[lang='ar'] .tracking-tight,
+[lang='ar'] .tracking-wide,
+[lang='ar'] .tracking-normal {
+  letter-spacing: normal;
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Fraunces', 'Noto Serif SC', 'Songti SC', 'Noto Serif Arabic', serif;
+    font-optical-sizing: auto;
+  }
+
+  .rule {
+    @apply border-t border-border;
+  }
+
+  .editorial-label {
+    @apply text-[10px] font-semibold uppercase tracking-[0.3em] text-muted-foreground;
+  }
+
+  .link-arrow {
+    @apply inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-foreground transition hover:border-primary hover:text-primary;
+  }
+
+  .surface-card {
+    @apply border border-border bg-card;
+  }
+
+  .fade-up {
+    animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .fade-up-delay-1 { animation-delay: 90ms; }
+  .fade-up-delay-2 { animation-delay: 180ms; }
+  .fade-up-delay-3 { animation-delay: 270ms; }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 加购落袋时购物袋图标的弹一下（飞入动画的收尾反馈） */
+@keyframes cart-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28);
+  }
+  70% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cart-bump {
+  animation: cart-bump 0.45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .fade-up-delay-1,
+  .fade-up-delay-2,
+  .fade-up-delay-3 {
+    animation: none;
+  }
+
+  .cart-bump {
+    animation: none;
+  }
+}

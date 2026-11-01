@@ -1,0 +1,30 @@
+{
+  "shop": {
+    "menu": "Shops",
+    "description": "Manage shop profiles and status",
+    "searchPlaceholder": "Search shop name or handle",
+    "empty": "No shops yet",
+    "action": {
+      "add": "Add shop",
+      "edit": "Edit shop"
+    },
+    "field": {
+      "name": "Shop name",
+      "handle": "Handle",
+      "status": "Status",
+      "ownerTid": "Owner tenant ID",
+      "marketCode": "Market",
+      "contactEmail": "Contact email"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "closed": "Closed"
+    },
+    "validation": {
+      "nameRequired": "Shop name is required",
+      "handleInvalid": "Use lowercase letters, digits and hyphens; start and end with a letter or digit",
+      "ownerTidRequired": "Owner tenant ID is required"
+    }
+  }
+}

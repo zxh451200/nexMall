@@ -1,0 +1,44 @@
+{
+  "customs": {
+    "menu": "Customs",
+    "description": "Maintain HS codes, default duty rates and restrictions for order declarations",
+    "searchPlaceholder": "Search HS code or description",
+    "empty": "No HS codes yet",
+    "action": {
+      "add": "Add HS code",
+      "edit": "Edit HS code"
+    },
+    "field": {
+      "code": "HS code",
+      "parentCode": "Parent code",
+      "descEn": "Description (EN)",
+      "duty": "Default duty",
+      "restricted": "Restricted",
+      "status": "Status"
+    },
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "restricted": {
+      "yes": "Restricted",
+      "no": "Standard"
+    },
+    "form": {
+      "description": "Enter the duty rate as a percentage; it is converted to basis points on save (1% = 100 bp)."
+    },
+    "hint": {
+      "code": "2-10 digits, optionally dotted, e.g. 0101.2100.",
+      "parentCode": "Optional; used to attach this code to a higher-level chapter.",
+      "duty": "Percentage with up to two decimals; saved as basis points (5.5% -> 550 bp).",
+      "restricted": "Restricted goods need extra licences or certificates for declaration."
+    },
+    "validation": {
+      "codeRequired": "HS code is required",
+      "codeInvalid": "Invalid HS code (2-10 digits, dots allowed)",
+      "descRequired": "Description is required",
+      "dutyRequired": "Default duty is required",
+      "dutyRange": "Default duty must be between 0 and 100 with at most two decimals"
+    }
+  }
+}

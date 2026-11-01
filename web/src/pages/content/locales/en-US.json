@@ -1,0 +1,110 @@
+{
+  "content": {
+    "menu": "Content",
+    "description": "Manage market banners, multilingual articles and per-market legal pages",
+    "tab": {
+      "banners": "Banners",
+      "articles": "Articles",
+      "legal": "Legal pages",
+      "newsletter": "Newsletter"
+    },
+    "field": {
+      "title": "Title",
+      "marketCode": "Market code",
+      "market": "Market",
+      "image": "Image URL",
+      "link": "Link",
+      "sort": "Sort",
+      "status": "Status",
+      "startAt": "Starts at",
+      "endAt": "Ends at",
+      "period": "Schedule",
+      "slug": "Slug",
+      "summary": "Summary",
+      "bodyHtml": "Body",
+      "legalType": "Document type",
+      "lang": "Language",
+      "version": "Version",
+      "effectiveAt": "Effective at",
+      "html": "Content",
+      "email": "Email",
+      "locale": "Language",
+      "source": "Source",
+      "createdAt": "Subscribed at"
+    },
+    "newsletter": {
+      "export": "Export CSV",
+      "exportDone": "CSV exported",
+      "empty": "No subscribers yet"
+    },
+    "lang": {
+      "zh-CN": "简体中文",
+      "en-US": "English"
+    },
+    "banner": {
+      "add": "Add banner",
+      "edit": "Edit banner",
+      "description": "Publish home-page banners per market with sort order, status and schedule.",
+      "preview": "Banner preview",
+      "deleteConfirm": "Delete this banner? This cannot be undone.",
+      "empty": "No banners yet"
+    },
+    "bannerStatus": {
+      "active": "Live",
+      "disabled": "Disabled"
+    },
+    "article": {
+      "add": "Add article",
+      "edit": "Edit article",
+      "description": "Multilingual article content with a rich-text editor and publish status.",
+      "searchPlaceholder": "Search title or slug",
+      "empty": "No articles yet",
+      "deleteConfirm": "Delete this article? This cannot be undone.",
+      "loadFailed": "Failed to load the article. Close and try again.",
+      "bodyPlaceholder": "Write the article body…"
+    },
+    "articleStatus": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "legal": {
+      "add": "Add legal page",
+      "description": "Maintain terms, privacy and other legal pages per market, language and version.",
+      "bodyPlaceholder": "Write the legal page content…",
+      "deleteConfirm": "Delete this legal page? This cannot be undone.",
+      "empty": "No legal pages yet"
+    },
+    "legalType": {
+      "terms": "Terms of service",
+      "privacy": "Privacy policy",
+      "refund": "Refund policy",
+      "shipping": "Shipping policy",
+      "cookies": "Cookie policy"
+    },
+    "hint": {
+      "marketCode": "Market code such as GLOBAL / US / EU; ordered by sort within a market.",
+      "image": "Absolute URL or site-relative path; an 8:3 aspect ratio works best.",
+      "link": "Leave empty to disable clicks; site paths and full URLs are supported.",
+      "sort": "Smaller numbers show first.",
+      "startAt": "Leave empty to start immediately.",
+      "endAt": "Leave empty for no end date.",
+      "slug": "Lowercase letters, digits and hyphens; unique identifier of the article.",
+      "market": "Market code such as GLOBAL / US / EU.",
+      "version": "Version label, a date such as 2025-01-01 is recommended.",
+      "effectiveAt": "Leave empty to take effect immediately."
+    },
+    "validation": {
+      "marketRequired": "Market code is required",
+      "marketInvalid": "Market code must be 2-16 uppercase letters, digits or hyphens",
+      "titleRequired": "Title is required",
+      "imageRequired": "Image URL is required",
+      "sortInvalid": "Sort must be an integer >= 0",
+      "timeRangeInvalid": "End time must be later than start time",
+      "slugRequired": "Slug is required",
+      "slugInvalid": "Slug may only contain lowercase letters, digits and hyphens",
+      "articleTitleRequired": "Title is required for this language",
+      "versionRequired": "Version is required",
+      "htmlRequired": "Content is required"
+    }
+  }
+}

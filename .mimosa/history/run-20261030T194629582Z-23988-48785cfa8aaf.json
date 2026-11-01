@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261030T194629582Z-23988-48785cfa8aaf",
+  "runStatus": "inconclusive",
+  "errors": [
+    "supply-chain-check:.: stop_budget_exhausted: focused supply-chain check was not run before the gate budget"
+  ],
+  "target": ".",
+  "revision": null,
+  "diffHash": "64c816a5823bc6dc611a5694b64ce9ee8bef8dc5183f74df3bace243af8095dd",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-10-30T19:46:29.582Z",
+  "timing": {
+    "startedAt": "2026-10-30T19:46:25.032Z",
+    "completedAt": "2026-10-30T19:46:29.582Z",
+    "durationMs": 4550
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "stop_budget_exhausted": 1,
+      "project_check_failed": 1
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261030T194629582Z-23988-48785cfa8aaf.json"
+}

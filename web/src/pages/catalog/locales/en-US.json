@@ -1,0 +1,54 @@
+{
+  "catalog": {
+    "menu": "Products",
+    "description": "Manage product details, pricing and status",
+    "searchPlaceholder": "Search product title",
+    "empty": "No products yet",
+    "detailLoadFailed": "Failed to load product details. Close and try again.",
+    "action": {
+      "add": "Add product",
+      "edit": "Edit product",
+      "addSku": "Add SKU",
+      "removeSku": "Remove SKU",
+      "reindex": "Rebuild search index"
+    },
+    "reindexConfirm": "This clears and rebuilds the full product search index. Search results may be briefly empty. Continue?",
+    "reindexDone": "Index rebuilt with {{count}} products.",
+    "reindexFailed": "Index rebuild failed. Check the search service configuration and try again.",
+    "section": {
+      "skus": "SKUs",
+      "skusHint": "Prices are in minor units (integer). When SKUs are untouched, a single-SKU product keeps its default SKU; all SKUs of a product must use the same currency.",
+      "skuIndex": "SKU {{index}}"
+    },
+    "field": {
+      "title": "Title",
+      "status": "Status",
+      "categoryId": "Category ID",
+      "cover": "Cover",
+      "baseAmount": "Base price",
+      "currency": "Currency",
+      "description": "Description",
+      "skuCode": "SKU code",
+      "skuTitle": "SKU name",
+      "skuAmount": "Price (minor units)",
+      "skuCurrency": "SKU currency",
+      "skuCurrencyHint": "Empty uses the product currency ({{currency}})",
+      "weightG": "Weight (g)",
+      "qty": "Stock",
+      "qtyEditHint": "0 keeps the current stock for an existing SKU"
+    },
+    "validation": {
+      "titleRequired": "Title is required",
+      "skuCodeRequired": "SKU code is required",
+      "skuAmountInvalid": "Price must be an integer >= 0 (minor units)",
+      "skuCurrencyInvalid": "Currency must be 3 uppercase letters",
+      "weightInvalid": "Weight must be an integer >= 0",
+      "qtyInvalid": "Stock must be an integer >= 0",
+      "skuInvalid": "Please check the SKU rows"
+    },
+    "cards": {
+      "lowStock": "Low stock items",
+      "lowStockHint": "SKUs with 10 or fewer available"
+    }
+  }
+}

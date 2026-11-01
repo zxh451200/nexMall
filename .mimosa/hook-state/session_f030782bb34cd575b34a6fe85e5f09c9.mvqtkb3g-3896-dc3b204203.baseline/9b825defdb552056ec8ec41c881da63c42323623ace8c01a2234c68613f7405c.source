@@ -1,0 +1,89 @@
+import { Link } from 'react-router-dom'
+
+import { useI18n, type MessageKey } from '@/i18n'
+import type { LegalType } from '@/types/mall'
+
+const LEGAL_LINKS: ReadonlyArray<{ type: LegalType; labelKey: MessageKey }> = [
+  { type: 'privacy', labelKey: 'legal.type.privacy' },
+  { type: 'terms', labelKey: 'legal.type.terms' },
+  { type: 'returns', labelKey: 'legal.type.returns' },
+  { type: 'shipping', labelKey: 'legal.type.shipping' },
+]
+
+function FooterLink({ to, label }: { to: string; label: string }) {
+  return (
+    <Link
+      to={to}
+      className="inline-flex min-h-9 items-center text-sm text-background/65 transition hover:text-background"
+    >
+      {label}
+    </Link>
+  )
+}
+
+export function SiteFooter() {
+  const { t } = useI18n()
+  const year = new Date().getFullYear()
+
+  return (
+    <footer className="mt-20 border-t border-foreground/10 bg-foreground text-background">
+      <div className="mx-auto grid w-full max-w-[1440px] gap-12 px-5 py-14 md:grid-cols-[1.2fr_0.6fr_0.6fr_0.6fr] md:px-8 md:py-20">
+        <div>
+          <Link to="/" className="font-display text-4xl tracking-[-0.04em] text-background md:text-5xl">
+            {t('brand.name')}
+          </Link>
+          <p className="mt-5 max-w-sm text-sm leading-6 text-background/60">{t('footer.note')}</p>
+          <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.28em] text-background/40">
+            {t('footer.payments')}
+          </p>
+          <p className="mt-2 text-xs tracking-[0.08em] text-background/55">
+            VISA · MASTERCARD · STRIPE · WECHAT PAY
+          </p>
+        </div>
+
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-background/40">
+            {t('footer.shop')}
+          </p>
+          <div className="mt-4 flex flex-col items-start">
+            <FooterLink to="/shop" label={t('nav.shop')} />
+            <FooterLink to="/deals" label={t('nav.deals')} />
+            <FooterLink to="/articles" label={t('nav.articles')} />
+            <FooterLink to="/shop" label={t('catalog.title')} />
+          </div>
+        </div>
+
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-background/40">
+            {t('footer.help')}
+          </p>
+          <div className="mt-4 flex flex-col items-start">
+            <FooterLink to="/orders/lookup" label={t('nav.lookup')} />
+            <FooterLink to="/legal/returns" label={t('legal.type.returns')} />
+            <FooterLink to="/legal/shipping" label={t('legal.type.shipping')} />
+            <FooterLink to="/account" label={t('account.entry')} />
+          </div>
+        </div>
+
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-background/40">
+            {t('footer.company')}
+          </p>
+          <div className="mt-4 flex flex-col items-start">
+            {LEGAL_LINKS.filter((item) => item.type === 'privacy' || item.type === 'terms' || item.type === 'impressum').map((item) => (
+              <FooterLink key={item.type} to={`/legal/${item.type}`} label={t(item.labelKey)} />
+            ))}
+            <FooterLink to="/articles" label={t('articles.title')} />
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-background/10">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2 px-5 py-6 text-[10px] uppercase tracking-[0.16em] text-background/35 md:flex-row md:items-center md:justify-between md:px-8">
+          <p>{t('footer.copyright', { year })}</p>
+          <p>{t('footer.note')}</p>
+        </div>
+      </div>
+    </footer>
+  )
+}

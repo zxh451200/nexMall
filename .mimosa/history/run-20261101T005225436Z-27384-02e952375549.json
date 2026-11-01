@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261101T005225436Z-27384-02e952375549",
+  "runStatus": "inconclusive",
+  "errors": [
+    "scan:internal/boot/boot.go: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/pages/not-found/route.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/pages/not-found/NotFoundPage.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": null,
+  "diffHash": "ee6dc70ad2f43fb34e405b77a634ceee1356871d072d94db1b204f1d53f06586",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-11-01T00:52:25.436Z",
+  "timing": {
+    "startedAt": "2026-11-01T00:52:19.736Z",
+    "completedAt": "2026-11-01T00:52:25.436Z",
+    "durationMs": 5700
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "scanner_failed": 3,
+      "project_check_failed": 3
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T005225436Z-27384-02e952375549.json"
+}

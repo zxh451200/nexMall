@@ -1,0 +1,128 @@
+{
+  "trade": {
+    "menu": "Trade",
+    "description": "管理订单与退款",
+    "searchPlaceholder": "搜索关键字",
+    "empty": "暂无数据",
+    "status": {
+      "pending": "待支付",
+      "paid": "已支付",
+      "shipped": "已发货",
+      "completed": "已完成",
+      "cancelled": "已取消",
+      "refunded": "已退款"
+    },
+    "filter": {
+      "allStatus": "全部状态"
+    },
+    "action": {
+      "add": "新增Trade",
+      "edit": "编辑Trade",
+      "ship": "发货",
+      "complete": "完成",
+      "cancel": "取消",
+      "export": "导出 CSV"
+    },
+    "detail": {
+      "title": "订单详情",
+      "loadFailed": "订单详情加载失败，请关闭后重试",
+      "total": "订单总额",
+      "refunded": "已退款",
+      "remaining": "剩余可退",
+      "items": "商品明细",
+      "noItems": "暂无商品行",
+      "qtyLine": "{{qty}} × {{unit}}",
+      "refunds": "退款记录",
+      "noRefunds": "暂无退款记录"
+    },
+    "refund": {
+      "title": "退款",
+      "amount": "退款金额（主单位）",
+      "amountPlaceholder": "留空表示全额退款",
+      "amountHint": "最多可退 {{amount}}；留空按剩余可退金额全额退款",
+      "reason": "退款原因",
+      "reasonPlaceholder": "选填，最多 255 字",
+      "restock": "回补库存（仅未发货/已退货时使用）",
+      "restockHint": "已发货订单回补库存前请确认货已退回。",
+      "restocked": "已回补库存",
+      "submit": "发起退款",
+      "success": "退款已提交",
+      "failed": "退款失败，请稍后重试",
+      "amountInvalid": "请输入有效的退款金额",
+      "exceeds": "退款金额不能超过剩余可退金额（{{amount}}）",
+      "blockedPending": "待支付订单不可退款",
+      "blockedCancelled": "已取消订单不可退款",
+      "blockedRefunded": "订单已退款",
+      "blockedNothingLeft": "订单已无可退金额"
+    },
+    "field": {
+      "groupNo": "Group No",
+      "orderNo": "Order No",
+      "status": "Status",
+      "totalMinor": "Total Minor",
+      "currency": "Currency",
+      "shopTid": "Shop Tid"
+    },
+    "validation": {
+      "groupNoRequired": "Group No不能为空"
+    },
+    "shipment": {
+      "printLabel": "打印面单",
+      "printFailed": "打开面单失败，请稍后重试",
+      "popupBlocked": "浏览器拦截了新标签页，请允许弹出窗口后重试"
+    },
+    "returns": {
+      "title": "退货申请",
+      "empty": "暂无退货申请",
+      "success": "审核完成",
+      "failed": "审核失败，请稍后重试",
+      "field": {
+        "orderNo": "订单号",
+        "reason": "退货原因",
+        "amount": "退款金额",
+        "status": "状态",
+        "createdAt": "申请时间"
+      },
+      "status": {
+        "requested": "待审核",
+        "approved": "已退款",
+        "rejected": "已驳回",
+        "cancelled": "已撤销"
+      },
+      "action": {
+        "decide": "审核"
+      },
+      "dialog": {
+        "title": "审核退货申请",
+        "description": "订单 {{orderNo}}",
+        "note": "审核备注",
+        "notePlaceholder": "驳回时建议填写原因",
+        "restock": "退款成功后回补库存（请先确认货已退回）",
+        "approve": "通过并退款",
+        "reject": "驳回"
+      }
+    },
+    "illegalTransition": "当前状态不允许该操作",
+    "cards": {
+      "todayPaid": "今日实收",
+      "pendingShip": "待发货",
+      "pendingUnit_one": "单",
+      "pendingUnit_other": "单",
+      "openOrders": "查看待发货订单",
+      "revenue7d": "近 7 天实收",
+      "revenueSeries": "实收金额（{{currency}}）",
+      "mixedCurrency": "含多币种",
+      "unavailable": "数据暂不可用"
+    }
+  },
+  "fulfillment": {
+    "shipment": {
+      "trackTitle": "物流轨迹",
+      "trackSync": "同步轨迹",
+      "trackSyncing": "同步中…",
+      "trackSynced": "轨迹已同步",
+      "trackFailed": "轨迹同步失败",
+      "trackEmpty": "暂无轨迹，点击「同步轨迹」拉取"
+    }
+  }
+}

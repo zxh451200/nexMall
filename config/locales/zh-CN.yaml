@@ -1,0 +1,244 @@
+im:
+  assignee_forbidden: 只有当前负责人或超管可以释放/转派会话
+  plugin_inactive: 客服插件未启用
+  visitor_required: 缺少访客标识
+  sender_invalid: 消息发送方无效
+  content_required: 消息内容不能为空
+  conv_closed: 会话已关闭
+  conv_not_found: 会话不存在
+  attachment_invalid: 附件地址无效
+  attachment_type: 只支持图片或 PDF/ZIP/TXT/CSV 文件
+  attachment_too_large: 附件不能超过 10MB
+  attachment_unavailable: 附件存储未配置
+  stream_ticket_invalid: 实时流凭证无效
+
+# 业务模块错误文案（覆盖框架内置同名 key；只写本项目的 key）
+catalog:
+  search_not_configured: 未配置商品搜索引擎
+  amount_required: 单规格商品必须填写价格
+  currency_invalid: 币种代码不正确
+  currency_mismatch: 同一商品的规格币种必须一致
+  out_of_stock: 库存不足
+  product_not_found: 商品不存在或已下架
+  sku_not_found: 规格不存在
+  sku_code_exists: SKU 编码已被本店其他商品使用
+  title_required: 商品标题不能为空
+
+content:
+  article_not_found: 文章不存在
+  banner_not_found: Banner 不存在
+  lang_duplicate: 同一语言只能有一份内容
+  lang_invalid: 语言代码不正确
+  langs_required: 至少提供一个语言版本
+  legal_not_found: 法务文本尚未配置
+  slug_invalid: 文章标识只能包含字母、数字和连字符
+  slug_taken: 文章标识已被占用
+  status_invalid: 状态不正确
+  time_invalid: 时间格式不正确
+  title_required: 标题不能为空
+  window_invalid: 结束时间必须晚于开始时间
+
+customs:
+  already_declared: 该订单已生成报关单
+  buyer_tax_id_too_long: 买方税号过长
+  declaration_not_found: 报关单不存在
+  desc_en_required: 英文品名不能为空
+  desc_en_too_long: 英文品名过长
+  duplicate_item: 同一 SKU 不能重复申报
+  duty_invalid: 关税税率不正确
+  hs_code_invalid: HS 编码必须是 4、6、8 或 10 位数字
+  hs_exists: HS 编码已存在
+  hs_not_found: HS 编码不存在
+  hs_status_invalid: HS 编码状态不正确
+  incoterm_invalid: 贸易条款只能是 DDP 或 DDU
+  invalid_state: 报关单当前状态不允许该操作
+  items_required: 至少申报一行
+  items_too_many: 申报行数过多
+  order_not_declarable: 订单当前状态不能申报
+  origin_country_invalid: 原产国必须是两位国家代码
+  parent_code_invalid: 上级 HS 编码不正确
+  responsible_person_too_long: 欧盟责任人名称过长
+  seller_vat_no_too_long: 卖方税号过长
+  sku_not_in_order: 该 SKU 不在订单中
+  weight_invalid: 重量不正确
+
+fulfillment:
+  tracker_not_configured: 未配置物流轨迹服务
+  tracking_failed: 物流轨迹同步失败，请稍后重试
+  already_shipped: 该订单已发货
+  amount_invalid: 金额不正确
+  carrier_required: 承运商不能为空
+  carrier_too_long: 承运商名称过长
+  country_invalid: 国家代码不正确
+  invalid_status: 状态不正确
+  order_not_shippable: 只有已支付订单可以发货
+  shipment_not_found: 发货单不存在
+  status_regression: 状态不能回退
+  template_name_required: 模板名称不能为空
+  template_name_too_long: 模板名称过长
+  template_not_found: 运费模板不存在
+  template_status_invalid: 模板状态不正确
+  tracking_no_required: 运单号不能为空
+  tracking_no_too_long: 运单号过长
+
+member:
+  address_coordinates_invalid: 坐标不正确
+  address_not_found: 地址不存在
+  address_phone_invalid: 电话格式不正确
+  address_postal_invalid: 邮编格式不正确
+  address_required: 请填写收货地址
+  country_unsupported: 该国家暂不支持
+  email_taken: 邮箱已被注册
+  password_length: 密码长度需为 8-72 位
+  points_invalid: 积分数量不正确
+  not_found: 会员不存在
+  status_invalid: 会员状态不正确
+  reset_invalid: 重置链接无效或已过期，请重新申请
+  verify_invalid: 验证链接无效或已过期，请重新发送
+  erase_confirm_required: 注销需要显式确认（confirm=true）
+  invalid_credentials: 邮箱或密码错误
+  invalid_token: 登录已失效，请重新登录
+  wechat_login_failed: 微信登录失败，请重试
+  wechat_not_configured: 微信登录尚未配置
+  phone_invalid: 手机号格式不正确
+  phone_taken: 该手机号已绑定其他账号
+  sms_unavailable: 短信服务未启用
+  code_invalid: 验证码无效或已过期
+  code_too_many: 操作过于频繁，请稍后再试
+  unauthorized: 请先登录
+  phone_not_registered: 该手机号尚未注册，请先注册
+  oauth_not_configured: 该快捷登录渠道尚未配置，请在服务端设置凭据后重试
+  oauth_provider_unknown: 不支持的快捷登录渠道
+  oauth_state_invalid: 登录会话已过期，请重新发起
+  oauth_redirect_invalid: 回调地址不合法
+  oauth_failed: 第三方登录失败，请重试
+
+payment:
+  payer_required: 该账号未绑定微信，无法使用微信支付
+  txn_not_found: 支付流水不存在
+
+points:
+  insufficient: 积分不足
+
+pricing:
+  currency_invalid: 币种不正确
+  currency_mismatch: 商品币种与市场币种不一致
+  derive_failed: 价格计算失败
+  invalid_fx_rate: 汇率不正确
+  items_out_of_range: 报价明细数量需在 1-50 之间
+  market_not_found: 市场不存在
+  missing_fx_rate: 该市场尚未配置汇率
+  qty_out_of_range: 数量需在 1-99 之间
+  tax_failed: 税费计算失败
+  flash_limit_exceeded: 超过秒杀单笔限购
+  flash_not_found: 秒杀活动不存在
+  flash_sold_out: 秒杀名额已售罄
+  time_invalid: 时间格式不正确
+
+promo:
+  claim_closed: 该券当前不可领取
+  claim_limit: 已达每人限领数量
+  code_invalid: 券码格式不正确
+  code_taken: 券码已存在
+  not_found: 优惠券不存在
+  status_invalid: 优惠券状态不正确
+  time_invalid: 时间格式不正确
+  total_below_used: 发行量不能小于已使用数量
+  type_invalid: 优惠类型不正确
+  value_invalid: 优惠额度不正确
+  window_invalid: 结束时间必须晚于开始时间
+
+review:
+  purchase_required: 只有购买过该商品的会员才能评价
+  already_reviewed: 该订单里的这个商品已经评价过了
+  rating_invalid: 评分需在 1-5 之间
+  content_invalid: 评价内容不能超过 1000 字
+  status_invalid: 评价状态不正确
+  not_found: 评价不存在
+
+settlement:
+  category_invalid: 类目不正确
+  currency_invalid: 币种不正确
+  currency_mismatch: 账期内存在多币种订单，请按币种分别结算
+  fixed_invalid: 固定佣金不正确
+  not_found: 结算单不存在
+  period_invalid: 账期不正确
+  period_too_long: 账期跨度不能超过 92 天
+  rate_invalid: 佣金比例需在 0-10000 基点之间
+  recon_mismatch: 对账不平，已阻止导出
+  rule_exists: 该币种的默认佣金规则已存在
+  rule_not_found: 佣金规则不存在
+  rule_status_invalid: 佣金规则状态不正确
+  status_invalid: 结算单当前状态不允许该操作
+
+shop:
+  kyc_locked: 资质审核中或已通过，不能修改
+  kyc_incomplete: 请完整填写主体、联系人、证明材料与打款账户信息
+  kyc_docs_invalid: 证明材料需为 https 链接或站内相对路径，最多 10 份
+  kyc_not_found: 资质记录不存在
+  kyc_not_pending: 只有待审核的资质可以审核
+  kyc_note_required: 驳回时请填写原因
+  handle_invalid: 店铺标识只能包含小写字母、数字和连字符
+  handle_taken: 店铺标识已被占用
+  name_required: 店铺名称不能为空
+  not_found: 店铺不存在
+  owner_not_found: 所属租户不存在
+
+trade:
+  address_country_invalid: 收货国家必须是两位国家代码
+  address_phone_invalid: 收货电话格式不正确
+  cart_checked_out: 购物车已结算
+  cart_forbidden: 该购物车属于其他会员
+  cart_empty: 购物车是空的
+  cart_not_found: 购物车不存在
+  cart_item_not_found: 购物车中没有该商品
+  qty_invalid: 数量必须大于 0
+  coupon_invalid: 优惠券不可用
+  currency_mismatch: 币种不一致
+  email_required: 请填写下单邮箱
+  group_not_found: 订单不存在
+  group_not_payable: 订单当前状态不可支付
+  illegal_transition: 当前状态不允许该操作
+  order_not_found: 订单不存在
+  order_not_refundable: 订单当前状态不可退款
+  order_refunded: 退款金额不能超过可退金额
+  refund_not_found: 退款记录不存在
+  order_not_returnable: 订单当前状态不可申请退货
+  return_reason_required: 请填写退货原因
+  return_already_open: 该订单已有待审核的退货申请
+  return_not_found: 退货申请不存在
+  return_not_pending: 退货申请当前状态不允许该操作
+  return_already_decided: 退货申请已被处理
+  payout_not_found: 打款批次不存在
+  payout_not_draft: 只有草稿批次可以操作
+  settlement_not_confirmed: 只有已确认的结算单可以打款
+  settlement_currency_mismatch: 同一打款批次的结算单币种必须一致
+  settlement_already_in_payout: 结算单已在其他打款批次中
+  payout_empty: 请选择至少一张结算单
+  payout_settlement_changed: 结算单状态已变化，请刷新后重试
+  payout_receipt_required: 请填写打款回执号
+  qty_too_large: 单次数量不能超过 99
+  quote_failed: 报价失败
+  refund_exceeded: 退款金额超过订单金额
+  address_required: 请填写联系邮箱或收货信息
+  groupbuy_activity_closed: 该团已结束
+  groupbuy_activity_full: 该团人数已满
+  groupbuy_activity_not_found: 拼团不存在
+  groupbuy_closed: 拼团活动未开始或已结束
+  groupbuy_joined: 你已经参加过该团
+  groupbuy_limit_exceeded: 超过拼团单笔限购
+  groupbuy_not_found: 拼团活动不存在
+  groupbuy_sold_out: 拼团名额已满
+
+analytics:
+  empty_batch: 没有可上报的事件
+  unknown_event: 不支持的事件类型
+  too_many_events: 单次最多上报 20 条事件
+  invalid_props: 事件属性必须是合法 JSON 且不超过 4KB
+
+media:
+  invalid_width: 不支持的图片宽度
+  unsupported_type: 不支持的图片类型
+  too_large: 图片过大
+  generate_failed: 图片处理失败，请稍后重试
+  newsletter_invalid: 请输入有效的邮箱地址

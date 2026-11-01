@@ -1,0 +1,36 @@
+{
+  "marketing": {
+    "title": "Campaigns",
+    "description": "Flash sales and group buys: time-boxed prices, stock quota, group progress",
+    "tab": {
+      "flash": "Flash sales",
+      "groupbuy": "Group buys"
+    },
+    "action": {
+      "addFlash": "New flash sale",
+      "editFlash": "Edit flash sale",
+      "addGroup": "New group buy",
+      "editGroup": "Edit group buy",
+      "activities": "View groups"
+    },
+    "field": {
+      "title": "Name",
+      "skuId": "SKU ID",
+      "price": "Price",
+      "priceMinor": "Price (minor units)",
+      "sold": "Sold / quota",
+      "perOrder": "Per-order limit",
+      "minMembers": "Members to form",
+      "startAt": "Starts at",
+      "endAt": "Ends at",
+      "quota": "Total quota (0 = unlimited)",
+      "status": "Status",
+      "activity": "Group ID",
+      "progress": "Progress",
+      "expireAt": "Expires at"
+    },
+    "empty": "No campaigns yet",
+    "noActivities": "No groups yet",
+    "invalid": "SKU, price and time window are required"
+  }
+}

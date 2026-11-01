@@ -1,0 +1,51 @@
+{
+  "plugin_im": {
+    "title": "在线客服",
+    "description": "访客与坐席的会话消息",
+    "dir": "在线客服",
+    "menu": "消息中心",
+    "perm": {
+      "reply": "回复消息",
+      "edit": "关闭会话"
+    },
+    "all": "全部",
+    "empty": "暂无会话",
+    "noMessages": "暂无消息",
+    "loading": "加载中…",
+    "pickConversation": "选择左侧会话开始回复",
+    "searchPlaceholder": "会话号 / 访客 / 摘要",
+    "close": "关闭会话",
+    "closeConfirm": "确认关闭会话 {{no}}？关闭后访客不能再发消息。",
+    "replyPlaceholder": "输入回复，回车发送",
+    "send": "发送",
+    "fields": {
+      "status": "状态"
+    },
+    "status": {
+      "open": "进行中",
+      "closed": "已关闭"
+    },
+    "senders": {
+      "visitor": "访客",
+      "agent": "客服",
+      "system": "系统"
+    },
+    "assign": "认领会话",
+    "assignedTo": "负责：{{name}}",
+    "unassigned": "未分配",
+    "mine": "我的会话",
+    "allAssignee": "全部会话",
+    "quickReply": "快捷回复",
+    "quick": {
+      "welcome": "您好，请问有什么可以帮您？",
+      "received": "已收到，我们正在为您处理。",
+      "shipped": "订单已发货，请留意物流信息。",
+      "refund": "退货申请已通过，退款将原路退回。"
+    },
+    "attach": "发送图片",
+    "image": "图片",
+    "file": "文件",
+    "download": "下载",
+    "release": "释放"
+  }
+}

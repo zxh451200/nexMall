@@ -1,0 +1,153 @@
+{
+  "settlement": {
+    "menu": "结算",
+    "description": "按周期生成结算单、核对佣金与退款，推进确认与打款状态",
+    "tab": {
+      "settlements": "结算单",
+      "payouts": "打款批次",
+      "rules": "佣金规则"
+    },
+    "payout": {
+      "empty": "暂无打款批次",
+      "success": "操作成功",
+      "failed": "操作失败，请稍后重试",
+      "cancelHint": "取消后结算单可重新入批；批次头会保留审计快照。确认取消？",
+      "field": {
+        "batchNo": "批次号",
+        "status": "状态",
+        "count": "结算单数",
+        "total": "打款金额",
+        "createdAt": "创建时间"
+      },
+      "status": {
+        "draft": "草稿",
+        "paid": "已打款",
+        "cancelled": "已取消"
+      },
+      "action": {
+        "create": "新建打款批次",
+        "detail": "明细",
+        "pay": "标记已打款",
+        "cancel": "取消批次"
+      },
+      "create": {
+        "title": "新建打款批次",
+        "description": "选择已确认的结算单；同一批次的币种必须一致",
+        "empty": "没有可用的已确认结算单",
+        "method": "打款方式",
+        "methodPlaceholder": "如 bank / manual",
+        "note": "备注",
+        "submit": "创建批次"
+      },
+      "pay": {
+        "title": "标记已打款",
+        "receipt": "打款回执号",
+        "receiptPlaceholder": "银行流水号或回执编号",
+        "receiptRequired": "请填写打款回执号",
+        "note": "备注",
+        "submit": "确认已打款"
+      },
+      "detail": {
+        "title": "批次明细",
+        "period": "账期",
+        "amount": "金额",
+        "empty": "无明细"
+      }
+    },
+    "action": {
+      "generate": "生成结算单",
+      "detail": "查看明细",
+      "confirmSettlement": "确认结算单",
+      "markPaid": "标记已付款",
+      "addRule": "新增佣金规则",
+      "editRule": "编辑佣金规则"
+    },
+    "field": {
+      "period": "结算周期",
+      "status": "状态",
+      "gross": "成交总额",
+      "commission": "佣金",
+      "refund": "退款",
+      "refunded": "已退款",
+      "net": "应付净额",
+      "orderCount": "订单数",
+      "currency": "币种",
+      "orderNo": "订单号",
+      "categoryId": "类目 ID",
+      "rate": "佣金比例",
+      "fixedCommission": "固定佣金"
+    },
+    "filter": {
+      "allStatus": "全部状态"
+    },
+    "status": {
+      "draft": "待确认",
+      "confirmed": "已确认",
+      "paid": "已付款"
+    },
+    "ruleStatus": {
+      "active": "生效中",
+      "disabled": "已停用"
+    },
+    "empty": "暂无结算单",
+    "confirmHint": "确认后结算金额将锁定，不能再重新生成。",
+    "payHint": "确认已经向商家打款？该操作会将结算单状态变更为已付款。",
+    "generate": {
+      "description": "按订单完成时间汇总指定周期内的成交、佣金与退款。",
+      "placeholder": "选择结算周期",
+      "hint": "结束日期必须晚于开始日期，且跨度不超过 {{max}} 天。",
+      "success": "结算单已生成",
+      "failed": "生成结算单失败"
+    },
+    "detail": {
+      "title": "结算单明细",
+      "loadFailed": "结算单加载失败，请关闭后重试",
+      "orders": "共 {{count}} 张订单",
+      "items": "订单明细",
+      "noItems": "暂无明细"
+    },
+    "recon": {
+      "title": "对账摘要",
+      "generatedAt": "生成于 {{time}}",
+      "mismatchTitle": "对账不平，暂不可导出",
+      "unavailable": "对账数据暂不可用",
+      "exportCsv": "导出对账 CSV",
+      "exported": "对账 CSV 已开始下载",
+      "exportFailed": "导出对账 CSV 失败，请稍后重试",
+      "discrepancyTitle": "对账差异（{{count}} 条）",
+      "discrepancyType": {
+        "missing_payment": "缺少支付流水",
+        "amount_mismatch": "金额不符",
+        "refund_mismatch": "退款金额不符",
+        "order_not_found": "订单不存在"
+      }
+    },
+    "rule": {
+      "description": "按商品类目配置佣金比例与固定佣金，费率按百分比填写，保存时换算为基点。",
+      "empty": "暂无佣金规则"
+    },
+    "hint": {
+      "categoryId": "填写商品类目 ID，同一类目建议只保留一条生效规则。",
+      "rate": "按百分比填写，最多两位小数；提交时换算为基点（5.5% → 550 bp）。",
+      "fixedCommission": "按最小货币单位填写整数（如 USD 的 50 表示 0.50）。"
+    },
+    "validation": {
+      "rangeRequired": "请选择完整的结算周期",
+      "rangeOrder": "结束日期必须晚于开始日期",
+      "rangeTooLong": "结算周期跨度不能超过 {{max}} 天",
+      "ruleCategoryRequired": "类目 ID 不能为空",
+      "ruleRateRange": "佣金比例必须在 0 到 100 之间，最多两位小数",
+      "ruleFixedInvalid": "固定佣金必须为不小于 0 的整数（最小货币单位）",
+      "ruleCurrencyInvalid": "币种必须为 3 位字母"
+    },
+    "cards": {
+      "open": "待确认结算单",
+      "unit_one": "笔",
+      "unit_other": "笔",
+      "period": "账期 {{start}} – {{end}}",
+      "net": "应付净额 {{amount}}",
+      "empty": "暂无待确认结算单",
+      "openHint": "查看结算单"
+    }
+  }
+}

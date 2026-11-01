@@ -1,0 +1,51 @@
+{
+  "plugin_im": {
+    "title": "Live Chat",
+    "description": "Conversations between visitors and agents",
+    "dir": "Live Chat",
+    "menu": "Messages",
+    "perm": {
+      "reply": "Reply to messages",
+      "edit": "Close conversations"
+    },
+    "all": "All",
+    "empty": "No conversations",
+    "noMessages": "No messages yet",
+    "loading": "Loading…",
+    "pickConversation": "Pick a conversation on the left to reply",
+    "searchPlaceholder": "Conv no / visitor / preview",
+    "close": "Close conversation",
+    "closeConfirm": "Close conversation {{no}}? The visitor can no longer send messages.",
+    "replyPlaceholder": "Type a reply, Enter to send",
+    "send": "Send",
+    "fields": {
+      "status": "Status"
+    },
+    "status": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "senders": {
+      "visitor": "Visitor",
+      "agent": "Agent",
+      "system": "System"
+    },
+    "assign": "Claim conversation",
+    "assignedTo": "Owner: {{name}}",
+    "unassigned": "Unassigned",
+    "mine": "My conversations",
+    "allAssignee": "All conversations",
+    "quickReply": "Quick replies",
+    "quick": {
+      "welcome": "Hi, how can I help you?",
+      "received": "Received — we are working on it.",
+      "shipped": "Your order has shipped; please watch the tracking.",
+      "refund": "The return has been approved; the refund is on its way."
+    },
+    "attach": "Send an image",
+    "image": "Image",
+    "file": "File",
+    "download": "Download",
+    "release": "Release"
+  }
+}

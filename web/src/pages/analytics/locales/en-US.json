@@ -1,0 +1,48 @@
+{
+  "analytics": {
+    "menu": "Event analytics",
+    "description": "Storefront views, carts, checkout and payment conversion; analytics-consented events only",
+    "loadFailed": "Failed to load analytics. Please try again.",
+    "action": {
+      "refresh": "Refresh"
+    },
+    "range": {
+      "label": "Range",
+      "7": "Last 7 days",
+      "30": "Last 30 days",
+      "90": "Last 90 days"
+    },
+    "kpi": {
+      "total": "Total events",
+      "pageView": "Page views",
+      "productView": "Product views",
+      "addToCart": "Add to cart",
+      "purchase": "Purchases",
+      "conversion": "View → purchase"
+    },
+    "chart": {
+      "title": "Event trend",
+      "empty": "No events in this range"
+    },
+    "table": {
+      "title": "Recent events",
+      "empty": "No events",
+      "name": "Event",
+      "path": "Path",
+      "product": "Product",
+      "member": "Member",
+      "time": "Time"
+    },
+    "filter": {
+      "all": "All events"
+    },
+    "event": {
+      "page_view": "Page view",
+      "product_view": "Product view",
+      "add_to_cart": "Add to cart",
+      "begin_checkout": "Begin checkout",
+      "purchase": "Purchase",
+      "search": "Search"
+    }
+  }
+}

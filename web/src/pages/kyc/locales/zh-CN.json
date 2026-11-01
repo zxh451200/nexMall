@@ -1,0 +1,73 @@
+{
+  "kyc": {
+    "menu": "商户资质",
+    "description": "提交主体资质、联系人与打款账户；审核通过后才能进入正式经营",
+    "saved": "草稿已保存",
+    "submitted": "已提交审核",
+    "failed": "保存失败，请稍后重试",
+    "reviewNote": "审核意见",
+    "action": {
+      "save": "保存草稿",
+      "submit": "提交审核",
+      "review": "审核",
+      "view": "查看",
+      "approve": "通过",
+      "reject": "驳回"
+    },
+    "status": {
+      "draft": "草稿",
+      "pending": "审核中",
+      "approved": "已通过",
+      "rejected": "已驳回"
+    },
+    "statusHint": {
+      "draft": "资料未提交，可随时修改",
+      "pending": "平台审核中，资料已锁定",
+      "approved": "资质已通过，资料不可修改",
+      "rejected": "请根据审核意见修改后重新提交"
+    },
+    "section": {
+      "entity": "主体信息",
+      "contact": "联系人",
+      "documents": "证明材料",
+      "payout": "打款账户"
+    },
+    "field": {
+      "legalName": "主体名称",
+      "registrationNo": "注册号 / 统一社会信用代码",
+      "country": "国家/地区",
+      "countryPlaceholder": "如 CN",
+      "businessType": "经营类型",
+      "contactName": "联系人姓名",
+      "contactPhone": "联系电话",
+      "contactEmail": "联系邮箱",
+      "docType": "证件类型",
+      "docNo": "证件编号",
+      "documents": "证明材料链接",
+      "documentsPlaceholder": "每行一个 https 链接或站内路径",
+      "documentsHint": "最多 10 份；支持 https:// 或 / 开头的站内路径",
+      "payoutBankName": "开户银行",
+      "payoutAccountName": "账户名称",
+      "payoutAccountNo": "银行账号",
+      "tenantId": "租户 ID",
+      "status": "状态",
+      "submittedAt": "提交时间"
+    },
+    "docType": {
+      "business_license": "营业执照",
+      "id_card": "身份证",
+      "registration": "注册证明",
+      "other": "其他"
+    },
+    "adminMenu": "资质审核",
+    "adminDescription": "审核商户主体、联系人与打款账户；驳回必须填写原因",
+    "adminEmpty": "暂无待审核资质",
+    "filter": {
+      "all": "全部状态"
+    },
+    "reviewDone": "审核完成",
+    "reviewTitle": "资质审核",
+    "noteRequired": "驳回时请填写原因",
+    "notePlaceholder": "审核意见（驳回必填）"
+  }
+}

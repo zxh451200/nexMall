@@ -1,0 +1,18 @@
+/* 用户区主题覆盖：只写要改的变量，例如 --primary，最后加载会覆盖框架 token。 */
+:root {
+}
+
+/* ===== mall-mp ===== */
+/* 京东风移动端展示页的局部品牌变量：仅作用于 .mall-mp-scope，不影响后台全局语义 token */
+.mall-mp-scope {
+  --mpm-red: #e1251b;
+  --mpm-red-deep: #b8120c;
+  --mpm-orange: #ff6a3d;
+  --mpm-gold: #ffb800;
+  --mpm-pink: #ff4d6d;
+}
+
+/* ===== mall-pc ===== */
+/* mall-pc（星选优选 PC 商城演示页）的品牌色与动画变量全部定义在
+   .mall-pc-scope 作用域内，见 web/src/pages/mall-pc/mall-pc.css；
+   此处不做任何全局 token 覆盖，避免影响后台其余页面外观。 */

@@ -1,0 +1,76 @@
+{
+  "payment": {
+    "menu": "支付中心",
+    "description": "支付单、渠道、退款与回调统一由支付中心插件管理；业务订单经 /mall/pay 发起后在这里对账",
+    "searchPlaceholder": "搜索支付单号 / 业务单号",
+    "providersHint": "可用渠道提供方",
+    "configInvalid": "渠道配置必须是 JSON 对象（值为字符串）",
+    "configHint": "JSON 键值对；保存后密钥类字段由插件加密存储，不再回显",
+    "closeConfirm": "关闭支付单 {{no}} 后用户将无法继续支付。确定关闭？",
+    "deleteChannelConfirm": "删除渠道 {{name}} 不影响历史支付单，但新支付将无法使用它。确定删除？",
+    "tab": {
+      "orders": "支付单",
+      "channels": "支付渠道",
+      "refunds": "退款",
+      "callbacks": "回调记录"
+    },
+    "status": {
+      "pending": "待支付",
+      "paid": "已支付",
+      "failed": "失败",
+      "closed": "已关闭",
+      "refunding": "退款中",
+      "partially_refunded": "部分退款",
+      "refunded": "已退款"
+    },
+    "refundStatus": {
+      "pending": "处理中",
+      "succeeded": "已成功",
+      "failed": "失败"
+    },
+    "enabled": {
+      "yes": "是",
+      "no": "否"
+    },
+    "callback": {
+      "ok": "成功",
+      "failed": "失败"
+    },
+    "field": {
+      "paymentNo": "支付单号",
+      "subject": "标题",
+      "bizNo": "业务单",
+      "amount": "金额",
+      "channel": "渠道",
+      "status": "状态",
+      "code": "渠道编码",
+      "name": "渠道名称",
+      "enabled": "启用",
+      "sort": "排序",
+      "hasConfig": "已配置",
+      "config": "渠道配置",
+      "refundNo": "退款单号",
+      "reason": "原因",
+      "operator": "操作人",
+      "ok": "结果",
+      "result": "结果"
+    },
+    "filter": {
+      "allStatus": "全部状态"
+    },
+    "action": {
+      "close": "关闭支付单",
+      "addChannel": "新增渠道"
+    },
+    "dialog": {
+      "addChannel": "新增支付渠道",
+      "editChannel": "编辑支付渠道"
+    },
+    "empty": {
+      "orders": "暂无支付单",
+      "channels": "暂无支付渠道",
+      "refunds": "暂无退款记录",
+      "callbacks": "暂无回调记录"
+    }
+  }
+}

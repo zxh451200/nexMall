@@ -1,0 +1,26 @@
+{
+  "review": {
+    "menu": "评价管理",
+    "description": "查看与治理商品评价；隐藏后前台立即不可见",
+    "searchPlaceholder": "按商品 ID 过滤",
+    "empty": "暂无评价",
+    "status": {
+      "published": "已展示",
+      "hidden": "已隐藏"
+    },
+    "field": {
+      "rating": "评分",
+      "content": "内容",
+      "author": "评价人",
+      "product": "商品 ID",
+      "status": "状态"
+    },
+    "filter": {
+      "allStatus": "全部状态"
+    },
+    "action": {
+      "hide": "隐藏",
+      "show": "恢复展示"
+    }
+  }
+}

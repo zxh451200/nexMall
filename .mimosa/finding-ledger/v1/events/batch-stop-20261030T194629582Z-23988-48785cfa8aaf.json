@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261030T194629582Z-23988-48785cfa8aaf",
+  "runId": "20261030T194629582Z-23988-48785cfa8aaf",
+  "runStatus": "inconclusive",
+  "coverage": {
+    "status": "partial",
+    "reasons": [
+      {
+        "code": "stop_budget_exhausted",
+        "stage": "supply-chain-check",
+        "target": ".",
+        "detail": "focused supply-chain check was not run before the gate budget",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "supply-chain-check",
+        "target": ".",
+        "detail": "stop_budget_exhausted: focused supply-chain check was not run before the gate budget",
+        "affectsCompletion": true
+      }
+    ]
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": null,
+  "diffHash": "64c816a5823bc6dc611a5694b64ce9ee8bef8dc5183f74df3bace243af8095dd",
+  "rulesVersion": "unavailable",
+  "sessionHash": "c8cd58a5d1b22ae6b548cb69e2099ab9b571cce3ed129ae73df8dc4e017a70e2",
+  "reportRef": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261030T194629582Z-23988-48785cfa8aaf.json",
+  "events": [],
+  "observedFindingIds": [],
+  "verifiedFiles": [],
+  "recordedAt": "2026-10-30T19:46:30.571Z"
+}

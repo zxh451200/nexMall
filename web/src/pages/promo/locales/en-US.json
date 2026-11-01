@@ -1,0 +1,56 @@
+{
+  "promo": {
+    "menu": "Coupons",
+    "description": "Manage coupon values, thresholds, validity and status",
+    "searchPlaceholder": "Search coupon code or name",
+    "empty": "No coupons yet",
+    "action": {
+      "add": "Add coupon",
+      "edit": "Edit coupon"
+    },
+    "filter": {
+      "allStatus": "All statuses"
+    },
+    "type": {
+      "fixed": "Fixed amount",
+      "percent": "Percentage (bp)"
+    },
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "field": {
+      "code": "Coupon code",
+      "name": "Name",
+      "type": "Type",
+      "value": "Value",
+      "minSubtotalMinor": "Minimum spend",
+      "startsAt": "Starts at",
+      "endsAt": "Ends at",
+      "totalQty": "Total quantity",
+      "usage": "Used / total",
+      "perMember": "Per member",
+      "status": "Status"
+    },
+    "unit": {
+      "minor": "minor units"
+    },
+    "hint": {
+      "valueFixed": "Fixed discount: enter an integer in minor units.",
+      "valuePercent": "Percentage: enter basis points, 500 = 5%, max 10000 (100%).",
+      "minSubtotalMinor": "Available once the order subtotal reaches this amount (minor units); 0 means no threshold.",
+      "startsAt": "Leave empty to use the current time on the server.",
+      "endsAt": "Leave empty for no end date."
+    },
+    "validation": {
+      "codeRequired": "Coupon code is required",
+      "valueInvalid": "Value must be an integer",
+      "valueFixedPositive": "Fixed discount must be greater than 0 (minor units)",
+      "valuePercentRange": "Percentage must be between 1 and 10000 basis points",
+      "minSubtotalInvalid": "Minimum spend must be an integer >= 0",
+      "totalQtyInvalid": "Total quantity must be an integer >= 0",
+      "perMemberInvalid": "Per-member limit must be an integer >= 0",
+      "timeRangeInvalid": "End time must be later than start time"
+    }
+  }
+}

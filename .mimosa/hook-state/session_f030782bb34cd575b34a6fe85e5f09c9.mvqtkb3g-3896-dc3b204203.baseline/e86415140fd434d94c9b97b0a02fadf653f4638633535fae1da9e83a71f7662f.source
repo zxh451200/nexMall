@@ -1,0 +1,52 @@
+import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+import { useI18n } from '@/i18n'
+import { coverUrl } from '@/lib/cover'
+import { PRODUCT_IMAGE_WIDTHS, variantSrcSet } from '@/lib/image-variant'
+import type { Product } from '@/types/mall'
+import { Money } from './money'
+import { SmartImage } from './smart-image'
+
+export function ProductCard({ product }: { product: Product }) {
+  const { t } = useI18n()
+  const shopName = product.shopName || product.shopHandle || t('product.shopFallback')
+  const cover = coverUrl(product.cover)
+
+  return (
+    <Link to={`/p/${product.id}`} className="group block min-w-0 focus-visible:outline-none">
+      <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+        <SmartImage
+          src={cover}
+          srcSet={variantSrcSet(cover, PRODUCT_IMAGE_WIDTHS)}
+          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+          alt={product.title}
+          seed={product.id}
+          imgClassName="transition duration-700 ease-out group-hover:scale-[1.035]"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-3 items-center justify-between bg-gradient-to-t from-foreground/55 to-transparent px-4 pb-3 pt-10 text-background opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em]">
+            {t('banner.viewLabel')}
+          </span>
+          <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+        </div>
+      </div>
+      <div className="flex items-start justify-between gap-3 border-b border-border/70 pb-3 pt-3">
+        <div className="min-w-0">
+          <p className="truncate text-[9px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            {shopName}
+          </p>
+          <h3 className="mt-1 line-clamp-2 text-[13px] font-medium leading-snug text-foreground md:text-sm">
+            {product.title}
+          </h3>
+        </div>
+        <Money
+          minor={product.baseAmount}
+          currency={product.currency}
+          expert={product.currencyExpert}
+          className="shrink-0 pt-3 text-[13px] font-medium tabular-nums text-foreground md:text-sm"
+        />
+      </div>
+    </Link>
+  )
+}

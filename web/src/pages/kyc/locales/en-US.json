@@ -1,0 +1,73 @@
+{
+  "kyc": {
+    "menu": "Merchant KYC",
+    "description": "Submit entity documents, contact person and payout account for platform review",
+    "saved": "Draft saved",
+    "submitted": "Submitted for review",
+    "failed": "Save failed. Please try again.",
+    "reviewNote": "Review note",
+    "action": {
+      "save": "Save draft",
+      "submit": "Submit for review",
+      "review": "Review",
+      "view": "View",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "status": {
+      "draft": "Draft",
+      "pending": "Under review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "statusHint": {
+      "draft": "Not submitted yet; you can still edit",
+      "pending": "Under platform review; editing is locked",
+      "approved": "Approved; details are locked",
+      "rejected": "Edit according to the review note and submit again"
+    },
+    "section": {
+      "entity": "Business entity",
+      "contact": "Contact",
+      "documents": "Supporting documents",
+      "payout": "Payout account"
+    },
+    "field": {
+      "legalName": "Legal name",
+      "registrationNo": "Registration / tax ID",
+      "country": "Country",
+      "countryPlaceholder": "e.g. CN",
+      "businessType": "Business type",
+      "contactName": "Contact name",
+      "contactPhone": "Contact phone",
+      "contactEmail": "Contact email",
+      "docType": "Document type",
+      "docNo": "Document number",
+      "documents": "Document links",
+      "documentsPlaceholder": "One HTTPS link or site path per line",
+      "documentsHint": "Up to 10; HTTPS links or site paths starting with /",
+      "payoutBankName": "Bank name",
+      "payoutAccountName": "Account name",
+      "payoutAccountNo": "Account number",
+      "tenantId": "Tenant ID",
+      "status": "Status",
+      "submittedAt": "Submitted at"
+    },
+    "docType": {
+      "business_license": "Business license",
+      "id_card": "ID card",
+      "registration": "Registration certificate",
+      "other": "Other"
+    },
+    "adminMenu": "KYC review",
+    "adminDescription": "Review merchant entity, contact and payout account; a reason is required to reject",
+    "adminEmpty": "No KYC records to review",
+    "filter": {
+      "all": "All statuses"
+    },
+    "reviewDone": "Review saved",
+    "reviewTitle": "KYC review",
+    "noteRequired": "A reason is required when rejecting",
+    "notePlaceholder": "Review note (required to reject)"
+  }
+}

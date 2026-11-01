@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261030T200535728Z-18884-3d849ead685c",
+  "runId": "20261030T200535728Z-18884-3d849ead685c",
+  "runStatus": "completed",
+  "coverage": {
+    "status": "complete",
+    "reasons": []
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": null,
+  "diffHash": "fb88c308e2cc9977aac9424fea37e37d5fafe7ca25f74fe7bbc9210a08ad0afd",
+  "rulesVersion": "unavailable",
+  "sessionHash": "c8cd58a5d1b22ae6b548cb69e2099ab9b571cce3ed129ae73df8dc4e017a70e2",
+  "reportRef": ".mimosa/reports/task-review-session_f030782bb34cd575b34a6fe85e5f09c9-20261030T200535728Z-18884-3d849ead685c.json",
+  "events": [],
+  "observedFindingIds": [],
+  "verifiedFiles": [
+    {
+      "file": "shop-web/src/components/orders-card.tsx",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "shop-web/src/api/mall.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "shop-web/src/i18n/zh-CN.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "shop-web/src/i18n/en-US.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "shop-web/src/i18n/ar-SA.ts",
+      "direct": "complete",
+      "projectContext": "partial"
+    }
+  ],
+  "recordedAt": "2026-10-30T20:05:36.699Z"
+}

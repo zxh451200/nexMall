@@ -1,0 +1,878 @@
+{
+  "plugin": {
+    "menu": "Plugins",
+    "btn": {
+      "license": "Import license"
+    }
+  },
+  "sysMenu": {
+    "btn": {
+      "edit": "Edit"
+    }
+  },
+  "login": {
+    "totpInlineLabel": "Enter the 6-digit code from your authenticator app"
+  },
+  "mallMp": {
+    "menu": "StarPick Mobile",
+    "brand": "StarPick",
+    "capsule": {
+      "menu": "Mini program menu",
+      "close": "Close mini program"
+    },
+    "common": {
+      "back": "Back",
+      "close": "Close",
+      "cancel": "Cancel"
+    },
+    "tabs": {
+      "home": "Home",
+      "category": "Category",
+      "cart": "Cart",
+      "mine": "Me"
+    },
+    "search": {
+      "btn": "Search",
+      "placeholder": "Search StarPick goods",
+      "hotTitle": "Trending now",
+      "noSuggest": "No suggestions found",
+      "resultCount": "{{n}} items found for \"{{kw}}\"",
+      "backToHot": "Clear",
+      "empty": "Nothing found, try another keyword",
+      "clearInput": "Clear input"
+    },
+    "banner": {
+      "go": "View now",
+      "slide": "Slide {{n}}"
+    },
+    "kingkong": {
+      "seckill": "Flash sale",
+      "coupon": "Coupons",
+      "new": "New arrivals",
+      "member": "Star club",
+      "fresh": "Fresh food",
+      "digital": "Digital",
+      "home": "Home living",
+      "logistics": "Star express"
+    },
+    "home": {
+      "seckill": "Flash sale",
+      "seckillMore": "See all",
+      "seckillSold": "{{n}}% claimed",
+      "picks": "Star picks",
+      "comingSoon": "Coming soon",
+      "comingSoonDesc": "Our team is working on it"
+    },
+    "refresh": {
+      "idle": "Pull down to refresh",
+      "release": "Release to refresh",
+      "loading": "Refreshing...",
+      "done": "A fresh batch is ready"
+    },
+    "list": {
+      "loading": "Loading...",
+      "loadMore": "Pull up for more",
+      "end": "— No more —"
+    },
+    "card": {
+      "brandTag": "StarPick direct",
+      "sold": "{{n}} sold",
+      "reviews": "{{n}} reviews"
+    },
+    "cart": {
+      "count": "{{n}} items",
+      "select": "Select item",
+      "selectAll": "Select all",
+      "total": "Total",
+      "checkout": "Checkout({{n}})",
+      "emptyTitle": "Your cart is empty",
+      "emptySub": "Go browse some goodies",
+      "emptyGo": "Start shopping",
+      "delete": "Delete",
+      "removedToast": "Removed from cart",
+      "increase": "Increase",
+      "decrease": "Decrease",
+      "tip": "Mock cart · data is stored in your browser"
+    },
+    "detail": {
+      "addCart": "Add to cart",
+      "buyNow": "Buy now",
+      "qty": "Quantity",
+      "skuLabel": "Options",
+      "sales": "{{n}} sold",
+      "fav": "Save",
+      "favAdded": "Saved to favorites",
+      "favRemoved": "Removed from favorites",
+      "addedToast": "Added to cart",
+      "svc1": "StarPick direct",
+      "svc2": "Damage refund",
+      "tabGoods": "Items",
+      "tabReviews": "Reviews({{n}})"
+    },
+    "settle": {
+      "title": "Confirm order",
+      "noAddress": "No shipping address yet, please add one",
+      "manageAddress": "Manage addresses",
+      "coupon": "Coupons",
+      "noCoupon": "No coupon available",
+      "noUseCoupon": "Don't use coupon",
+      "goodsTotal": "Goods total",
+      "couponCut": "Coupon discount",
+      "plusCut": "PLUS member discount",
+      "submit": "Place order (¥{{n}})",
+      "success": "Order placed",
+      "successSub": "Order {{id}}, redirecting to My Orders"
+    },
+    "mine": {
+      "member": "Star club member",
+      "ordersTitle": "My orders",
+      "assets": {
+        "coupons": "Coupons",
+        "balance": "Balance(¥)",
+        "points": "Points"
+      },
+      "menu": {
+        "favorites": "Favorites",
+        "bag": "Coupon bag",
+        "addresses": "Addresses"
+      },
+      "settings": {
+        "service": "Customer service",
+        "privacy": "Privacy policy",
+        "about": "About StarPick"
+      },
+      "settingsToastDesc": "Mock action: demo page only",
+      "footer": "StarPick mobile demo, not affiliated with any real platform"
+    },
+    "orders": {
+      "title": "My orders",
+      "all": "All orders",
+      "no": "Order {{id}}",
+      "time": "Placed: {{time}}",
+      "detail": "Details",
+      "empty": "No orders yet",
+      "detailTitle": "Order details",
+      "address": "Shipping info",
+      "confirmReceive": "Confirm receipt",
+      "receiveToast": "Receipt confirmed, thank you",
+      "review": "Review",
+      "status": {
+        "pendingPay": "To pay",
+        "pendingShip": "To ship",
+        "pendingReceive": "To receive",
+        "done": "Completed",
+        "reviewed": "Reviewed"
+      }
+    },
+    "coupons": {
+      "title": "Coupon center",
+      "claimable": "Available to claim",
+      "allClaimed": "All claimed, stay tuned for more",
+      "claim": "Claim",
+      "claimedToast": "Claimed \"{{title}}\"",
+      "threshold": "Over ¥{{n}}",
+      "noThreshold": "No threshold",
+      "mine": "My coupon bag",
+      "mineEmpty": "Your bag is empty, go claim some",
+      "toUse": "Use"
+    },
+    "fav": {
+      "empty": "No favorites yet",
+      "clearAll": "Clear all",
+      "clearedToast": "Favorites cleared"
+    },
+    "addr": {
+      "title": "Shipping addresses",
+      "add": "Add new address",
+      "default": "Default",
+      "setDefault": "Set default",
+      "namePlaceholder": "Recipient name",
+      "phonePlaceholder": "Phone number",
+      "addrPlaceholder": "Detailed address (street, building, etc.)",
+      "save": "Save",
+      "fillAll": "Please fill in name, phone and address",
+      "savedToast": "Address saved",
+      "defaultSetToast": "Default address updated"
+    },
+    "login": {
+      "pleaseLogin": "Please sign in first",
+      "loginBtn": "Tap to sign in",
+      "loginHint": "Demo: one-tap sign-in is mocked",
+      "logout": "Sign out"
+    },
+    "reviews": {
+      "mineTag": "Mine",
+      "likeCount": "Helpful {{n}}",
+      "basedOn": "{{n}} reviews in total",
+      "filterAll": "All",
+      "filterGood": "Positive",
+      "filterImages": "With photos",
+      "empty": "No matching reviews yet"
+    },
+    "write": {
+      "title": "Review order",
+      "scoreLabel": "Overall rating",
+      "starTip": "Out of 5 stars",
+      "starAria": "{{n}} stars",
+      "contentLabel": "Your review",
+      "contentPlaceholder": "How is this product? Share your real experience",
+      "uploadLabel": "Photos (demo placeholder)",
+      "uploadDemo": "Demo page: photo upload is a placeholder only",
+      "submit": "Submit review",
+      "needStar": "Please pick a rating first",
+      "needContent": "Please write your review",
+      "submittedToast": "Review submitted, thanks for your feedback!"
+    },
+    "logi": {
+      "title": "Logistics",
+      "company": "Carrier: ",
+      "noLabel": "Tracking no.: ",
+      "copy": "Copy no.",
+      "copied": "Tracking number copied",
+      "copyFail": "Copy failed, please copy manually",
+      "view": "Track shipment",
+      "refresh": "Refresh",
+      "refreshed": "Logistics updated to the latest track",
+      "arrived": "Already the latest tracking info"
+    },
+    "im": {
+      "title": "StarPick Support",
+      "online": "Online · replies in ~1 min",
+      "placeholder": "Type your question",
+      "send": "Send",
+      "typing": "Agent is typing",
+      "demoTip": "Demo support · auto-replied by a keyword bot",
+      "welcome": "Hi, I'm Star, StarPick support. How can I help you?",
+      "tagLogi": "Track parcel",
+      "tagReturn": "Returns",
+      "tagCoupon": "Deals",
+      "replyNoOrder": "You have no orders yet — go browse and place one first!",
+      "replyLogi": "Your latest order status: {{status}}. Carrier: {{company}}, tracking no. {{no}}. Keep an eye on the delivery call!",
+      "replyNoCoupon": "You have no available coupons right now — check the coupon center, new deals come often!",
+      "replyCoupon": "Your available coupons: {{list}}. Select one at checkout to apply automatically!",
+      "replyReturn": "We support 7-day no-reason returns & exchanges: find the order in \"My Orders\" and contact support. For fresh food, take a photo if items arrive damaged — damage refund is covered!",
+      "replyFallback": "Got it! I've noted your question. You can ask me about \"tracking\", \"deals\", \"returns\" and more — I'll answer right away!"
+    },
+    "plus": {
+      "badge": "PLUS",
+      "bannerTitle": "StarPick PLUS Membership",
+      "bannerTag": "Join bonus",
+      "bannerSub": "6 exclusive benefits once you join",
+      "bannerSubDone": "Your member benefits are active — thanks for your support",
+      "bannerCta": "Join now",
+      "bannerCtaDone": "Active",
+      "sheetTitle": "PLUS Member Center",
+      "sheetSub": "One card, unlimited perks",
+      "activeHint": "You are already a PLUS member — benefits active",
+      "benefitsTitle": "Member benefits",
+      "benefit": {
+        "ship": "Free shipping",
+        "shipD": "Free shipping on every order, all year",
+        "coupons": "Exclusive coupons",
+        "couponsD": "Big monthly member-only coupons",
+        "price": "Member pricing",
+        "priceD": "Special prices on select items",
+        "points": "Double points",
+        "pointsD": "Earn 2x points on purchases",
+        "service": "Priority support",
+        "serviceD": "Dedicated 24/7 service channel",
+        "gift": "Birthday gift",
+        "giftD": "Exclusive birthday-month package"
+      },
+      "planTitle": "Choose a plan",
+      "plan": {
+        "m": "Monthly",
+        "q": "Quarterly",
+        "y": "Yearly"
+      },
+      "planMTip": "Trial month",
+      "planQTip": "Save 12",
+      "planYTip": "Best value",
+      "notice": "Demo note: joining is simulated — no real charge, benefits take effect instantly.",
+      "pay": "Join now ¥{{n}}",
+      "paying": "Processing…",
+      "done": "Welcome to PLUS",
+      "doneSub": "Your PLUS benefits are active. Enjoy shopping!",
+      "priceHint": "Join PLUS for member price ¥{{n}}",
+      "priceHintGo": "Join"
+    },
+    "live": {
+      "floorTitle": "StarPick Live",
+      "floorMore": "All streams",
+      "liveTag": "LIVE",
+      "goods": "{{n}} items",
+      "viewers": "{{n}} watching",
+      "follow": "Follow",
+      "followed": "Following",
+      "followedToast": "Followed {{name}}",
+      "unfollowedToast": "Unfollowed {{name}}",
+      "presenting": "On showcase",
+      "placeholder": "Say something…",
+      "send": "Send",
+      "like": "Like"
+    },
+    "qa": {
+      "tab": "Q&A",
+      "asker": "asked",
+      "answers": "{{n}} answers",
+      "hasFeatured": "Featured answer",
+      "featured": "Featured",
+      "likes": "{{n}} likes",
+      "expandAll": "Show all {{n}} questions",
+      "collapse": "Collapse",
+      "mineTag": "My question",
+      "pending": "Waiting for answers…",
+      "answerer": "StarPick community",
+      "askPlaceholder": "Ask the community…",
+      "askBtn": "Ask",
+      "needQuestion": "Type your question first",
+      "asked": "Question posted, pinned at top",
+      "answeredToast": "Someone answered your question"
+    },
+    "pay": {
+      "title": "Checkout",
+      "amountLabel": "Amount due",
+      "methodLabel": "Payment method",
+      "mBalance": "Demo balance",
+      "mBalanceSub": "Available ¥888.80",
+      "mWechat": "Demo WeChat Pay",
+      "mWechatSub": "Simulated WeChat checkout (demo)",
+      "mAlipay": "Demo Alipay",
+      "mAlipaySub": "Simulated Alipay checkout (demo)",
+      "pwdLabel": "Enter 6-digit payment password",
+      "pwdHint": "Demo mode: any 6 digits work",
+      "backspace": "Backspace",
+      "verifying": "Verifying payment…",
+      "success": "Payment successful",
+      "txn": "Transaction no.",
+      "goingOrders": "Taking you to My Orders…",
+      "cancel": "Cancel payment"
+    }
+  },
+  "mallPc": {
+    "menu": "StarPick · PC Mall",
+    "mockBanner": "This is a front-end demo of \"StarPick\": all data is mocked; cart and favorites are stored locally in your browser.",
+    "top": {
+      "slogan": "Welcome to StarPick — quality finds in one place",
+      "login": "Hi, sign in",
+      "register": "Sign up free",
+      "orders": "My orders",
+      "messages": "Messages",
+      "favorites": "Favorites",
+      "cart": "My cart",
+      "help": "Help center",
+      "logout": "Sign out",
+      "member": "Star club",
+      "plus": "PLUS Membership"
+    },
+    "user": {
+      "name": "Starry",
+      "level": "Gold member",
+      "coupons": "Coupons",
+      "fav": "Saved",
+      "points": "Points",
+      "hi": "Hi~ Welcome to StarPick",
+      "hiSub": "Sign in for member perks and points"
+    },
+    "search": {
+      "placeholder": "Search StarPick goods",
+      "btn": "Search",
+      "hot": "Hot",
+      "noSuggest": "No matches — try another keyword"
+    },
+    "nav": {
+      "label": "Category navigation",
+      "all": "All categories",
+      "f1": "Digital picks",
+      "f2": "Cozy home",
+      "f3": "Fresh bites",
+      "coupon": "Coupon center",
+      "hotTag": "HOT",
+      "enterCat": "Enter category »"
+    },
+    "banner": {
+      "label": "Promotion carousel",
+      "tag": "StarPick events",
+      "cta": "Shop now",
+      "prev": "Previous slide",
+      "next": "Next slide",
+      "goto": "Go to slide",
+      "b1": {
+        "title": "StarPick 11.11 Mega Sale",
+        "sub": "Up to 50% off sitewide, stackable savings"
+      },
+      "b2": {
+        "title": "Electronics Upgrade Season",
+        "sub": "Trade-in subsidy up to ¥800"
+      },
+      "b3": {
+        "title": "Home Refresh Special",
+        "sub": "Stack coupons and bring comfort home"
+      },
+      "b4": {
+        "title": "Farm-to-Table Fresh",
+        "sub": "Picked and shipped daily, next-day delivery"
+      }
+    },
+    "hot": {
+      "w1": "StarTrail phone",
+      "w2": "ANC earbuds",
+      "w3": "fresh strawberries",
+      "w4": "cotton bedding set",
+      "w5": "hyaluronic essence",
+      "w6": "latex sofa"
+    },
+    "notice": {
+      "title": "Announcements",
+      "more": "More",
+      "n1": {
+        "title": "StarPick homepage relaunch",
+        "body": "The StarPick PC homepage has been redesigned with flash-sale countdowns, floor navigation and search suggestions for a smoother shopping experience. This page is a front-end demo; all data is mocked."
+      },
+      "n2": {
+        "title": "Hourly coupon rush is on",
+        "body": "Daily at 10:00 and 20:00: ¥30 off ¥199 site-wide coupons and ¥120 off ¥999 electronics coupons, first come first served (demo data)."
+      },
+      "n3": {
+        "title": "Delivery time adjustment",
+        "body": "To keep service quality during the mega sale, delivery to some remote areas may take 1-2 extra days. See checkout for details (demo data, not a real notice)."
+      }
+    },
+    "msg": {
+      "readAll": "Mark all read",
+      "m1": {
+        "title": "Order shipped",
+        "body": "Your order \"StarTrail X7 Pro Smartphone\" has been picked up by StarExpress and is expected tomorrow (demo message)."
+      },
+      "m2": {
+        "title": "Coupon received",
+        "body": "Your \"¥30 off ¥199 site-wide coupon\" has arrived, valid for 7 days. Select it at cart checkout (demo message)."
+      },
+      "m3": {
+        "title": "Membership upgraded",
+        "body": "Congrats! You are now a Gold member with double points and birthday gift perks (demo message)."
+      }
+    },
+    "flash": {
+      "title": "Flash Deals",
+      "sub": "Hourly rounds, gone in a flash",
+      "endsIn": "Ends in",
+      "tag": "FLASH",
+      "grabbed": "{{pct}}% claimed",
+      "buy": "Grab now"
+    },
+    "card": {
+      "flashTag": "FLASH",
+      "favAdd": "Save",
+      "favRemove": "Saved",
+      "sold": "{{sold}} sold",
+      "buy": "Add to cart",
+      "buyAgain": "Buy again",
+      "reviews": "{{count}} reviews"
+    },
+    "f1": {
+      "title": "Digital Hall",
+      "sub": "Hot drops · trade-in deals"
+    },
+    "f2": {
+      "title": "Home Comfort Hall",
+      "sub": "Cozy picks for the whole home"
+    },
+    "f3": {
+      "title": "Fresh Gourmet Hall",
+      "sub": "Farm direct · fresh prices"
+    },
+    "floor": {
+      "adLine": "More finds arriving soon"
+    },
+    "coupon": {
+      "title": "Coupon Center",
+      "sub": "Claim first, save more",
+      "claim": "Claim",
+      "claimed": "Claimed",
+      "claimSuccess": "Coupon claimed — use it at checkout",
+      "alreadyClaimed": "Already claimed",
+      "min": "Orders over ¥{{min}}",
+      "cp1": "Site-wide coupon",
+      "cp2": "Electronics coupon",
+      "cp3": "Grocery coupon",
+      "scopeAll": "Site-wide",
+      "scopeDigital": "Electronics",
+      "scopeFood": "Food & fresh"
+    },
+    "detail": {
+      "specLabel": "Option",
+      "qty": "Quantity",
+      "addCart": "Add to cart",
+      "fav": "Favorite",
+      "faved": "Favorited",
+      "close": "Close",
+      "image": "Product image",
+      "flashPrice": "Flash price",
+      "rating": "{{rating}} rating",
+      "tabInfo": "Details",
+      "tabReviews": "Reviews",
+      "specTable": "Specifications",
+      "richDesc": "Product story",
+      "tabQa": "Q&A",
+      "plusPrice": "PLUS member price"
+    },
+    "spec": {
+      "optA": "Starlight White",
+      "optB": "Obsidian Black",
+      "optC": "Aurora Gold",
+      "optD": "Gift Box Edition"
+    },
+    "cart": {
+      "title": "Cart",
+      "count": "{{count}} items",
+      "close": "Close",
+      "empty": "Your cart is empty",
+      "goBrowse": "Keep shopping",
+      "selectAll": "Select all",
+      "checked": "{{count}} items selected",
+      "payable": "Total",
+      "checkout": "Checkout",
+      "remove": "Remove",
+      "coupon": "Coupons",
+      "noCoupon": "No coupons yet — visit the Coupon Center",
+      "couponLocked": "spend ¥{{min}} more",
+      "discount": "−¥{{off}} coupon",
+      "addSuccess": "Added to cart",
+      "orderSuccess": "Order placed (demo only, no real charge)",
+      "select": "Select item",
+      "plusSaved": "PLUS saved ¥{{saved}}"
+    },
+    "fav": {
+      "title": "Favorites",
+      "count": "{{count}} items",
+      "empty": "Nothing saved yet",
+      "toCart": "Add to cart",
+      "remove": "Unfavorite"
+    },
+    "results": {
+      "all": "All results",
+      "for": "Results for \"{{kw}}\"",
+      "count": "{{count}} items",
+      "clear": "Clear filters",
+      "empty": "No matching products",
+      "back": "Back to homepage floors"
+    },
+    "fb": {
+      "anchors": "Floor navigation",
+      "qr": "QR code",
+      "qrTip": "Demo QR placeholder",
+      "top": "Back to top"
+    },
+    "footer": {
+      "guide": "Shopping Guide",
+      "g1": "New user guide",
+      "g2": "Payment methods",
+      "g3": "Shipping info",
+      "service": "Customer Service",
+      "s1": "Returns policy",
+      "s2": "FAQ",
+      "s3": "Feedback",
+      "about": "About Us",
+      "a1": "Company",
+      "a2": "Careers",
+      "a3": "News",
+      "contact": "Contact",
+      "hotline": "Hotline: 400-800-XXXX",
+      "hours": "Daily 9:00 - 21:00",
+      "links": "Demo links: StarCloud | StarExpress | StarPay",
+      "copyright": "© 2026 StarPick. Front-end demo page only — no backend, all products and data are fictional."
+    },
+    "toast": {
+      "demoOnly": "Demo action only — not implemented on this page",
+      "followed": "Shop followed",
+      "unfollowed": "Shop unfollowed"
+    },
+    "cat": {
+      "c1": "Electronics",
+      "c2": "Appliances",
+      "c3": "Apparel",
+      "c4": "Beauty & Care",
+      "c5": "Food & Fresh",
+      "c6": "Home & Furniture",
+      "c7": "Mother & Baby",
+      "c8": "Books & Media"
+    },
+    "sub": {
+      "c1s1": "Mobile phones",
+      "c1s2": "Computers & office",
+      "c1s3": "Audio & video",
+      "c2s1": "TV & cinema",
+      "c2s2": "Laundry care",
+      "c2s3": "Refrigerators",
+      "c3s1": "Men",
+      "c3s2": "Women",
+      "c3s3": "Lounge & underwear",
+      "c4s1": "Skincare",
+      "c4s2": "Makeup & perfume",
+      "c4s3": "Personal care",
+      "c5s1": "Snacks",
+      "c5s2": "Fresh fruit",
+      "c5s3": "Pantry staples",
+      "c6s1": "Living room",
+      "c6s2": "Home office",
+      "c6s3": "Bedding",
+      "c7s1": "Formula & nutrition",
+      "c7s2": "Toys & bricks",
+      "c7s3": "Baby essentials",
+      "c8s1": "Books & novels",
+      "c8s2": "Stationery",
+      "c8s3": "Digital accessories"
+    },
+    "prod": {
+      "p01": "StarTrail X7 Pro Smartphone 12GB+256GB",
+      "p02": "LightCloud Thin+ 14\" Laptop",
+      "p03": "SoundWave X3 ANC Wireless Earbuds",
+      "p04": "Vision 65\" 4K Smart TV",
+      "p05": "QuietWash 10KG Washer-Dryer Combo",
+      "p06": "IceRealm 501L French Door Fridge",
+      "p07": "CloudFeel Men's Casual Jacket",
+      "p08": "SoftKnit Women's Cardigan",
+      "p09": "WarmLoop Fleece Lounge Set",
+      "p10": "FlowerClear Hyaluronic Essence 30ml",
+      "p11": "DuskVelvet Lipstick #03 Maple",
+      "p12": "PureClear Amino Facial Cleanser 120g",
+      "p13": "WildDaily Nut Gift Box 30 Packs",
+      "p14": "Fresh-Picked Red Fare Strawberries ×3",
+      "p15": "GoldGrain Extra Virgin Olive Oil 750ml",
+      "p16": "CloudSofa 3-Seater Tech Fabric Sofa",
+      "p17": "NorthLat 1.2m Solid Wood Desk",
+      "p18": "StarSleep 60S Cotton Bedding Set",
+      "p19": "Sprout Infant Formula Stage 3 800g",
+      "p20": "BrickPlanet 8-in-1 Space Station",
+      "p21": "CloudSoft Baby Cotton Towels ×2",
+      "p22": "Interstellar Roam Sci-Fi Box Set (6 Books)",
+      "p23": "Minimal Journal Gift Box 2026",
+      "p24": "AcouDolphin Mini Bluetooth Speaker"
+    },
+    "list": {
+      "title": "All Products",
+      "sub": "Curated picks · fresh daily"
+    },
+    "sort": {
+      "default": "Best match",
+      "sales": "Sales",
+      "price": "Price",
+      "rating": "Rating"
+    },
+    "page": {
+      "prev": "Previous",
+      "next": "Next",
+      "aria": "Product pagination"
+    },
+    "dspec": {
+      "lModel": "Model",
+      "vModel": "StarPick · Star Series",
+      "lMaterial": "Material",
+      "vMaterial": "Eco-safe certified material",
+      "lOrigin": "Origin",
+      "vOrigin": "Mainland China",
+      "lSize": "Dimensions",
+      "vSize": "See actual product",
+      "lService": "After-sales",
+      "vService": "7-day no-reason return",
+      "lWarranty": "Warranty",
+      "vWarranty": "12-month warranty"
+    },
+    "ddesc": {
+      "p1": "Carefully selected materials and craftsmanship — dozens of quality checks from design to delivery, bringing dependable quality into your everyday life.",
+      "p2": "A minimal yet thoughtful design language that blends into every corner of daily life, a just-right touch to your routine.",
+      "p3": "A fully traceable supply chain and a caring after-sales team, online 7×12 — shop with total peace of mind."
+    },
+    "rev": {
+      "avg": "Overall rating",
+      "dist": "Rating breakdown",
+      "starUnit": "★",
+      "filterAll": "All",
+      "filterGood": "Positive",
+      "filterImg": "With photos",
+      "shown": "{{count}} shown",
+      "empty": "No matching reviews yet",
+      "reply": "Seller follow-up",
+      "like": "Like",
+      "liked": "Liked",
+      "c01": "Excellent quality, totally beyond expectations. Shipping was fast too!",
+      "c02": "Well packed and arrived intact. Five stars!",
+      "c03": "Waited a few days before reviewing — great experience, recommended.",
+      "c04": "Exactly as described, refined workmanship. Love it.",
+      "c05": "Very helpful customer service that answered every question. Perfect shopping experience.",
+      "c06": "Second repurchase — my whole family approves.",
+      "c07": "Amazing value; nothing to complain about at this price.",
+      "c08": "Looks even better than the photos. Friends keep asking for the link.",
+      "c09": "Shipped quickly and arrived the next day. Awesome!",
+      "c10": "Great attention to detail — you can tell they care.",
+      "c11": "Very satisfied after trying it; functions fully meet my needs.",
+      "c12": "A pleasant purchase. Will keep an eye on this store.",
+      "c13": "A pleasant surprise on arrival — better texture than imagined.",
+      "c14": "Simple to use right away; the whole family loves it.",
+      "c15": "Courteous courier and the item arrived in perfect condition. Thumbs up!",
+      "c16": "Got it during a promotion — such a bargain. Highly recommended.",
+      "c17": "Overall decent, though a few small details could be improved.",
+      "c18": "Good value, but the packaging could be better.",
+      "c19": "Functions as expected; delivery was a little slow.",
+      "c20": "Middle of the road — no surprises, no disappointment.",
+      "c21": "Nice product, though the color differs a bit from the pictures.",
+      "c22": "Basically satisfied; a more detailed manual would be nice.",
+      "c23": "Workmanship is okay — hope it stands the test of time.",
+      "c24": "I paid slightly more than the promo price, but quality holds up.",
+      "r1": "Thank you for your trust and support — we will keep working hard!",
+      "r2": "Your feedback is received and we will keep improving. See you next time!",
+      "r3": "Thanks for the review — reach out to our online support anytime.",
+      "r4": "Your satisfaction is our biggest motivation. Welcome back anytime!"
+    },
+    "shop": {
+      "title": "Shop",
+      "mainCat": "Category",
+      "fans": "{{fans}} followers",
+      "follow": "Follow",
+      "followed": "Following",
+      "visit": "Enter shop",
+      "visitHint": "Visit the shop for exclusive deals",
+      "search": "Search in this shop",
+      "goods": "{{count}} products in this shop",
+      "empty": "No matching products in this shop",
+      "followedList": "Followed shops",
+      "followEmpty": "No followed shops yet — go explore!",
+      "viewShop": "Shop home",
+      "name": {
+        "s1": "StarDawn Digital Flagship",
+        "s2": "Luanxin Appliance Store",
+        "s3": "CloudRobe Original Apparel",
+        "s4": "Hanami Beauty Select",
+        "s5": "MountainFruit Fresh",
+        "s6": "WoodIsle Home Living",
+        "s7": "Sprout Mother & Baby Store",
+        "s8": "StarRead Book Store"
+      },
+      "slog": {
+        "s1": "Authentic goods · Fast shipping",
+        "s2": "Big-brand appliances · Quality choice",
+        "s3": "Original design · Wear your style",
+        "s4": "Curated beauty · A new you",
+        "s5": "Farm to door · Fresh daily",
+        "s6": "Warm home · Slow living",
+        "s7": "Science parenting · Care with heart",
+        "s8": "Good books · Read the world"
+      },
+      "cat": {
+        "s1": "Phones & Digital",
+        "s2": "Home Appliances",
+        "s3": "Apparel",
+        "s4": "Beauty & Care",
+        "s5": "Fresh Food",
+        "s6": "Home & Furniture",
+        "s7": "Mother & Baby",
+        "s8": "Books & Media"
+      }
+    },
+    "plus": {
+      "title": "PLUS Membership",
+      "heroSub": "6 exclusive perks the moment you join",
+      "stateActive": "Active",
+      "stateNone": "Not active",
+      "bFreeShip": "Free shipping",
+      "dFreeShip": "Free shipping on every order, no minimum",
+      "bCoupon": "Member coupons",
+      "dCoupon": "Claim PLUS-exclusive coupons every month",
+      "bPrice": "Member prices",
+      "dPrice": "PLUS member prices on thousands of items",
+      "bPoints": "Double points",
+      "dPoints": "Earn double points and redeem for more",
+      "bService": "VIP support",
+      "dService": "7×24 VIP customer service priority line",
+      "bGift": "Birthday gift",
+      "dGift": "Exclusive birthday-month gift pack",
+      "planMonthly": "Monthly",
+      "planQuarterly": "Quarterly",
+      "planYearly": "Yearly",
+      "perMonthly": "Billed monthly",
+      "perQuarterly": "≈ ¥16.3/mo",
+      "perYearly": "≈ ¥12.4/mo",
+      "bestValue": "Best value",
+      "autoRenew": "Demo only: joining is simulated, no real charge. Cancel anytime.",
+      "open": "Join now",
+      "opening": "Activating…",
+      "opened": "PLUS active",
+      "successToast": "Congratulations! PLUS membership activated"
+    },
+    "live": {
+      "floorTitle": "StarPick Live",
+      "floorSub": "Watch & shop · hand-picked picks nonstop",
+      "viewersUnit": "watching",
+      "productCount": "{{count}} items",
+      "r1": "Digital Night · Flagship Launch",
+      "r2": "Kitchen Special · Farm Direct",
+      "r3": "Lifestyle Picks · Hot Clearance",
+      "r4": "Fashion Room · New Season In",
+      "r5": "Home Refresh · Designer Picks",
+      "follow": "Follow",
+      "followed": "Following",
+      "toastFollow": "Streamer followed",
+      "toastUnfollow": "Streamer unfollowed",
+      "like": "Like",
+      "close": "Close live room",
+      "presenter": "Presenting now",
+      "buyNow": "Grab it",
+      "me": "Me",
+      "dmPlaceholder": "Say something…",
+      "send": "Send",
+      "dm01": "Great explanation — learned a lot",
+      "dm02": "This price is unreal",
+      "dm03": "Ordered and paid, waiting to ship",
+      "dm04": "Link please!",
+      "dm05": "Just followed, love this stream",
+      "dm06": "Want the last item too — show it again?",
+      "dm07": "Go for it folks, stock is running low",
+      "dm08": "The free gift is adorable",
+      "dm09": "Late again — any deals left?",
+      "dm10": "I tune in every day, it's a habit now"
+    },
+    "qa": {
+      "answerCount": "{{count}} answered",
+      "featured": "Featured",
+      "expand": "See {{count}} answers",
+      "collapse": "Collapse",
+      "waiting": "Awaiting answers",
+      "netizen": "Netizen",
+      "inputPh": "Have a question? Ask the buyers…",
+      "ask": "Ask",
+      "needText": "Please enter your question",
+      "q01": "How is the quality? Is it durable?",
+      "q02": "Is the sizing true to standard?",
+      "q03": "Does it match the pictures? Any color difference?",
+      "q04": "Is it worth buying? Honest reviews please",
+      "q05": "Beginner friendly? Any pitfalls?",
+      "q06": "How fast is shipping?",
+      "q07": "Is after-sales service reliable?",
+      "q08": "Is it gift-worthy? How's the packaging?",
+      "a01": "Good quality — months in and no issues. Recommended.",
+      "a02": "Sizing is standard; just order your usual.",
+      "a03": "Matches the pictures, no color difference. Buy with confidence.",
+      "a04": "Already my second purchase. Great value.",
+      "a05": "Very easy to use — even my parents figured it out.",
+      "a06": "Ordered today, arrived the next day. Fast shipping.",
+      "a07": "Customer service replies instantly. Hassle-free after-sales.",
+      "a08": "Nicely packaged — great as a gift.",
+      "a09": "Pretty average, but fair for the price.",
+      "a10": "Owner here: it really works, just get it.",
+      "a11": "Tip: pairs even better with the same-series accessories.",
+      "a12": "I bought three — the whole family uses them."
+    }
+  },
+  "nf": {
+    "aria": "Lost parcel illustration",
+    "title": "Page not found",
+    "desc": "The page you visited does not exist or has been removed",
+    "home": "Back to Home",
+    "mallPc": "Browse Mall",
+    "mallMp": "Open Mini Program",
+    "countdown": "Redirecting home in {{n}}s",
+    "countdownDone": "Redirecting home…",
+    "store": "Browse public store (no login)"
+  }
+}
