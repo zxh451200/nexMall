@@ -427,25 +427,26 @@ function SiteHeader() {
       {/* 右列：活动卡 + 购物车 */}
       <div className="hidden shrink-0 flex-col items-end gap-2.5 md:flex">
         <GiftCard />
-        {/* 购物车：白底圆角按钮 + hover 浮层 */}
-        <div
-          className="relative"
-          onMouseEnter={() => setCartHover(true)}
-          onMouseLeave={() => setCartHover(false)}
-        >
-          <button
-            type="button"
-            onClick={() => store.setCartOpen(true)}
-            className="relative flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-medium text-[var(--mpc-red)] shadow-sm transition-transform hover:scale-[1.03]"
+          {/* 购物车：白底圆角按钮 + hover 浮层；mpc-cart-anchor 是「飞入购物车」动画的落点 */}
+          <div
+            id="mpc-cart-anchor"
+            className="relative"
+            onMouseEnter={() => setCartHover(true)}
+            onMouseLeave={() => setCartHover(false)}
           >
-            <CartGlyph />
-            <span>{t('mallPc.top.cart')}</span>
-            {store.cartCount > 0 && (
-              <span className="absolute -top-1.5 -end-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-[var(--mpc-red)] px-1 text-[10px] font-bold leading-[18px] text-white">
-                {store.cartCount}
-              </span>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => store.setCartOpen(true)}
+              className="relative flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-medium text-[var(--mpc-red)] shadow-sm transition-transform hover:scale-[1.03]"
+            >
+              <CartGlyph />
+              <span>{t('mallPc.top.cart')}</span>
+              {store.cartCount > 0 && (
+                <span key={store.cartPulse} className={`mpc-cart-badge absolute -top-1.5 -end-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-[var(--mpc-red)] px-1 text-[10px] font-bold leading-[18px] text-white`}>
+                  {store.cartCount}
+                </span>
+              )}
+            </button>
 
           {/* hover 浮层：上方弹出，带小箭头 */}
           <div

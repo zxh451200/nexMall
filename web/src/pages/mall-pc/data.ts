@@ -56,6 +56,7 @@ export interface Product {
   shop: string // 所属店铺 id
   flash?: { price: number; sold: number; total: number }
   plusPrice?: number // PLUS 会员价（部分商品专享，见 PLUS_PRICES）
+  photos?: string[] // 免费图库真实照片（web/src/assets/mall/，由 photos.ts 挂载；缺失时回退渐变占位）
 }
 
 export interface Shop {
@@ -88,6 +89,7 @@ export interface Banner {
   subKey: string
   ctaKey: string
   tone: number // chart token 编号 1..5
+  photo?: string // banner 背景真实照片（缺失时回退 tone 渐变）
 }
 
 export interface Coupon {
@@ -126,6 +128,15 @@ export const CATEGORIES: Cat[] = [
       { id: 'c1s1', nameKey: 'mallPc.sub.c1s1' },
       { id: 'c1s2', nameKey: 'mallPc.sub.c1s2' },
       { id: 'c1s3', nameKey: 'mallPc.sub.c1s3' },
+      { id: 'c1s4', nameKey: 'mallPc.sub.c1s4' },
+      { id: 'c1s5', nameKey: 'mallPc.sub.c1s5' },
+      { id: 'c1s6', nameKey: 'mallPc.sub.c1s6' },
+      { id: 'c1s7', nameKey: 'mallPc.sub.c1s7' },
+      { id: 'c1s8', nameKey: 'mallPc.sub.c1s8' },
+      { id: 'c1s9', nameKey: 'mallPc.sub.c1s9' },
+      { id: 'c1s10', nameKey: 'mallPc.sub.c1s10' },
+      { id: 'c1s11', nameKey: 'mallPc.sub.c1s11' },
+      { id: 'c1s12', nameKey: 'mallPc.sub.c1s12' },
     ],
   },
   {
@@ -136,6 +147,12 @@ export const CATEGORIES: Cat[] = [
       { id: 'c2s1', nameKey: 'mallPc.sub.c2s1' },
       { id: 'c2s2', nameKey: 'mallPc.sub.c2s2' },
       { id: 'c2s3', nameKey: 'mallPc.sub.c2s3' },
+      { id: 'c2s4', nameKey: 'mallPc.sub.c2s4' },
+      { id: 'c2s5', nameKey: 'mallPc.sub.c2s5' },
+      { id: 'c2s6', nameKey: 'mallPc.sub.c2s6' },
+      { id: 'c2s7', nameKey: 'mallPc.sub.c2s7' },
+      { id: 'c2s8', nameKey: 'mallPc.sub.c2s8' },
+      { id: 'c2s9', nameKey: 'mallPc.sub.c2s9' },
     ],
   },
   {
@@ -146,6 +163,12 @@ export const CATEGORIES: Cat[] = [
       { id: 'c3s1', nameKey: 'mallPc.sub.c3s1' },
       { id: 'c3s2', nameKey: 'mallPc.sub.c3s2' },
       { id: 'c3s3', nameKey: 'mallPc.sub.c3s3' },
+      { id: 'c3s4', nameKey: 'mallPc.sub.c3s4' },
+      { id: 'c3s5', nameKey: 'mallPc.sub.c3s5' },
+      { id: 'c3s6', nameKey: 'mallPc.sub.c3s6' },
+      { id: 'c3s7', nameKey: 'mallPc.sub.c3s7' },
+      { id: 'c3s8', nameKey: 'mallPc.sub.c3s8' },
+      { id: 'c3s9', nameKey: 'mallPc.sub.c3s9' },
     ],
   },
   {
@@ -156,6 +179,12 @@ export const CATEGORIES: Cat[] = [
       { id: 'c4s1', nameKey: 'mallPc.sub.c4s1' },
       { id: 'c4s2', nameKey: 'mallPc.sub.c4s2' },
       { id: 'c4s3', nameKey: 'mallPc.sub.c4s3' },
+      { id: 'c4s4', nameKey: 'mallPc.sub.c4s4' },
+      { id: 'c4s5', nameKey: 'mallPc.sub.c4s5' },
+      { id: 'c4s6', nameKey: 'mallPc.sub.c4s6' },
+      { id: 'c4s7', nameKey: 'mallPc.sub.c4s7' },
+      { id: 'c4s8', nameKey: 'mallPc.sub.c4s8' },
+      { id: 'c4s9', nameKey: 'mallPc.sub.c4s9' },
     ],
   },
   {
@@ -166,6 +195,12 @@ export const CATEGORIES: Cat[] = [
       { id: 'c5s1', nameKey: 'mallPc.sub.c5s1' },
       { id: 'c5s2', nameKey: 'mallPc.sub.c5s2' },
       { id: 'c5s3', nameKey: 'mallPc.sub.c5s3' },
+      { id: 'c5s4', nameKey: 'mallPc.sub.c5s4' },
+      { id: 'c5s5', nameKey: 'mallPc.sub.c5s5' },
+      { id: 'c5s6', nameKey: 'mallPc.sub.c5s6' },
+      { id: 'c5s7', nameKey: 'mallPc.sub.c5s7' },
+      { id: 'c5s8', nameKey: 'mallPc.sub.c5s8' },
+      { id: 'c5s9', nameKey: 'mallPc.sub.c5s9' },
     ],
   },
   {
@@ -176,6 +211,12 @@ export const CATEGORIES: Cat[] = [
       { id: 'c6s1', nameKey: 'mallPc.sub.c6s1' },
       { id: 'c6s2', nameKey: 'mallPc.sub.c6s2' },
       { id: 'c6s3', nameKey: 'mallPc.sub.c6s3' },
+      { id: 'c6s4', nameKey: 'mallPc.sub.c6s4' },
+      { id: 'c6s5', nameKey: 'mallPc.sub.c6s5' },
+      { id: 'c6s6', nameKey: 'mallPc.sub.c6s6' },
+      { id: 'c6s7', nameKey: 'mallPc.sub.c6s7' },
+      { id: 'c6s8', nameKey: 'mallPc.sub.c6s8' },
+      { id: 'c6s9', nameKey: 'mallPc.sub.c6s9' },
     ],
   },
   {
@@ -186,6 +227,12 @@ export const CATEGORIES: Cat[] = [
       { id: 'c7s1', nameKey: 'mallPc.sub.c7s1' },
       { id: 'c7s2', nameKey: 'mallPc.sub.c7s2' },
       { id: 'c7s3', nameKey: 'mallPc.sub.c7s3' },
+      { id: 'c7s4', nameKey: 'mallPc.sub.c7s4' },
+      { id: 'c7s5', nameKey: 'mallPc.sub.c7s5' },
+      { id: 'c7s6', nameKey: 'mallPc.sub.c7s6' },
+      { id: 'c7s7', nameKey: 'mallPc.sub.c7s7' },
+      { id: 'c7s8', nameKey: 'mallPc.sub.c7s8' },
+      { id: 'c7s9', nameKey: 'mallPc.sub.c7s9' },
     ],
   },
   {
@@ -196,6 +243,12 @@ export const CATEGORIES: Cat[] = [
       { id: 'c8s1', nameKey: 'mallPc.sub.c8s1' },
       { id: 'c8s2', nameKey: 'mallPc.sub.c8s2' },
       { id: 'c8s3', nameKey: 'mallPc.sub.c8s3' },
+      { id: 'c8s4', nameKey: 'mallPc.sub.c8s4' },
+      { id: 'c8s5', nameKey: 'mallPc.sub.c8s5' },
+      { id: 'c8s6', nameKey: 'mallPc.sub.c8s6' },
+      { id: 'c8s7', nameKey: 'mallPc.sub.c8s7' },
+      { id: 'c8s8', nameKey: 'mallPc.sub.c8s8' },
+      { id: 'c8s9', nameKey: 'mallPc.sub.c8s9' },
     ],
   },
 ]
@@ -228,6 +281,67 @@ export const PRODUCTS: Product[] = [
 ]
 
 export const PRODUCT_MAP: Record<string, Product> = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]))
+
+/* ==================== 免费图库真实照片挂载（web/scripts/fetch-mall-images.mjs 下载） ==================== */
+
+import { BANNER_PHOTOS, FLOOR_PHOTO, LIVE_COVER_PHOTOS, PRODUCT_PHOTOS, PROMO_PHOTO } from './photos'
+
+for (const p of PRODUCTS) {
+  const ph = PRODUCT_PHOTOS[p.id]
+  if (ph && ph.length > 0) p.photos = ph
+}
+
+/**
+ * 收货地区三级联动 mock（省/市/区）。
+ * 地区名为 mock 数据（与打码昵称同类，不走 i18n），首选项与顶栏默认「星城 · 星选区」对应。
+ */
+export interface RegionNode {
+  name: string
+  children?: RegionNode[]
+}
+
+export const REGIONS: RegionNode[] = [
+  {
+    name: '星州省',
+    children: [
+      { name: '星城市', children: [{ name: '星选区' }, { name: '云湖区' }, { name: '朝阳里' }] },
+      { name: '临江市', children: [{ name: '江东区' }, { name: '滨湖新区' }] },
+    ],
+  },
+  {
+    name: '云海省',
+    children: [
+      { name: '海州市', children: [{ name: '海港区' }, { name: '银滩区' }] },
+      { name: '珠明市', children: [{ name: '明城区' }, { name: '渔人湾' }] },
+    ],
+  },
+  {
+    name: '岚山省',
+    children: [
+      { name: '岚州市', children: [{ name: '岚东区' }, { name: '杏花里' }] },
+      { name: '石门市', children: [{ name: '石门区' }, { name: '柳岸新区' }] },
+    ],
+  },
+  {
+    name: '苍梧省',
+    children: [{ name: '苍梧市', children: [{ name: '苍梧区' }, { name: '桂花巷' }] }],
+  },
+]
+
+/** 详情页「促销」行内容（优惠折叠交互：默认 1 条，展开全部 4 条） */
+export const PROMO_LINES = ['mallPc.detail.promo1', 'mallPc.detail.promo2', 'mallPc.detail.promo3', 'mallPc.detail.promo4']
+
+/** 评价 tag 云（ReviewsPanel 顶部筛选，i18n key + 命中该 tag 的评价按确定性哈希分配） */
+export const REVIEW_TAGS = [
+  'mallPc.revtag.t1',
+  'mallPc.revtag.t2',
+  'mallPc.revtag.t3',
+  'mallPc.revtag.t4',
+  'mallPc.revtag.t5',
+  'mallPc.revtag.t6',
+  'mallPc.revtag.t7',
+  'mallPc.revtag.t8',
+]
 
 /** PLUS 会员价：仅部分商品享受，开通会员后商品卡/详情/购物车按此价格展示 */
 const PLUS_PRICES: Record<string, number> = {
@@ -469,17 +583,30 @@ export interface LiveRoom {
   viewers: number // 初始在线人数
   likes: number // 初始点赞数
   productIds: string[] // 讲解商品轮换
+  coverPhoto?: string // 直播封面真实照片（缺失时回退 coverArt 渐变）
 }
 
 export const LIVE_ROOMS: LiveRoom[] = [
-  { id: 'lv1', titleKey: 'mallPc.live.r1', streamer: '桃**', icon: Smartphone, coverArt: 1, tone: 1, viewers: 12400, likes: 86000, productIds: ['p01', 'p03', 'p02'] },
-  { id: 'lv2', titleKey: 'mallPc.live.r2', streamer: '糖**', icon: CookingPot, coverArt: 6, tone: 3, viewers: 8600, likes: 42000, productIds: ['p13', 'p14', 'p15'] },
-  { id: 'lv3', titleKey: 'mallPc.live.r3', streamer: '柚**', icon: Sparkles, coverArt: 5, tone: 5, viewers: 5300, likes: 28000, productIds: ['p10', 'p11', 'p12'] },
-  { id: 'lv4', titleKey: 'mallPc.live.r4', streamer: '北**', icon: Shirt, coverArt: 4, tone: 4, viewers: 21000, likes: 135000, productIds: ['p07', 'p08', 'p09'] },
-  { id: 'lv5', titleKey: 'mallPc.live.r5', streamer: '笙**', icon: Sofa, coverArt: 2, tone: 2, viewers: 3900, likes: 15000, productIds: ['p16', 'p17', 'p18'] },
+  { id: 'lv1', titleKey: 'mallPc.live.r1', streamer: '桃桃酱', icon: Smartphone, coverArt: 1, tone: 1, viewers: 12400, likes: 86000, productIds: ['p01', 'p03', 'p02'] },
+  { id: 'lv2', titleKey: 'mallPc.live.r2', streamer: '糖糖爱分享', icon: CookingPot, coverArt: 6, tone: 3, viewers: 8600, likes: 42000, productIds: ['p13', 'p14', 'p15'] },
+  { id: 'lv3', titleKey: 'mallPc.live.r3', streamer: '柚子小姐', icon: Sparkles, coverArt: 5, tone: 5, viewers: 5300, likes: 28000, productIds: ['p10', 'p11', 'p12'] },
+  { id: 'lv4', titleKey: 'mallPc.live.r4', streamer: '北方有佳物', icon: Shirt, coverArt: 4, tone: 4, viewers: 21000, likes: 135000, productIds: ['p07', 'p08', 'p09'] },
+  { id: 'lv5', titleKey: 'mallPc.live.r5', streamer: '笙歌晚', icon: Sofa, coverArt: 2, tone: 2, viewers: 3900, likes: 15000, productIds: ['p16', 'p17', 'p18'] },
 ]
 
 export const LIVE_MAP: Record<string, LiveRoom> = Object.fromEntries(LIVE_ROOMS.map((r) => [r.id, r]))
+
+/* banner / 直播封面照片挂载（需在 BANNERS / LIVE_ROOMS 声明之后） */
+for (const b of BANNERS) {
+  const ph = BANNER_PHOTOS[b.id]
+  if (ph) b.photo = ph
+}
+for (const room of LIVE_ROOMS) {
+  const ph = LIVE_COVER_PHOTOS[room.id]
+  if (ph) room.coverPhoto = ph
+}
+
+export { PROMO_PHOTO, FLOOR_PHOTO } from './photos'
 
 /** 直播间 mock 弹幕文案池 */
 export const LIVE_DM_KEYS = Array.from({ length: 10 }, (_, i) => `mallPc.live.dm${String(i + 1).padStart(2, '0')}`)

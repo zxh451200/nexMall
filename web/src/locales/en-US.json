@@ -654,7 +654,24 @@
       "specTable": "Specifications",
       "richDesc": "Product story",
       "tabQa": "Q&A",
-      "plusPrice": "PLUS member price"
+      "plusPrice": "PLUS member price",
+      "promoExpand": "View all offers",
+      "promoCollapse": "Collapse offers",
+      "promo1": "¥40 off every ¥299 across stores, stackable with shop coupons",
+      "promo2": "Earn a ¥30 StarPick voucher on your order, credited next day",
+      "promo3": "Free StarPick gift-box packaging with purchase",
+      "promo4": "Limited-time price drop, today only",
+      "promoTag2": "Coupon",
+      "promoTag3": "Gift",
+      "promoTag4": "Sale",
+      "selected": "Selected",
+      "deliverPrefix": "Deliver to: ",
+      "selectedQty": "Qty ×{{qty}}",
+      "svcTip1": "7-day no-reason return & exchange",
+      "svcTip2": "Fast returns: door pickup · refund within 24h",
+      "thumbPrev": "Previous thumbnails",
+      "thumbNext": "Next thumbnails",
+      "alsoPage": "View recommendation group {{n}}"
     },
     "spec": {
       "optA": "Starlight White",
@@ -680,7 +697,10 @@
       "addSuccess": "Added to cart",
       "orderSuccess": "Order placed (demo only, no real charge)",
       "select": "Select item",
-      "plusSaved": "PLUS saved ¥{{saved}}"
+      "plusSaved": "PLUS saved ¥{{saved}}",
+      "addedTitle": "Added to cart",
+      "addedGo": "Go to cart & checkout",
+      "addedKeep": "Keep shopping"
     },
     "fav": {
       "title": "Favorites",
@@ -875,6 +895,11 @@
       "reply": "Seller follow-up",
       "like": "Like",
       "liked": "Liked",
+      "tagTitle": "What buyers say",
+      "lbOpen": "View full image",
+      "lbClose": "Close full image",
+      "lbPrev": "Previous image",
+      "lbNext": "Next image",
       "c01": "Excellent quality, totally beyond expectations. Shipping was fast too!",
       "c02": "Well packed and arrived intact. Five stars!",
       "c03": "Waited a few days before reviewing — great experience, recommended.",
@@ -903,6 +928,16 @@
       "r2": "Your feedback is received and we will keep improving. See you next time!",
       "r3": "Thanks for the review — reach out to our online support anytime.",
       "r4": "Your satisfaction is our biggest motivation. Welcome back anytime!"
+    },
+    "revtag": {
+      "t1": "Great quality",
+      "t2": "Fast shipping",
+      "t3": "Great value",
+      "t4": "Beautiful packaging",
+      "t5": "Looks great",
+      "t6": "Attentive service",
+      "t7": "Would buy again",
+      "t8": "Worth every penny"
     },
     "shop": {
       "title": "Shop",

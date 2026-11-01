@@ -80,9 +80,13 @@ export function TopBar() {
   return (
     <div className="bg-[var(--mpc-topbar)] text-xs text-muted-foreground">
       <div className="mpc-container flex h-[30px] items-center justify-between px-2">
-        {/* 左：送货至占位 */}
-        <span className="hidden min-w-0 truncate md:inline">{t('mallPc.top.deliverTo')}</span>
-        <span className="md:hidden">{t('mallPc.top.deliverTo')}</span>
+        {/* 左：送货至（详情页三级联动选择后文本同步更新） */}
+        <span className="hidden min-w-0 truncate md:inline">
+          {store.region ? `${t('mallPc.detail.deliverPrefix')}${store.region.p} · ${store.region.c} · ${store.region.d}` : t('mallPc.top.deliverTo')}
+        </span>
+        <span className="md:hidden">
+          {store.region ? `${t('mallPc.detail.deliverPrefix')}${store.region.p} · ${store.region.c} · ${store.region.d}` : t('mallPc.top.deliverTo')}
+        </span>
 
         {/* 右：服务链接一排 */}
         <div className="flex items-center">

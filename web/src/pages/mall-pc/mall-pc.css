@@ -705,3 +705,95 @@
     transform: none;
   }
 }
+
+/* ==================== 第六轮：真实照片 + 详情页京东式交互精修 ==================== */
+
+/* 真实照片上的轻微渐变压角（底部轻压暗，保证浮层白字可读） */
+.mpc-photo-shade {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 38%);
+}
+
+/* 商品卡 hover 时照片同步微缩放（与 SVG 占位一致的手感） */
+.mpc-card:hover .mpc-art img {
+  transform: scale(1.08);
+}
+
+/* ---- 飞入购物车：60px 商品小图沿贝塞尔曲线飞行（transform 逐帧由 JS 写入） ---- */
+.mpc-fly-img {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  will-change: transform, opacity;
+}
+
+/* ---- 购物车角标弹跳（飞入动画落点时随 key 重放） ---- */
+.mpc-cart-badge {
+  animation: mpc-badge-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes mpc-badge-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  55% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---- 顶部「成功加入购物车」提示条：从页面顶部中央滑下 ---- */
+.mpc-addbar {
+  animation: mpc-addbar-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mpc-addbar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.rtl .mpc-addbar {
+  animation: mpc-addbar-in-rtl 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mpc-addbar-in-rtl {
+  from {
+    opacity: 0;
+    transform: translate(50%, -18px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(50%, 0);
+  }
+}
+
+/* ---- 配送至三级联动面板：100ms 淡入 ---- */
+.mpc-region-pop {
+  animation: mpc-region-in 0.1s ease;
+}
+@keyframes mpc-region-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- 详情吸顶加购条位移已用 Tailwind transition-transform，无需额外样式 ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .mpc-fly-img,
+  .mpc-cart-badge,
+  .mpc-addbar,
+  .rtl .mpc-addbar,
+  .mpc-region-pop {
+    animation: none !important;
+  }
+}

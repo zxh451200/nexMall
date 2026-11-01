@@ -15,10 +15,18 @@ export function formatViewers(n: number): string {
   return n >= 10000 ? `${(n / 10000).toFixed(1)}w` : n.toLocaleString()
 }
 
-/** 直播封面：与 ArtImage 同族的内联 SVG 渐变占位（不外链图片） */
-function LiveCover({ room, className }: { room: LiveRoom; className?: string }) {
+/** 直播封面：有真实照片用 <img>，否则回退与 ArtImage 同族的内联 SVG 渐变占位 */
+export function LiveCover({ room, className }: { room: LiveRoom; className?: string }) {
   const gid = `mpclg-${room.id}`
   const Icon = room.icon
+  if (room.coverPhoto) {
+    return (
+      <div className={`mpc-art relative overflow-hidden ${className ?? ''}`}>
+        <img src={room.coverPhoto} alt="" loading="lazy" decoding="async" className="block h-full w-full object-cover" aria-hidden="true" />
+        <span className="mpc-photo-shade pointer-events-none absolute inset-0" aria-hidden="true" />
+      </div>
+    )
+  }
   return (
     <div className={`mpc-art relative overflow-hidden ${className ?? ''}`}>
       <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" aria-hidden="true">

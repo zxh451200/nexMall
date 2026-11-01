@@ -143,11 +143,14 @@ export function LiveRoom() {
 
   return (
     <div className="mpc-overlay fixed inset-0 z-[55] flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label={t(room.titleKey)}>
-      {/* 视频区：渐变 + SVG 呼吸光斑占位 */}
+      {/* 视频区：渐变 + 直播封面照片（弱化打底）+ SVG 呼吸光斑占位 */}
       <div
         className="relative flex-1 overflow-hidden"
         style={{ background: `linear-gradient(150deg, var(--mpc-art-${room.coverArt}a) 0%, var(--mpc-art-${room.coverArt}b) 60%, #101014 100%)` }}
       >
+        {room.coverPhoto && (
+          <img src={room.coverPhoto} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-35" aria-hidden="true" />
+        )}
         <span className="mpc-live-blob left-[8%] top-[12%] size-64" aria-hidden="true" />
         <span className="mpc-live-blob right-[6%] top-[30%] size-80 [animation-delay:-2.6s]" aria-hidden="true" />
         <span className="mpc-live-blob bottom-[18%] left-[30%] size-72 [animation-delay:-5.1s]" aria-hidden="true" />

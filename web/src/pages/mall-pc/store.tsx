@@ -17,6 +17,19 @@ export interface CatFilter {
   sub?: string
 }
 
+/** 收货地区（省/市/区 mock，中文名走 data.ts 的 REGIONS，不走 i18n） */
+export interface Region {
+  p: string
+  c: string
+  d: string
+}
+
+/** 加购成功提示条（京东式，页面顶部滑下）携带的数据 */
+export interface AddBannerInfo {
+  productId: string
+  qty: number
+}
+
 interface StoreMsg {
   id: string
   read: boolean
@@ -39,7 +52,7 @@ function save(key: string, value: unknown) {
   }
 }
 
-export type DetailTab = 'info' | 'specs' | 'service' | 'reviews' | 'qa'
+export type DetailTab = 'reviews' | 'info' | 'specs' | 'service' | 'also' | 'qa'
 
 interface StoreValue {
   loggedIn: boolean
@@ -99,6 +112,16 @@ interface StoreValue {
   toggleFollowStreamer: (id: string) => void
   toastKey: string | null
   showToast: (key: string) => void
+  /** 购物车角标弹跳计数：飞入购物车动画落点时 +1（触发 SiteHeader 角标重放弹跳动画） */
+  cartPulse: number
+  pulseCart: () => void
+  /** 顶部加购成功提示条（京东式）：飞入动画开始时展示，3s 自动收起 */
+  addBanner: AddBannerInfo | null
+  showAddBanner: (info: AddBannerInfo) => void
+  hideAddBanner: () => void
+  /** 收货地区（配送至三级联动选择结果，null = 未改过、展示默认文案） */
+  region: Region | null
+  setRegion: (r: Region) => void
 }
 
 const StoreCtx = createContext<StoreValue | null>(null)
@@ -119,7 +142,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [claimedCoupons, setClaimedCoupons] = useState<string[]>(() => load<string[]>(LS_COUPONS, []))
   const [cartCoupon, setCartCoupon] = useState<string | null>(null)
   const [detail, setDetail] = useState<Product | null>(null)
-  const [detailTab, setDetailTab] = useState<DetailTab>('info')
+  const [detailTab, setDetailTab] = useState<DetailTab>('reviews')
   const [cartOpen, setCartOpen] = useState(false)
   const [favOpen, setFavOpen] = useState(false)
   const [shopId, setShopId] = useState<string | null>(null)
@@ -135,6 +158,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   ])
   const [toastKey, setToastKey] = useState<string | null>(null)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [cartPulse, setCartPulse] = useState(0)
+  const [addBanner, setAddBanner] = useState<AddBannerInfo | null>(null)
+  const addBannerTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [region, setRegionState] = useState<Region | null>(null)
 
   useEffect(() => save(LS_CART, cart), [cart])
   useEffect(() => save(LS_FAV, favorites), [favorites])
@@ -151,7 +178,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => {
     if (toastTimer.current) clearTimeout(toastTimer.current)
+    if (addBannerTimer.current) clearTimeout(addBannerTimer.current)
   }, [])
+
+  const pulseCart = useCallback(() => setCartPulse((n) => n + 1), [])
+
+  const hideAddBanner = useCallback(() => {
+    if (addBannerTimer.current) clearTimeout(addBannerTimer.current)
+    setAddBanner(null)
+  }, [])
+
+  const showAddBanner = useCallback((info: AddBannerInfo) => {
+    if (addBannerTimer.current) clearTimeout(addBannerTimer.current)
+    setAddBanner(info)
+    addBannerTimer.current = setTimeout(() => setAddBanner(null), 3200)
+  }, [])
+
+  const setRegion = useCallback((r: Region) => setRegionState(r), [])
 
   const addToCart = useCallback((productId: string, spec: string, qty: number) => {
     setCart((prev) => {
@@ -244,7 +287,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const openDetail = useCallback((p: Product, tab?: DetailTab) => {
     setDetail(p)
-    setDetailTab(tab ?? 'info')
+    setDetailTab(tab ?? 'reviews') // 京东新版：打开即见「大家评」
   }, [])
 
   const openShop = useCallback((id: string) => {
@@ -330,6 +373,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toggleFollowStreamer,
     toastKey,
     showToast,
+    cartPulse,
+    pulseCart,
+    addBanner,
+    showAddBanner,
+    hideAddBanner,
+    region,
+    setRegion,
   }
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>

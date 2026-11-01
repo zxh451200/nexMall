@@ -6,9 +6,10 @@
  */
 import { useTranslation } from 'react-i18next'
 import { Check } from 'lucide-react'
-import { PRODUCT_MAP } from '../data'
+import { LIVE_MAP, PRODUCT_MAP } from '../data'
 import { useStore } from '../store'
 import { ArtImage } from './ArtImage'
+import { LiveCover } from './LiveFloor'
 
 function CardShell({
   titleKey,
@@ -64,28 +65,16 @@ export function MiniCards() {
           </div>
         </CardShell>
 
-        {/* 2. 星选直播 */}
+        {/* 2. 星选直播（真实照片封面） */}
         <CardShell titleKey="mallPc.mini.live" onMore={() => store.openLive('lv1')}>
           <button type="button" onClick={() => store.openLive('lv1')} className="relative flex-1 overflow-hidden rounded-sm text-start">
-            <span className="mpc-art block h-[104px] w-full">
-              <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" aria-hidden="true">
-                <defs>
-                  <linearGradient id="mpc-mini-live" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="var(--mpc-art-1a)" />
-                    <stop offset="100%" stopColor="var(--mpc-art-1b)" />
-                  </linearGradient>
-                </defs>
-                <rect width="160" height="100" fill="url(#mpc-mini-live)" />
-                <circle cx="128" cy="16" r="24" fill="rgba(255,255,255,0.2)" />
-                <path d="M0 76 Q 40 62 80 74 T 160 68 V 100 H 0 Z" fill="rgba(255,255,255,0.16)" />
-              </svg>
-            </span>
+            {LIVE_MAP['lv1'] && <LiveCover room={LIVE_MAP['lv1']} className="h-[104px] w-full" />}
             <span className="mpc-live-badge absolute start-1.5 top-1.5 flex items-center gap-1 rounded-sm bg-[var(--mpc-red)] px-1.5 py-0.5 text-[9px] font-black tracking-wider text-white">
               <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
               LIVE
             </span>
             <span className="absolute bottom-1.5 start-1.5 rounded-full bg-black/40 px-2 py-0.5 text-[10px] text-white backdrop-blur">
-              {t('mallPc.live.r1').slice(0, 10)} · 桃**
+              {t('mallPc.live.r1').slice(0, 10)} · {LIVE_MAP['lv1']?.streamer}
             </span>
           </button>
           <p className="mt-1.5 text-xs font-semibold text-[var(--mpc-red)]">{t('mallPc.mini.liveTip')}</p>

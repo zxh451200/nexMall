@@ -146,10 +146,22 @@ export function HeroCarousel() {
           style={{ background: `linear-gradient(120deg, hsl(var(--chart-${b.tone}) / 0.85), hsl(var(--chart-${b.tone}) / 0.45))` }}
           aria-hidden={i !== idx}
         >
-          <div className="absolute inset-0">
-            <div className="absolute end-10 top-6 size-40 rounded-full bg-white/10" aria-hidden="true" />
-            <div className="absolute -bottom-8 end-32 size-24 rounded-full bg-white/15" aria-hidden="true" />
-          </div>
+          {/* 真实照片背景 + 品牌色调渐变压暗（保证白字可读）；无照片时回退光斑装饰 */}
+          {b.photo ? (
+            <>
+              <img src={b.photo} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" />
+              <span
+                className="absolute inset-0"
+                style={{ background: `linear-gradient(100deg, hsl(var(--chart-${b.tone}) / 0.82) 0%, hsl(var(--chart-${b.tone}) / 0.55) 55%, hsl(var(--chart-${b.tone}) / 0.25) 100%)` }}
+                aria-hidden="true"
+              />
+            </>
+          ) : (
+            <div className="absolute inset-0">
+              <div className="absolute end-10 top-6 size-40 rounded-full bg-white/10" aria-hidden="true" />
+              <div className="absolute -bottom-8 end-32 size-24 rounded-full bg-white/15" aria-hidden="true" />
+            </div>
+          )}
           <div className="relative flex h-full flex-col items-start justify-center gap-2.5 p-6 text-white md:p-10">
             <span className="bg-white/20 px-3 py-1 text-xs font-medium backdrop-blur">{t('mallPc.banner.tag')}</span>
             <h2 className="max-w-md text-2xl font-bold leading-tight drop-shadow md:text-3xl">{t(b.titleKey)}</h2>

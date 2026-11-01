@@ -1,112 +1,17 @@
 {
   "schema_version": "mimosa-task-review/v2",
-  "run_id": "20261101T023315300Z-29992-ad11eb80fe38",
+  "run_id": "20261101T043839306Z-5868-c9a5c0d14793",
   "run_status": "inconclusive",
   "errors": [
     {
       "stage": "bash-discovery",
-      "target": "web/src/framework/modules/server-monitor/ServerMonitorPage.tsx",
-      "reason": "bash_discovery_truncated: changed-file discovery exceeded 80 files"
-    },
-    {
-      "stage": "candidate-select",
-      "target": "tmp_dbfix/main.go",
-      "reason": "changed_file_unreadable: observed changed file no longer exists or cannot be read"
-    },
-    {
-      "stage": "candidate-select",
-      "target": "web/src/framework/ui/dropdown-menu.tsx",
-      "reason": "candidate_limit_exceeded: 60 changed reviewable file(s) were not scanned because the limit is 20"
-    },
-    {
-      "stage": "baseline-read",
-      "target": "web/src/framework/upload/toWebp.ts",
-      "reason": "baseline_snapshot_unreadable: file is missing from task baseline"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/pages/plugin-manager/PluginPage.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/vite.config.ts",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/App.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/main.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/upload/toWebp.ts",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/upload/types.ts",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/upload/uploadClient.ts",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/upload/UploaderTiles.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/ui/badge.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/ui/button.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/ui/calendar.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/ui/card.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/ui/checkbox.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/ui/command.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/ui/dialog.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/framework/ui/drawer.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "supply-chain-check",
       "target": ".",
-      "reason": "stop_budget_exhausted: focused supply-chain check was not run before the gate budget"
+      "reason": "bash_discovery_incomplete: task baseline unavailable"
+    },
+    {
+      "stage": "baseline",
+      "target": ".",
+      "reason": "baseline_missing: task baseline is unavailable"
     }
   ],
   "coverage": {
@@ -114,35 +19,35 @@
     "status": "partial",
     "scope": "hook_observed_diff",
     "baseline": {
-      "complete": true,
-      "captured_files": 1477,
-      "candidate_limit": 5000,
+      "complete": false,
+      "captured_files": 0,
+      "candidate_limit": 20,
       "truncated": false,
       "enumeration_error_count": 0,
       "snapshot_error_count": 0,
-      "compensated_target_count": 64
+      "compensated_target_count": 0
     },
     "change_tracking": {
-      "touched_observed": 2,
-      "touched_retained": 2,
+      "touched_observed": 0,
+      "touched_retained": 0,
       "truncated": false,
       "bash_mutation": true,
-      "bash_discovered": 80,
+      "bash_discovered": 0,
       "bash_discovery_limit": 80,
-      "bash_discovery_truncated": true
+      "bash_discovery_truncated": false
     },
     "candidates": {
-      "eligible_files": 80,
-      "selected_files": 20,
+      "eligible_files": 0,
+      "selected_files": 0,
       "limit": 20,
-      "truncated": true
+      "truncated": false
     },
     "scanning": {
-      "required_files": 16,
+      "required_files": 0,
       "scanned_files": 0,
       "skipped_files": 0,
-      "failed_files": 16,
-      "project_checks_required": 1,
+      "failed_files": 0,
+      "project_checks_required": 0,
       "project_checks_completed": 0
     },
     "notification": {
@@ -152,780 +57,57 @@
       "truncated": false
     },
     "reason_counts": {
-      "bash_discovery_truncated": 1,
-      "changed_file_unreadable": 1,
-      "candidate_limit_exceeded": 1,
-      "baseline_snapshot_unreadable": 1,
-      "scanner_failed": 16,
-      "stop_budget_exhausted": 1,
-      "project_check_failed": 21
+      "bash_discovery_incomplete": 1,
+      "baseline_missing": 1,
+      "project_check_failed": 2
     },
     "reasons": [
       {
-        "code": "bash_discovery_truncated",
+        "code": "bash_discovery_incomplete",
         "stage": "bash-discovery",
-        "target": "web/src/framework/modules/server-monitor/ServerMonitorPage.tsx",
-        "detail": "changed-file discovery exceeded 80 files",
-        "affects_completion": true
-      },
-      {
-        "code": "changed_file_unreadable",
-        "stage": "candidate-select",
-        "target": "tmp_dbfix/main.go",
-        "detail": "observed changed file no longer exists or cannot be read",
-        "affects_completion": true
-      },
-      {
-        "code": "candidate_limit_exceeded",
-        "stage": "candidate-select",
-        "target": "web/src/framework/ui/dropdown-menu.tsx",
-        "detail": "60 changed reviewable file(s) were not scanned because the limit is 20",
-        "affects_completion": true
-      },
-      {
-        "code": "baseline_snapshot_unreadable",
-        "stage": "baseline-read",
-        "target": "web/src/framework/upload/toWebp.ts",
-        "detail": "file is missing from task baseline",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/pages/plugin-manager/PluginPage.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/vite.config.ts",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/App.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/main.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/upload/toWebp.ts",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/upload/types.ts",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/upload/uploadClient.ts",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/upload/UploaderTiles.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/badge.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/button.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/calendar.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/card.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/checkbox.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/command.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/dialog.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/drawer.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "stop_budget_exhausted",
-        "stage": "supply-chain-check",
         "target": ".",
-        "detail": "focused supply-chain check was not run before the gate budget",
+        "detail": "task baseline unavailable",
+        "affects_completion": true
+      },
+      {
+        "code": "baseline_missing",
+        "stage": "baseline",
+        "target": ".",
+        "detail": "task baseline is unavailable",
         "affects_completion": true
       },
       {
         "code": "project_check_failed",
         "stage": "bash-discovery",
-        "target": "web/src/framework/modules/server-monitor/ServerMonitorPage.tsx",
-        "detail": "bash_discovery_truncated: changed-file discovery exceeded 80 files",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "candidate-select",
-        "target": "tmp_dbfix/main.go",
-        "detail": "changed_file_unreadable: observed changed file no longer exists or cannot be read",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "candidate-select",
-        "target": "web/src/framework/ui/dropdown-menu.tsx",
-        "detail": "candidate_limit_exceeded: 60 changed reviewable file(s) were not scanned because the limit is 20",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "baseline-read",
-        "target": "web/src/framework/upload/toWebp.ts",
-        "detail": "baseline_snapshot_unreadable: file is missing from task baseline",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/pages/plugin-manager/PluginPage.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/vite.config.ts",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/App.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/main.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/upload/toWebp.ts",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/upload/types.ts",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/upload/uploadClient.ts",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/upload/UploaderTiles.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/badge.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/button.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/calendar.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/card.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/checkbox.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/command.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/dialog.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/framework/ui/drawer.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "supply-chain-check",
         "target": ".",
-        "detail": "stop_budget_exhausted: focused supply-chain check was not run before the gate budget",
+        "detail": "bash_discovery_incomplete: task baseline unavailable",
+        "affects_completion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "baseline",
+        "target": ".",
+        "detail": "baseline_missing: task baseline is unavailable",
         "affects_completion": true
       }
     ],
     "reasons_truncated": false
   },
-  "generated_at": "2026-11-01T02:33:15.300Z",
+  "generated_at": "2026-11-01T04:38:39.306Z",
   "session_id": "sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004",
   "target": ".",
-  "revision": "5dd6e6322e54324553d96e529266b6996e89fcf9",
+  "revision": "a4711aeeeb36bb12c6b3b2c00c2946cc76dcd4b7",
   "rules_version": "unavailable",
-  "diff_hash": "cfcf782f03c50d22e06c4a23dc62068cbbe5e2c0acb156764f300b3e874baedf",
+  "diff_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   "diff": {
     "algorithm": "sha256",
-    "changed_file_count": 20,
-    "changed_files": [
-      {
-        "file": "go.mod",
-        "ranges": [
-          {
-            "start": 12,
-            "end": 12
-          },
-          {
-            "start": 91,
-            "end": 93
-          }
-        ],
-        "before_hash": "fca4d70a5e46f4e103a508eeeb325cb31452fc1ba0bdcdb59d0f6622223069f1",
-        "after_hash": "9c49a9a54c8c29c223b1588020dc6b0712cbe57b4fc269f031d73da76155004f"
-      },
-      {
-        "file": "go.sum",
-        "ranges": [
-          {
-            "start": 47,
-            "end": 52
-          },
-          {
-            "start": 83,
-            "end": 84
-          },
-          {
-            "start": 153,
-            "end": 154
-          },
-          {
-            "start": 178,
-            "end": 179
-          },
-          {
-            "start": 194,
-            "end": 205
-          },
-          {
-            "start": 222,
-            "end": 223
-          },
-          {
-            "start": 226,
-            "end": 227
-          },
-          {
-            "start": 241,
-            "end": 242
-          },
-          {
-            "start": 262,
-            "end": 263
-          },
-          {
-            "start": 291,
-            "end": 291
-          },
-          {
-            "start": 627,
-            "end": 628
-          }
-        ],
-        "before_hash": "a986128040d3b2289894d1bf4dbd9adff99a8ccce446c3b8fafa5983869de080",
-        "after_hash": "4ac296131b57e649d5f1607c3e44b82ae213e856785c47a34c126585a442f996"
-      },
-      {
-        "file": "web/package-lock.json",
-        "ranges": [
-          {
-            "start": 12,
-            "end": 19
-          },
-          {
-            "start": 26,
-            "end": 26
-          },
-          {
-            "start": 66,
-            "end": 67
-          },
-          {
-            "start": 76,
-            "end": 76
-          },
-          {
-            "start": 404,
-            "end": 541
-          },
-          {
-            "start": 1271,
-            "end": 1333
-          },
-          {
-            "start": 4144,
-            "end": 4189
-          },
-          {
-            "start": 4664,
-            "end": 4708
-          },
-          {
-            "start": 4731,
-            "end": 4742
-          },
-          {
-            "start": 5409,
-            "end": 5414
-          },
-          {
-            "start": 5474,
-            "end": 5482
-          },
-          {
-            "start": 5518,
-            "end": 5523
-          },
-          {
-            "start": 5706,
-            "end": 5714
-          },
-          {
-            "start": 5992,
-            "end": 6007
-          },
-          {
-            "start": 6020,
-            "end": 6044
-          },
-          {
-            "start": 6128,
-            "end": 6136
-          },
-          {
-            "start": 6231,
-            "end": 6239
-          },
-          {
-            "start": 7153,
-            "end": 7161
-          },
-          {
-            "start": 7239,
-            "end": 7244
-          },
-          {
-            "start": 7367,
-            "end": 7375
-          }
-        ],
-        "before_hash": "0bcedd0360c27073a726e7c6364c1e7a18ea7f7e9077648e70162225f9c0ab1f",
-        "after_hash": "19f593922f6a246fd172ed8b95cf47199a22a5a2d0a5b837b6eba01eafa21e13"
-      },
-      {
-        "file": "web/package.json",
-        "ranges": [
-          {
-            "start": 14,
-            "end": 21
-          },
-          {
-            "start": 28,
-            "end": 28
-          },
-          {
-            "start": 68,
-            "end": 69
-          },
-          {
-            "start": 78,
-            "end": 78
-          }
-        ],
-        "before_hash": "320b35304c327afc1bdd4663d89871ff9b1ed34a64016148ecb454fb3a305309",
-        "after_hash": "2588478aec67a0b0e902d0eead11ce4a694b50f08d89e445f12121165f632342"
-      },
-      {
-        "file": "web/src/App.tsx",
-        "ranges": [
-          {
-            "start": 2,
-            "end": 2
-          },
-          {
-            "start": 6,
-            "end": 6
-          },
-          {
-            "start": 8,
-            "end": 8
-          },
-          {
-            "start": 20,
-            "end": 20
-          }
-        ],
-        "before_hash": "c37f57b4dc213d38b3ca48bdc1b3c17202d3c39472c56398290f948bdebdeaf0",
-        "after_hash": "9fc7643ca3a78599cc10f45d06dda0bf1fa22792a18d1209e7855e0bba306c91"
-      },
-      {
-        "file": "web/src/framework/ui/badge.tsx",
-        "ranges": [
-          {
-            "start": 5,
-            "end": 22
-          },
-          {
-            "start": 25,
-            "end": 26
-          },
-          {
-            "start": 28,
-            "end": 31
-          },
-          {
-            "start": 33,
-            "end": 41
-          }
-        ],
-        "before_hash": "b8c8d35debc0eb391a3f98f7ee1b4ee9054ad7d011d070aa79ef8f65a0185e6d",
-        "after_hash": "165cdefe171a70b20425513f883e9b669dae9c5bd585a9a31b898fb0d48095cc"
-      },
-      {
-        "file": "web/src/framework/ui/button.tsx",
-        "ranges": [
-          {
-            "start": 39,
-            "end": 42
-          },
-          {
-            "start": 44,
-            "end": 56
-          },
-          {
-            "start": 62,
-            "end": 75
-          }
-        ],
-        "before_hash": "9bd16602742549f183189f2c4250158965038a5c9775dc3fec2c038691ced615",
-        "after_hash": "67645e345ebc265598c8578d7f02fbd1a85e57045ee3713515ecaf615c5f8468"
-      },
-      {
-        "file": "web/src/framework/ui/calendar.tsx",
-        "ranges": [
-          {
-            "start": 4,
-            "end": 4
-          },
-          {
-            "start": 10,
-            "end": 17
-          },
-          {
-            "start": 22,
-            "end": 22
-          }
-        ],
-        "before_hash": "842eca6b619763fef672013f16c4104221f5ee65711c73f64000787820398583",
-        "after_hash": "3f56e37589e6e5ea999310a858251b06e09f9f21e85667b5a540940f39dbbaf7"
-      },
-      {
-        "file": "web/src/framework/ui/card.tsx",
-        "ranges": [
-          {
-            "start": 4,
-            "end": 9
-          },
-          {
-            "start": 11,
-            "end": 11
-          },
-          {
-            "start": 30,
-            "end": 31
-          }
-        ],
-        "before_hash": "4d3503fae4a737403fa50092a3b2c190391cfb52782c8efb83ef2b0d8541ef5e",
-        "after_hash": "76c1e452ac705e9b5135d361fbddb7eb9ea8a4664789457de205ce535188ee9d"
-      },
-      {
-        "file": "web/src/framework/ui/checkbox.tsx",
-        "ranges": [
-          {
-            "start": 13,
-            "end": 14
-          }
-        ],
-        "before_hash": "47812baaa1210207d9422c24d514c05aac8cf73df96891e991cf9e257169834c",
-        "after_hash": "728b32c3377ebeb6c43054398a32e9f95f14e7341b2cdd10d1401a9b4282403d"
-      },
-      {
-        "file": "web/src/framework/ui/command.tsx",
-        "ranges": [
-          {
-            "start": 92,
-            "end": 92
-          }
-        ],
-        "before_hash": "1ca79a7d4eb280be925e484480b832221ebe5e424162d574a951403d85993b9f",
-        "after_hash": "1adc753dad0ac1bdcef7b24f9fa78228057b925ba39e2c2cb451d224a2811e75"
-      },
-      {
-        "file": "web/src/framework/ui/dialog.tsx",
-        "ranges": [
-          {
-            "start": 35,
-            "end": 36
-          },
-          {
-            "start": 44,
-            "end": 44
-          }
-        ],
-        "before_hash": "9ac56f62ab68d6f978b24fc6a8e7f0403d0c4ac70c365de43f6738505106de06",
-        "after_hash": "a1309aafdfb7e056c4f5a2e70848d18a830f10f15bbbe2a35764b9b5edfbecd1"
-      },
-      {
-        "file": "web/src/framework/ui/drawer.tsx",
-        "ranges": [
-          {
-            "start": 31,
-            "end": 31
-          }
-        ],
-        "before_hash": "b4140451107886b66a022d0346be7c168dd20c134f368da411cac8204763676e",
-        "after_hash": "736c6fc746a572c09f628e0345b487b49a5abd37687fdd9a479ece139d503066"
-      },
-      {
-        "file": "web/src/framework/upload/toWebp.ts",
-        "ranges": [
-          {
-            "start": 1,
-            "end": 43
-          }
-        ],
-        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "after_hash": "4cee71b9ec67a23741136b8d118c6a9a03734db09ee93944ae45f4a861c3662a"
-      },
-      {
-        "file": "web/src/framework/upload/types.ts",
-        "ranges": [
-          {
-            "start": 19,
-            "end": 20
-          }
-        ],
-        "before_hash": "87660425c2ea7b4f51149245a207c83e34a83492fe4448c11bbcd2acaed16994",
-        "after_hash": "9e6f34a3c2d8f827c839cabcd6b3b9ea754cd0a48c231cb04c3d8d0941de6721"
-      },
-      {
-        "file": "web/src/framework/upload/uploadClient.ts",
-        "ranges": [
-          {
-            "start": 13,
-            "end": 16
-          },
-          {
-            "start": 59,
-            "end": 64
-          },
-          {
-            "start": 67,
-            "end": 69
-          },
-          {
-            "start": 71,
-            "end": 71
-          },
-          {
-            "start": 76,
-            "end": 77
-          },
-          {
-            "start": 89,
-            "end": 91
-          }
-        ],
-        "before_hash": "31cef5f3d7a635d7bd30ee1ddf65443c711d42549851fbe661819bb006b88673",
-        "after_hash": "76137c0f943d5af3f11ce6a2f260c0acb49c3824a36adda82e365f9da2411531"
-      },
-      {
-        "file": "web/src/framework/upload/UploaderTiles.tsx",
-        "ranges": [
-          {
-            "start": 40,
-            "end": 41
-          }
-        ],
-        "before_hash": "3ded822738eec9a17241449ba6d47827c8e9b73b188069355c3fc69ea898229f",
-        "after_hash": "e3e443426bf9dcb8b4eff6aad5a9d18b75f10a6bee543438c8338e0e7899ffff"
-      },
-      {
-        "file": "web/src/main.tsx",
-        "ranges": [
-          {
-            "start": 3,
-            "end": 4
-          },
-          {
-            "start": 8,
-            "end": 8
-          },
-          {
-            "start": 10,
-            "end": 10
-          },
-          {
-            "start": 17,
-            "end": 17
-          }
-        ],
-        "before_hash": "6ae352ed9c11563e56a9c8cd99b16b0d25498009b2db541d25890bb01ff65241",
-        "after_hash": "10f27a0cb4e72235e8581487439173685b2fe69243beda6dabde54206d569794"
-      },
-      {
-        "file": "web/src/pages/plugin-manager/PluginPage.tsx",
-        "ranges": [
-          {
-            "start": 16,
-            "end": 16
-          },
-          {
-            "start": 18,
-            "end": 18
-          }
-        ],
-        "before_hash": "b65419267ed715acf11329c188fd858b726d480e7c88688811b900e35b60782c",
-        "after_hash": "49d2f5d069024a3cc7a1cdd51dc484f8b4d597f7cdcca67f7e973d23a014f11d"
-      },
-      {
-        "file": "web/vite.config.ts",
-        "ranges": [
-          {
-            "start": 1,
-            "end": 1
-          },
-          {
-            "start": 5,
-            "end": 15
-          },
-          {
-            "start": 17,
-            "end": 17
-          },
-          {
-            "start": 32,
-            "end": 47
-          }
-        ],
-        "before_hash": "b918e7bf0f06a04c2daf2db72903dabc1e787d3d640fb92c091cc189b794ce00",
-        "after_hash": "5f03492d3b3e66c637abf34f94159fd3c9a33794252df779404c58d3373e9343"
-      }
-    ]
+    "changed_file_count": 0,
+    "changed_files": []
   },
   "timing": {
-    "started_at": "2026-11-01T02:33:07.858Z",
-    "completed_at": "2026-11-01T02:33:15.300Z",
-    "duration_ms": 7442,
+    "started_at": "2026-11-01T04:38:38.479Z",
+    "completed_at": "2026-11-01T04:38:39.306Z",
+    "duration_ms": 827,
     "measurement": "hook_wall_clock"
   },
   "tokens": {
@@ -940,8 +122,8 @@
     "profile": "gate",
     "operation": "Stop",
     "outcome": "partial/INCONCLUSIVE",
-    "latencyMs": 7442,
-    "peakMemoryBytes": 116506624,
+    "latencyMs": 827,
+    "peakMemoryBytes": 109674496,
     "memoryMeasurement": "max-observed-process-rss",
     "scannedFiles": 0,
     "cache": {
@@ -968,8 +150,8 @@
   "finding_events": [],
   "findings": [],
   "artifacts": {
-    "immutable_report": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T023315300Z-29992-ad11eb80fe38.json",
+    "immutable_report": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T043839306Z-5868-c9a5c0d14793.json",
     "latest_report": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004.json",
-    "history_summary": ".mimosa/history/run-20261101T023315300Z-29992-ad11eb80fe38.json"
+    "history_summary": ".mimosa/history/run-20261101T043839306Z-5868-c9a5c0d14793.json"
   }
 }

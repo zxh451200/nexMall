@@ -1,8 +1,13 @@
 /**
- * ArtImage：纯内联 SVG 生成的商品占位图。
- * 渐变调色板由 .mall-pc-scope 作用域内的 --mpc-art-* 变量提供，variant 用于商品详情页多图切换。
+ * ArtImage：商品图组件。
+ * - 有真实照片（data.ts 挂上的免费图库资产）：显示 <img>（lazy + object-cover），
+ *   叠加轻微渐变压角保证浮层白字可读；variant 用于同图不同裁剪位（模拟多角度变体）；
+ * - 无照片：回退到原内联 SVG 渐变占位（调色板由 .mall-pc-scope 的 --mpc-art-* 提供）。
  */
 import type { Product } from '../data'
+
+/** 同一张照片在不同 variant 下的 objectPosition（模拟"同图不同裁剪"的变体） */
+const CROPS = ['50% 50%', '50% 20%', '50% 80%', '32% 50%', '68% 50%']
 
 const DECOR = [
   { cx: 92, cy: 26, r: 26 },
@@ -19,6 +24,24 @@ export function ArtImage({
   variant?: number
   className?: string
 }) {
+  const photos = product.photos
+  if (photos && photos.length > 0) {
+    return (
+      <div className={`mpc-art relative overflow-hidden ${className ?? ''}`}>
+        <img
+          src={photos[variant % photos.length]}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="block h-full w-full object-cover"
+          style={{ objectPosition: CROPS[variant % CROPS.length] }}
+        />
+        {/* 轻微渐变压角：底部轻压暗，保证叠加白字可读 */}
+        <span className="mpc-photo-shade pointer-events-none absolute inset-0" aria-hidden="true" />
+      </div>
+    )
+  }
+
   const gid = `mpcg-${product.id}-${variant}`
   const decor = DECOR[(variant + product.art) % DECOR.length]
   const shift = variant * 14

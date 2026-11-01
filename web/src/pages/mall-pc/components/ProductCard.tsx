@@ -10,6 +10,7 @@ import { Plus } from 'lucide-react'
 import { type Product } from '../data'
 import { useStore } from '../store'
 import { ArtImage } from './ArtImage'
+import { flyToCart, productPhoto } from './flyToCart'
 
 export function formatSales(n: number): string {
   return n >= 10000 ? `${(n / 10000).toFixed(1)}w+` : n.toLocaleString()
@@ -56,14 +57,18 @@ export function ProductCard({ product }: { product: Product }) {
           </svg>
         </button>
 
-        {/* hover 右下角：36px 红色圆形 ⊕ 加购按钮 */}
+        {/* hover 右下角：36px 红色圆形 ⊕ 加购按钮（同样飞入购物车 + 顶部成功提示条） */}
         <button
           type="button"
           aria-label={t('mallPc.card.buy')}
           onClick={(e) => {
             e.stopPropagation()
-            store.addToCart(product.id, 'mallPc.spec.optA', 1)
-            store.showToast('mallPc.cart.addSuccess')
+            const btn = e.currentTarget
+            store.showAddBanner({ productId: product.id, qty: 1 })
+            flyToCart({ photo: productPhoto(product), fromEl: btn }, () => {
+              store.addToCart(product.id, 'mallPc.spec.optA', 1)
+              store.pulseCart()
+            })
           }}
           className="absolute bottom-9 end-2.5 flex size-9 items-center justify-center rounded-full bg-[var(--mpc-red)] text-white opacity-0 shadow-md transition-all hover:bg-[var(--mpc-red-dark)] group-hover:opacity-100"
         >

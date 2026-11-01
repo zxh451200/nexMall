@@ -20,6 +20,7 @@ import { MiniCards } from './components/MiniCards'
 import { Waterfall } from './components/Waterfall'
 import { StickyCombo } from './components/StickyCombo'
 import { DetailModal } from './components/DetailModal'
+import { AddCartBanner } from './components/AddCartBanner'
 import { CartDrawer } from './components/CartDrawer'
 import { FavoritesDrawer } from './components/FavoritesDrawer'
 import { FloatBar } from './components/FloatBar'
@@ -195,6 +196,7 @@ function PageBody() {
       <PlusModal />
       <LiveRoom />
       <FloatBar />
+      <AddCartBanner />
       <Toast />
     </div>
   )

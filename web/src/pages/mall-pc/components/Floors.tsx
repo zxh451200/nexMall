@@ -5,7 +5,7 @@
  */
 import { useTranslation } from 'react-i18next'
 import { Ticket } from 'lucide-react'
-import { COUPONS, FLOOR_PRODUCTS, PRODUCT_MAP } from '../data'
+import { COUPONS, FLOOR_PHOTO, FLOOR_PRODUCTS, PRODUCT_MAP } from '../data'
 import { useStore } from '../store'
 import { ProductCard } from './ProductCard'
 import { Reveal } from './Reveal'
@@ -39,11 +39,17 @@ export function ProductFloor({ floorId, titleKey, subKey, tone }: { floorId: str
               const p = PRODUCT_MAP[id]
               return p ? <ProductCard key={id} product={p} /> : null
             })}
-            {/* 楼层活动位（补满 4 列网格的最后一块） */}
-            <div className="hidden flex-col items-center justify-center gap-2 bg-[var(--mpc-red-soft)] p-4 text-center text-[var(--mpc-red)] lg:flex">
-              <p className="text-lg font-bold">{t(titleKey)}</p>
-              <p className="text-xs text-muted-foreground">{t('mallPc.floor.adLine')}</p>
-              <span className="bg-[var(--mpc-red)] px-3 py-1 text-xs font-medium text-white">
+            {/* 楼层活动位（补满 4 列网格的最后一块；真实照片 + 浅红半透明压底） */}
+            <div className="relative hidden flex-col items-center justify-center gap-2 overflow-hidden bg-[var(--mpc-red-soft)] p-4 text-center text-[var(--mpc-red)] lg:flex">
+              {FLOOR_PHOTO && (
+                <>
+                  <img src={FLOOR_PHOTO} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" />
+                  <span className="absolute inset-0 bg-[var(--mpc-red-soft)]/85" aria-hidden="true" />
+                </>
+              )}
+              <p className="relative text-lg font-bold">{t(titleKey)}</p>
+              <p className="relative text-xs text-muted-foreground">{t('mallPc.floor.adLine')}</p>
+              <span className="relative bg-[var(--mpc-red)] px-3 py-1 text-xs font-medium text-white">
                 {t(subKey)}
               </span>
             </div>

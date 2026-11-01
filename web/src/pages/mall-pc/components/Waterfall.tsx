@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PRODUCTS } from '../data'
+import { PRODUCTS, PROMO_PHOTO } from '../data'
 import { useStore } from '../store'
 import { ProductCard } from './ProductCard'
 import { FloorTitle } from './Floors'
@@ -48,6 +48,8 @@ function PromoCard() {
       className="relative flex flex-col items-start justify-center gap-2 overflow-hidden rounded-sm p-4 text-white"
       style={{ background: 'linear-gradient(155deg, #e33025 0%, #c81623 55%, #8f1015 100%)' }}
     >
+      {/* 真实照片打底 + 深红渐变压暗，保证白字可读 */}
+      {PROMO_PHOTO && <img src={PROMO_PHOTO} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-40" aria-hidden="true" />}
       <span className="pointer-events-none absolute -end-8 -top-8 size-28 rounded-full bg-white/10" aria-hidden="true" />
       <span className="pointer-events-none absolute -bottom-10 -start-6 size-32 rounded-full bg-white/10" aria-hidden="true" />
       <p className="relative text-xs tracking-widest text-white/70">HOME UPGRADE</p>
@@ -99,28 +101,46 @@ export function Waterfall() {
   }, [])
 
   // 组装瀑布流条目：第 3 位后插热点云卡，第 8 位后插大红促销卡
-  const cells: ReactNode[] = []
+  const entries: ReactNode[] = []
   sorted.slice(0, visible).forEach((p, i) => {
-    cells.push(
-      <div key={p.id} className="mb-3 break-inside-avoid">
+    entries.push(
+      <div key={p.id} className="break-inside-avoid">
         <ProductCard product={p} />
       </div>,
     )
     if (i === 2) {
-      cells.push(
-        <div key="wf-hot" className="mb-3 break-inside-avoid">
+      entries.push(
+        <div key="wf-hot" className="break-inside-avoid">
           <HotWordsCard />
         </div>,
       )
     }
     if (i === 7) {
-      cells.push(
-        <div key="wf-promo" className="mb-3 break-inside-avoid">
+      entries.push(
+        <div key="wf-promo" className="break-inside-avoid">
           <PromoCard />
         </div>,
       )
     }
   })
+
+  // 显式列分配（替代 CSS columns）：columns 均衡布局会被最长列拉高产生底部空白，
+  // 按断点建 N 个列容器轮转分配，容器高度恒等于最高列，无空带。
+  const [cols, setCols] = useState(4)
+  useEffect(() => {
+    const queries: Array<[MediaQueryList, number]> = [
+      [window.matchMedia('(min-width: 1280px)'), 5],
+      [window.matchMedia('(min-width: 1024px)'), 4],
+      [window.matchMedia('(min-width: 640px)'), 3],
+    ]
+    const update = () => setCols(queries.find(([q]) => q.matches)?.[1] ?? 2)
+    update()
+    queries.forEach(([q]) => q.addEventListener('change', update))
+    return () => queries.forEach(([q]) => q.removeEventListener('change', update))
+  }, [])
+
+  const columns: ReactNode[][] = Array.from({ length: cols }, () => [])
+  entries.forEach((node, i) => columns[i % cols].push(node))
 
   return (
     <Reveal className="scroll-mt-20">
@@ -143,11 +163,17 @@ export function Waterfall() {
           />
         </div>
 
-        {/* 瀑布流 */}
-        <div className="mt-3 columns-2 gap-3 sm:columns-3 lg:columns-4 xl:columns-5">{cells}</div>
+        {/* 瀑布流：显式列容器 */}
+        <div className="mt-3 flex items-start gap-3">
+          {columns.map((col, ci) => (
+            <div key={ci} className="flex min-w-0 flex-1 flex-col gap-3">
+              {col}
+            </div>
+          ))}
+        </div>
 
         {/* 加载更多 */}
-        <div className="flex justify-center pb-2 pt-1">
+        <div className="flex justify-center pb-2 pt-3">
           {done ? (
             <span className="text-xs text-muted-foreground">{t('mallPc.wf.noMore')}</span>
           ) : (
