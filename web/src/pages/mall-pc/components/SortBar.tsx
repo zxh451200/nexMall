@@ -50,7 +50,7 @@ export function SortBar({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-lg bg-background px-2 py-1.5 shadow-sm">
+    <div className="flex flex-wrap items-center gap-px border border-[var(--mpc-line)] bg-white px-2 py-1.5">
       {items.map(({ key, label }) => {
         const active = sortKey === key
         return (
@@ -58,7 +58,7 @@ export function SortBar({
             key={key}
             type="button"
             onClick={() => handleClick(key)}
-            className={`flex min-h-9 items-center gap-0.5 rounded-full px-3 text-sm transition ${
+            className={`flex min-h-8 items-center gap-0.5 px-3 text-sm transition ${
               active ? 'bg-[var(--mpc-red-soft)] font-semibold text-[var(--mpc-red)]' : 'text-muted-foreground hover:text-foreground'
             }`}
             aria-pressed={active}

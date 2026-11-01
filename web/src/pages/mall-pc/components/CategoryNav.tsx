@@ -1,9 +1,10 @@
 /**
- * 分类导航条：横向一级分类 + 锚点链接，hover 展开二级分类浮层（mpc-flyout 动画）。
- * 点击二级分类会过滤商品楼层。
+ * 导航条（京东式，40px 高，白底）：
+ * 左侧 190px×40px「全部商品分类」红底白字块，与下方分类菜单面板精确对齐（同宽同 x）；
+ * 中间频道链接（秒杀/领券/PLUS 会员/品牌闪购/星选直播），默认深色，hover 红字；
+ * 右侧 1~2 个活动链接（红字）。
  */
 import { useTranslation } from 'react-i18next'
-import { CATEGORIES } from '../data'
 import { useStore } from '../store'
 
 function scrollToFloor(id: string) {
@@ -14,64 +15,60 @@ export function CategoryNav() {
   const { t } = useTranslation()
   const store = useStore()
 
-  const anchors = [
-    { id: 'mpc-floor-flash', label: t('mallPc.flash.title'), hot: true },
-    { id: 'mpc-floor-f1', label: t('mallPc.nav.f1'), hot: false },
-    { id: 'mpc-floor-f2', label: t('mallPc.nav.f2'), hot: false },
-    { id: 'mpc-floor-f3', label: t('mallPc.nav.f3'), hot: false },
-    { id: 'mpc-floor-coupon', label: t('mallPc.nav.coupon'), hot: true },
+  const channels = [
+    { label: t('mallPc.nav.chFlash'), action: () => scrollToFloor('mpc-floor-flash'), hot: true },
+    { label: t('mallPc.nav.chCoupon'), action: () => scrollToFloor('mpc-floor-coupon'), hot: false },
+    { label: t('mallPc.nav.chPlus'), action: () => store.openPlus(), hot: false },
+    { label: t('mallPc.nav.chBrand'), action: () => scrollToFloor('mpc-floor-f1'), hot: false },
+    { label: t('mallPc.nav.chLive'), action: () => scrollToFloor('mpc-floor-live'), hot: true },
   ]
 
   return (
-    <nav className="bg-[var(--mpc-red)] text-white" aria-label={t('mallPc.nav.label')}>
-      <div className="mx-auto flex max-w-6xl items-stretch gap-1 overflow-x-auto px-3 text-sm md:px-4 mpc-no-scrollbar">
+    <nav className="border-b border-[var(--mpc-line)] bg-white" aria-label={t('mallPc.nav.label')}>
+      <div className="mpc-container flex h-10 items-stretch px-0">
+        {/* 左：全部商品分类（190×40，与下方侧栏同宽同 x） */}
         <button
           type="button"
           onClick={() => {
             store.clearFilters()
             scrollToFloor('mpc-floor-flash')
           }}
-          className="flex min-h-11 shrink-0 items-center gap-1.5 px-3 font-medium hover:bg-[var(--mpc-red-dark)]"
+          className="flex w-[190px] shrink-0 items-center gap-2 bg-[var(--mpc-red)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--mpc-red-dark)]"
         >
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M4 6h16M4 12h16M4 18h10" strokeLinecap="round" />
           </svg>
-          {t('mallPc.nav.all')}
+          <span className="truncate">{t('mallPc.nav.allCat')}</span>
         </button>
-        {anchors.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            onClick={() => scrollToFloor(a.id)}
-            className="relative flex min-h-11 shrink-0 items-center px-3 transition hover:bg-[var(--mpc-red-dark)]"
-          >
-            {t(a.label)}
-            {a.hot && <span className="mpc-shine absolute -end-1 -top-0.5 rounded-full bg-[var(--mpc-gold)] px-1 text-[9px] font-bold text-[var(--mpc-red-dark)]">{t('mallPc.nav.hotTag')}</span>}
-          </button>
-        ))}
-        {CATEGORIES.slice(0, 4).map((c) => (
-          <div key={c.id} className="mpc-group relative hidden lg:block">
+
+        {/* 中：频道链接 */}
+        <div className="ms-6 hidden items-center gap-7 text-sm text-foreground lg:flex">
+          {channels.map((c) => (
             <button
+              key={c.label}
               type="button"
-              onClick={() => store.setCatFilter({ cat: c.id })}
-              className="flex h-full min-h-11 items-center px-3 transition hover:bg-[var(--mpc-red-dark)]"
+              onClick={c.action}
+              className="relative flex min-h-10 items-center transition-colors hover:text-[var(--mpc-red)]"
             >
-              {t(c.nameKey)}
+              {c.label}
+              {c.hot && (
+                <span className="absolute -end-4 -top-0.5 rounded-full bg-[var(--mpc-gold)] px-1 text-[9px] font-bold leading-4 text-white">
+                  {t('mallPc.nav.hotTag')}
+                </span>
+              )}
             </button>
-            <div className="mpc-flyout absolute start-0 top-full z-40 w-52 rounded-b-md border border-t-0 bg-background p-2 shadow-xl">
-              {c.children.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className="block w-full rounded px-3 py-2 text-start text-foreground transition hover:bg-[var(--mpc-red-soft)] hover:text-[var(--mpc-red)]"
-                  onClick={() => store.setCatFilter({ cat: c.id, sub: s.id })}
-                >
-                  {t(s.nameKey)}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
+
+        {/* 右：活动链接 */}
+        <div className="ms-auto hidden items-center gap-5 text-xs text-[var(--mpc-red)] md:flex">
+          <button type="button" onClick={() => scrollToFloor('mpc-floor-f3')} className="transition-opacity hover:opacity-75">
+            {t('mallPc.nav.act1')}
+          </button>
+          <button type="button" onClick={() => scrollToFloor('mpc-floor-flash')} className="transition-opacity hover:opacity-75">
+            {t('mallPc.nav.act2')}
+          </button>
+        </div>
       </div>
     </nav>
   )

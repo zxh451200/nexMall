@@ -45,11 +45,11 @@ function LiveCard({ room, viewers }: { room: LiveRoom; viewers: number }) {
     <button
       type="button"
       onClick={() => store.openLive(room.id)}
-      className="mpc-card group w-[210px] shrink-0 overflow-hidden rounded-lg bg-background text-start shadow-sm"
+      className="mpc-card group w-[210px] shrink-0 overflow-hidden bg-white text-start"
       aria-label={t(room.titleKey)}
     >
       <div className="relative">
-        <LiveCover room={room} className="aspect-[8/5] w-full rounded-t-lg" />
+        <LiveCover room={room} className="aspect-[8/5] w-full" />
         {/* 左上 LIVE 徽标（闪烁） */}
         <span className="mpc-live-badge absolute start-2 top-2 flex items-center gap-1 rounded-sm bg-[var(--mpc-red)] px-1.5 py-0.5 text-[10px] font-black tracking-wider text-white">
           <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
@@ -116,10 +116,7 @@ export function LiveFloor() {
     <Reveal className="scroll-mt-20">
       <section id="mpc-floor-live">
         <FloorTitle titleKey="mallPc.live.floorTitle" subKey="mallPc.live.floorSub" tone={1} />
-        <div
-          className="rounded-lg p-3 md:p-4"
-          style={{ background: 'linear-gradient(180deg, hsl(var(--chart-1) / 0.1), transparent 70%)' }}
-        >
+        <div className="border border-[var(--mpc-line)] bg-white p-3">
           <div className="mpc-no-scrollbar flex gap-3 overflow-x-auto pb-1">
             {LIVE_ROOMS.map((room) => (
               <LiveCard key={room.id} room={room} viewers={viewers[room.id] ?? room.viewers} />

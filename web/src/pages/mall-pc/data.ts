@@ -285,6 +285,13 @@ export const NOTICES: NoticeItem[] = [
   { id: 'n3', titleKey: 'mallPc.notice.n3.title', bodyKey: 'mallPc.notice.n3.body' },
 ]
 
+/** 用户面板「活动」页签（与公告并列的滚动轮播条目） */
+export const ACTIVITIES: NoticeItem[] = [
+  { id: 'a1', titleKey: 'mallPc.act.a1.title', bodyKey: 'mallPc.act.a1.body' },
+  { id: 'a2', titleKey: 'mallPc.act.a2.title', bodyKey: 'mallPc.act.a2.body' },
+  { id: 'a3', titleKey: 'mallPc.act.a3.title', bodyKey: 'mallPc.act.a3.body' },
+]
+
 export const MESSAGES: NoticeItem[] = [
   { id: 'm1', titleKey: 'mallPc.msg.m1.title', bodyKey: 'mallPc.msg.m1.body' },
   { id: 'm2', titleKey: 'mallPc.msg.m2.title', bodyKey: 'mallPc.msg.m2.body' },

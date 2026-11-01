@@ -363,7 +363,17 @@
       "help": "Help center",
       "logout": "Sign out",
       "member": "Star club",
-      "plus": "PLUS Membership"
+      "plus": "PLUS Membership",
+      "deliverTo": "Deliver to: Star City · StarPick District",
+      "myVip": "My membership",
+      "corp": "Corporate purchase",
+      "service": "Customer service",
+      "onlineService": "Live chat",
+      "feedback": "Feedback",
+      "deliveryQuery": "Track delivery",
+      "myCoupons": "My coupons",
+      "sitemap": "Site map",
+      "mobile": "Mobile mall"
     },
     "user": {
       "name": "Starry",
@@ -371,14 +381,38 @@
       "coupons": "Coupons",
       "fav": "Saved",
       "points": "Points",
+      "order": "Orders",
+      "member": "Member",
+      "svCharge": "Top-up",
+      "svBill": "Bill pay",
+      "svTrip": "Travel",
+      "svHome": "Appliance care",
+      "giftTitle": "Daily gifts",
+      "gift1": "¥5 no threshold",
+      "gift2": "¥0.01 swap",
+      "gift3": "Star beans",
+      "loginGift": "Sign in & claim",
+      "signin": "Daily check-in",
+      "brandZone": "Brand zone",
+      "brandMore": "See all",
+      "enterBrand": "Enter brands",
       "hi": "Hi~ Welcome to StarPick",
       "hiSub": "Sign in for member perks and points"
     },
     "search": {
       "placeholder": "Search StarPick goods",
       "btn": "Search",
+      "btnWide": "SEARCH",
       "hot": "Hot",
-      "noSuggest": "No matches — try another keyword"
+      "noSuggest": "No matches — try another keyword",
+      "history": "Search history",
+      "clearHistory": "Clear",
+      "noHistory": "No search history yet",
+      "hotBoard": "Trending board",
+      "hotTag": "HOT",
+      "catLabel": "Products",
+      "camera": "Search by photo",
+      "ai": "AI assist"
     },
     "nav": {
       "label": "Category navigation",
@@ -388,11 +422,22 @@
       "f3": "Fresh bites",
       "coupon": "Coupon center",
       "hotTag": "HOT",
-      "enterCat": "Enter category »"
+      "enterCat": "Enter category »",
+      "allCat": "All categories",
+      "chFlash": "Flash deals",
+      "chCoupon": "Coupons",
+      "chPlus": "PLUS member",
+      "chBrand": "Brand sale",
+      "chLive": "StarPick live",
+      "act1": "StarPick brand day · 50% off",
+      "act2": "Newcomer picks · ¥1 deals"
     },
     "banner": {
       "label": "Promotion carousel",
       "tag": "StarPick events",
+      "tabHome": "Home",
+      "giftTitle": "StarPick Red Packet Rain",
+      "giftSub": "Everyone wins · grab now",
       "cta": "Shop now",
       "prev": "Previous slide",
       "next": "Next slide",
@@ -425,6 +470,8 @@
     "notice": {
       "title": "Announcements",
       "more": "More",
+      "tabNotice": "Notices",
+      "tabAct": "Events",
       "n1": {
         "title": "StarPick homepage relaunch",
         "body": "The StarPick PC homepage has been redesigned with flash-sale countdowns, floor navigation and search suggestions for a smoother shopping experience. This page is a front-end demo; all data is mocked."
@@ -437,6 +484,76 @@
         "title": "Delivery time adjustment",
         "body": "To keep service quality during the mega sale, delivery to some remote areas may take 1-2 extra days. See checkout for details (demo data, not a real notice)."
       }
+    },
+    "act": {
+      "a1": {
+        "title": "StarPick Brand Day: big brands 50% off",
+        "body": "Daily at 10:00: electronics, appliances and apparel from top brands up to 50% off, stackable with store coupons (demo event, not a real promotion)."
+      },
+      "a2": {
+        "title": "¥1 deals for newcomers",
+        "body": "New users can grab one item from the ¥1 deals zone while stocks last (demo event, not a real promotion)."
+      },
+      "a3": {
+        "title": "Share a review, earn double points",
+        "body": "Post a review with photos after purchase to earn double points, redeemable for gifts in the points mall (demo event, not a real promotion)."
+      }
+    },
+    "actCard": {
+      "c1": { "title": "Lucky red packets", "sub": "Daily claim" },
+      "c2": { "title": "Mega subsidy", "sub": "Big coupons" },
+      "c3": { "title": "Digital carnival", "sub": "50% off" },
+      "c4": { "title": "Hot clearance", "sub": "Limited deals" },
+      "c5": { "title": "Buy more, earn more", "sub": "Stack savings" },
+      "c6": { "title": "Trade-in", "sub": "Up to ¥800 back" }
+    },
+    "ch": {
+      "label": "Channel navigation",
+      "h1": "Appliance & home",
+      "h2": "Coupon center",
+      "h3": "Brand flash sale",
+      "h4": "StarPick live",
+      "h5": "New arrivals",
+      "h6": "¥9.9 shipping",
+      "h7": "Special stores",
+      "h8": "Star picks",
+      "h9": "All channels"
+    },
+    "mini": {
+      "label": "Floor quick view",
+      "more": "Try first",
+      "new": "Brand new",
+      "check1": "Hot new items",
+      "check2": "Rising sellers",
+      "check3": "Loved by many",
+      "live": "StarPick live",
+      "liveTip": "Live-only prices",
+      "flash": "Brand flash sale",
+      "flashChip": "Hourly round",
+      "ship": "¥9.9 shipping",
+      "shipTag": "up"
+    },
+    "wf": {
+      "hotTitle": "Trending now",
+      "w1": "Air fryer",
+      "w2": "Floor washer",
+      "w3": "Camping chair",
+      "w4": "Probiotics",
+      "w5": "Mechanical keyboard",
+      "w6": "Aroma diffuser",
+      "w7": "Electric toothbrush",
+      "w8": "Air circulator",
+      "w9": "Portable coffee maker",
+      "w10": "Mite remover",
+      "promoTitle": "Appliance Upgrade · Save up to ¥2000",
+      "promoSub": "Stack store & category coupons",
+      "promoCta": "View details",
+      "loadMore": "Load more",
+      "loading": "Loading…",
+      "noMore": "No more items"
+    },
+    "sticky": {
+      "recommend": "For you"
     },
     "msg": {
       "readAll": "Mark all read",
@@ -459,7 +576,12 @@
       "endsIn": "Ends in",
       "tag": "FLASH",
       "grabbed": "{{pct}}% claimed",
-      "buy": "Grab now"
+      "buy": "Grab now",
+      "floorTitle": "Brand Flash Sale",
+      "more": "More flash deals",
+      "sideTitle": "Flash Pick Day",
+      "sideSub": "Big brands from 10% off",
+      "sideCta": "Shop now"
     },
     "card": {
       "flashTag": "FLASH",
@@ -467,8 +589,12 @@
       "favRemove": "Saved",
       "sold": "{{sold}} sold",
       "buy": "Add to cart",
-      "buyAgain": "Buy again",
-      "reviews": "{{count}} reviews"
+      "buyAgain": "Order again",
+      "reviews": "{{count}} reviews",
+      "tagSelf": "Self-run",
+      "tagShip": "Free ship",
+      "tagSelect": "StarSelect",
+      "priceStrip": "See member net price"
     },
     "f1": {
       "title": "Digital Hall",
@@ -502,6 +628,19 @@
     },
     "detail": {
       "specLabel": "Option",
+      "priceLabel": "Price",
+      "promoLabel": "Deals",
+      "couponLabel": "Coupons",
+      "promoText": "Limited-time drop — stackable with coupons",
+      "limitTag": "Limit 1",
+      "deliverLabel": "Deliver to",
+      "inStock": "In stock",
+      "buyNow": "Buy now",
+      "breadHome": "Home",
+      "tabSpecs": "Specifications",
+      "tabService": "After-sales",
+      "alsoSee": "You may also like",
+      "contactService": "Contact support",
       "qty": "Quantity",
       "addCart": "Add to cart",
       "fav": "Favorite",
@@ -562,7 +701,30 @@
       "anchors": "Floor navigation",
       "qr": "QR code",
       "qrTip": "Demo QR placeholder",
-      "top": "Back to top"
+      "top": "Back to top",
+      "barLabel": "Quick tools",
+      "member": "My membership",
+      "cart": "Cart",
+      "follow": "Following",
+      "service": "Support",
+      "mine": "Me",
+      "checkin": "Check-in",
+      "feedback": "Feedback"
+    },
+    "dsvc": {
+      "s1": "Authentic goods",
+      "s1b": "Carefully selected brands and suppliers — tenfold compensation for fakes.",
+      "s2": "7-day no-reason returns",
+      "s2b": "Free returns within 7 days of delivery while the item stays intact.",
+      "s3": "Lightning refunds",
+      "s3b": "Doorside pickup and fast refunds — most refunds arrive within 24 hours."
+    },
+    "header": {
+      "cartTip": "Your cart is empty — go pick something you love",
+      "goCart": "View cart & check out"
+    },
+    "side": {
+      "brand": "Featured brands"
     },
     "footer": {
       "guide": "Shopping Guide",
@@ -580,6 +742,23 @@
       "contact": "Contact",
       "hotline": "Hotline: 400-800-XXXX",
       "hours": "Daily 9:00 - 21:00",
+      "fp1": "Authentic goods",
+      "fp2": "Lightning delivery",
+      "fp3": "7-day returns",
+      "fp4": "Easy exchange",
+      "fp5": "Thoughtful service",
+      "delivery": "Delivery",
+      "d1": "Track delivery",
+      "d2": "Receiving guide",
+      "d3": "Shipping rates",
+      "pay": "Payments",
+      "pay1": "StarPay",
+      "pay2": "Cash on delivery",
+      "pay3": "Installments",
+      "feature": "Special Services",
+      "ts1": "Star club",
+      "ts2": "Corporate purchase",
+      "ts3": "Trade-in program",
       "links": "Demo links: StarCloud | StarExpress | StarPay",
       "copyright": "© 2026 StarPick. Front-end demo page only — no backend, all products and data are fictional."
     },

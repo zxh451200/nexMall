@@ -39,7 +39,7 @@ function save(key: string, value: unknown) {
   }
 }
 
-export type DetailTab = 'info' | 'reviews' | 'qa'
+export type DetailTab = 'info' | 'specs' | 'service' | 'reviews' | 'qa'
 
 interface StoreValue {
   loggedIn: boolean

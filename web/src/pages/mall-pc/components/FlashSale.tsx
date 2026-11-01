@@ -1,9 +1,13 @@
 /**
- * 秒杀楼层：真实走秒的倒计时（到点自动重置到下一个整点循环）、横向滚动商品卡、
- * 「已抢 xx%」进度条进入视口后动画填充。
+ * 秒杀楼层（京东式）：
+ * 楼层标题行——红色竖条 + 「品牌秒杀」大字 + 分割竖线 + 黑底白字时分秒倒计时小方块
+ * + 右侧「更多秒杀 >」；主体——左 190px 竖版渐变大卡（大字文案 + 「立即抢购」按钮），
+ * 右侧一行 4 个白底商品卡（图、价、进度条「已抢 xx%」），hover 阴影。
+ * 倒计时真实走秒（到点自动重置到下一个整点循环）。
  */
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ChevronRight } from 'lucide-react'
 import { FLASH_IDS, PRODUCT_MAP } from '../data'
 import { useStore } from '../store'
 import { useInView } from './Reveal'
@@ -41,7 +45,7 @@ function Digit({ value }: { value: string }) {
 function TimeBox({ value }: { value: number }) {
   const str = String(value).padStart(2, '0')
   return (
-    <span className="inline-flex min-w-6 justify-center rounded bg-black/80 px-1 py-0.5 font-mono text-lg font-bold tabular-nums text-white md:text-xl">
+    <span className="mpc-timebox font-mono text-sm font-bold">
       {str.split('').map((d, i) => (
         <Digit key={`${i}-${d}`} value={d} />
       ))}
@@ -56,12 +60,11 @@ function FlashCard({ id }: { id: string }) {
   if (!product || !product.flash) return null
   const { ref, inView } = useInView<HTMLDivElement>(0.3)
   const pct = Math.round((product.flash.sold / product.flash.total) * 100)
-  const fav = store.favorites.includes(product.id)
 
   return (
     <div
       ref={ref}
-      className="mpc-card w-40 shrink-0 cursor-pointer rounded-lg bg-background p-2.5 md:w-44"
+      className="mpc-card min-w-0 flex-1 cursor-pointer bg-white p-3"
       onClick={() => store.openDetail(product)}
       role="button"
       tabIndex={0}
@@ -69,14 +72,9 @@ function FlashCard({ id }: { id: string }) {
         if (e.key === 'Enter') store.openDetail(product)
       }}
     >
-      <div className="relative">
-        <ArtImage product={product} className="aspect-square w-full rounded-md" />
-        <span className="absolute start-1.5 top-1.5 rounded-sm bg-[var(--mpc-red)] px-1.5 py-0.5 text-[10px] font-bold text-white">
-          {t('mallPc.flash.tag')}
-        </span>
-      </div>
-      <p className="mt-2 line-clamp-1 text-xs">{t(product.nameKey)}</p>
-      <p className="mt-1 flex items-baseline gap-1.5">
+      <ArtImage product={product} className="aspect-square w-full" />
+      <p className="mt-2 line-clamp-1 text-xs leading-5">{t(product.nameKey)}</p>
+      <p className="mt-0.5 flex items-baseline gap-1.5">
         <span className="text-base font-bold text-[var(--mpc-red)]">
           <span className="text-[10px]">¥</span>
           {product.flash.price}
@@ -85,7 +83,7 @@ function FlashCard({ id }: { id: string }) {
       </p>
       {/* 已抢 xx% 进度条 */}
       <div
-        className="mpc-progress-track mt-1.5 h-4 overflow-hidden rounded-full bg-[var(--mpc-red-soft)]"
+        className="mpc-progress-track mt-1.5 h-3.5 overflow-hidden rounded-full bg-[var(--mpc-red-soft)]"
         style={{ '--mpc-progress': `${pct}%` } as CSSProperties}
         role="progressbar"
         aria-valuenow={pct}
@@ -95,42 +93,64 @@ function FlashCard({ id }: { id: string }) {
         <div className={`mpc-progress-bar h-full rounded-full bg-[var(--mpc-red)] ${inView ? 'is-live' : ''}`} />
       </div>
       <p className="mt-1 text-[10px] text-muted-foreground">{t('mallPc.flash.grabbed', { pct })}</p>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation()
-          store.addToCart(product.id, 'mallPc.spec.optA', 1)
-          store.showToast('mallPc.cart.addSuccess')
-        }}
-        className="mt-1.5 min-h-8 w-full rounded-full bg-[var(--mpc-red)] text-xs font-medium text-white transition hover:bg-[var(--mpc-red-dark)]"
-      >
-        {fav ? t('mallPc.card.buyAgain') : t('mallPc.flash.buy')}
-      </button>
     </div>
   )
 }
 
 export function FlashSale() {
   const { t } = useTranslation()
+  const store = useStore()
   const { h, m, s } = useCountdown()
 
   return (
     <section id="mpc-floor-flash" className="scroll-mt-4">
-      <div className="overflow-hidden rounded-lg bg-gradient-to-b from-[var(--mpc-red)] to-[var(--mpc-red-dark)] shadow-md">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 md:px-5">
-          <h2 className="text-xl font-bold text-white md:text-2xl">{t('mallPc.flash.title')}</h2>
-          <p className="hidden text-xs text-white/85 md:block">{t('mallPc.flash.sub')}</p>
-          <div className="ms-auto flex items-center gap-1.5">
-            <span className="me-1 text-xs text-white/90">{t('mallPc.flash.endsIn')}</span>
-            <TimeBox value={h} />
-            <span className="font-bold text-white">:</span>
-            <TimeBox value={m} />
-            <span className="font-bold text-white">:</span>
-            <TimeBox value={s} />
+      {/* 楼层标题行 */}
+      <div className="mb-3 flex items-center gap-2.5">
+        <span className="h-4 w-1 rounded-sm bg-[var(--mpc-red)]" aria-hidden="true" />
+        <h2 className="text-xl font-bold leading-none">{t('mallPc.flash.floorTitle')}</h2>
+        <span className="mx-1 h-4 w-px bg-[var(--mpc-line)]" aria-hidden="true" />
+        <span className="text-xs text-muted-foreground">{t('mallPc.flash.endsIn')}</span>
+        <TimeBox value={h} />
+        <span className="font-bold leading-none">:</span>
+        <TimeBox value={m} />
+        <span className="font-bold leading-none">:</span>
+        <TimeBox value={s} />
+        <button
+          type="button"
+          onClick={() => store.showToast('mallPc.toast.demoOnly')}
+          className="ms-auto flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-[var(--mpc-red)]"
+        >
+          {t('mallPc.flash.more')}
+          <ChevronRight className="size-3.5" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* 主体：左 190px 竖版大卡 + 右侧 4 张商品卡 */}
+      <div className="flex flex-col border border-[var(--mpc-line)] bg-white md:flex-row">
+        {/* 左侧竖版大卡（渐变背景 + 大字文案 + 立即抢购） */}
+        <div
+          className="relative flex shrink-0 flex-col items-start justify-between overflow-hidden p-5 text-white md:w-[190px]"
+          style={{ background: 'linear-gradient(160deg, var(--mpc-red) 0%, var(--mpc-red-dark) 70%, #7c0e12 100%)' }}
+        >
+          <div className="pointer-events-none absolute -end-6 -top-6 size-24 rounded-full bg-white/10" aria-hidden="true" />
+          <div className="pointer-events-none absolute -bottom-8 -start-8 size-28 rounded-full bg-white/10" aria-hidden="true" />
+          <div className="relative">
+            <p className="text-[10px] tracking-widest text-white/70">SECKILL DAY</p>
+            <p className="mt-1 text-2xl font-bold leading-tight">{t('mallPc.flash.sideTitle')}</p>
+            <p className="mt-1.5 text-xs text-white/85">{t('mallPc.flash.sideSub')}</p>
           </div>
+          <button
+            type="button"
+            onClick={() => store.showToast('mallPc.toast.demoOnly')}
+            className="relative mt-4 bg-white px-5 py-1.5 text-xs font-semibold text-[var(--mpc-red)] transition-transform hover:scale-105"
+          >
+            {t('mallPc.flash.sideCta')}
+          </button>
         </div>
-        <div className="flex gap-2.5 overflow-x-auto px-4 pb-4 pt-1 md:px-5 mpc-no-scrollbar">
-          {FLASH_IDS.map((id) => (
+
+        {/* 右侧商品卡一行 4 张 */}
+        <div className="flex min-w-0 flex-1 flex-col sm:flex-row md:divide-x md:divide-[var(--mpc-line)] rtl:md:divide-x-reverse">
+          {FLASH_IDS.slice(0, 4).map((id) => (
             <FlashCard key={id} id={id} />
           ))}
         </div>

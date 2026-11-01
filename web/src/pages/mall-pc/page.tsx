@@ -1,18 +1,24 @@
 /**
  * 星选优选 · PC 端京东风格特效展示页（纯前端演示，不接后端接口）。
  * 所有数据均为 mock；购物车/收藏/优惠券/关注店铺持久化在 localStorage。
+ * 结构：服务条 → 红色沉浸横幅区 → emoji 频道行 → 40px 导航条 → 首屏三栏 →
+ * 四迷你卡 → 秒杀 → 直播 → 商品楼层 ×3 → 瀑布流信息流 → 领券 → 页脚；
+ * 滚动越过首屏后组合吸顶（logo+搜索+购物车 + emoji 频道标签行）。
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CATEGORIES, PRODUCTS } from './data'
 import { StoreProvider, useStore } from './store'
 import { TopBar } from './components/TopBar'
-import { SiteHeader } from './components/SiteHeader'
+import { SiteBanner, ChannelStrip } from './components/SiteHeader'
 import { CategoryNav } from './components/CategoryNav'
 import { Hero } from './components/Hero'
 import { FlashSale } from './components/FlashSale'
-import { CouponFloor, FloorTitle, ProductFloor } from './components/Floors'
+import { CouponFloor, ProductFloor } from './components/Floors'
 import { ProductCard } from './components/ProductCard'
+import { MiniCards } from './components/MiniCards'
+import { Waterfall } from './components/Waterfall'
+import { StickyCombo } from './components/StickyCombo'
 import { DetailModal } from './components/DetailModal'
 import { CartDrawer } from './components/CartDrawer'
 import { FavoritesDrawer } from './components/FavoritesDrawer'
@@ -98,7 +104,7 @@ function ResultsSection() {
           <button
             type="button"
             onClick={store.clearFilters}
-            className="ms-auto min-h-8 rounded-full border border-border px-3 text-xs text-muted-foreground transition hover:border-[var(--mpc-red)] hover:text-[var(--mpc-red)]"
+            className="ms-auto min-h-7 border border-[var(--mpc-line)] px-3 text-xs text-muted-foreground transition hover:border-[var(--mpc-red)] hover:text-[var(--mpc-red)]"
           >
             {t('mallPc.results.clear')}
           </button>
@@ -116,15 +122,15 @@ function ResultsSection() {
         </div>
 
         {results.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-lg bg-background py-16 text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 border border-[var(--mpc-line)] bg-white py-16 text-muted-foreground">
             <p className="text-sm">{t('mallPc.results.empty')}</p>
-            <button type="button" onClick={store.clearFilters} className="min-h-9 rounded-full bg-[var(--mpc-red)] px-5 text-sm text-white hover:bg-[var(--mpc-red-dark)]">
+            <button type="button" onClick={store.clearFilters} className="min-h-9 bg-[var(--mpc-red)] px-5 text-sm text-white hover:bg-[var(--mpc-red-dark)]">
               {t('mallPc.results.back')}
             </button>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-px border border-[var(--mpc-line)] bg-[var(--mpc-line)] sm:grid-cols-3 lg:grid-cols-4">
               {pageItems.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -132,52 +138,6 @@ function ResultsSection() {
             <Pagination page={page} total={totalPages} onChange={changePage} />
           </>
         )}
-      </section>
-    </Reveal>
-  )
-}
-
-/** 全部商品楼层：排序栏 + 每页 12 条分页（无筛选时的常驻商品列表） */
-function ProductListSection() {
-  const [sortKey, setSortKey] = useState<SortKey>('default')
-  const [priceDir, setPriceDir] = useState<PriceDir>('asc')
-  const [page, setPage] = useState(1)
-
-  useEffect(() => {
-    setPage(1)
-  }, [sortKey, priceDir])
-
-  const sorted = useMemo(() => sortProducts(PRODUCTS, sortKey, priceDir), [sortKey, priceDir])
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
-  const pageItems = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-
-  const changePage = (p: number) => {
-    setPage(Math.min(Math.max(1, p), totalPages))
-    document.getElementById('mpc-floor-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  return (
-    <Reveal className="scroll-mt-20">
-      <section id="mpc-floor-list">
-        <FloorTitle titleKey="mallPc.list.title" subKey="mallPc.list.sub" tone={2} />
-        <div className="rounded-lg bg-background p-3 shadow-sm md:p-4">
-          <div className="mb-3">
-            <SortBar
-              sortKey={sortKey}
-              priceDir={priceDir}
-              onChange={(key, dir) => {
-                setSortKey(key)
-                setPriceDir(dir)
-              }}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-            {pageItems.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-          <Pagination page={page} total={totalPages} onChange={changePage} />
-        </div>
       </section>
     </Reveal>
   )
@@ -200,23 +160,26 @@ function PageBody() {
   const filterActive = !!store.search.trim() || !!store.catFilter
 
   return (
-    <div className="min-h-full bg-muted/30 pb-4">
+    <div className="min-h-full bg-[var(--mpc-topbar)] pb-4">
       <TopBar />
-      <SiteHeader />
+      <SiteBanner />
+      <ChannelStrip />
       <CategoryNav />
       <Hero />
+      <StickyCombo />
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-8 px-3 pt-6 md:px-4">
+      <main className="mpc-container flex flex-col gap-6 px-2 pt-5">
         {filterActive ? (
           <ResultsSection />
         ) : (
           <>
+            <MiniCards />
             <FlashSale />
             <LiveFloor />
             <ProductFloor floorId="f1" titleKey="mallPc.f1.title" subKey="mallPc.f1.sub" tone={1} />
             <ProductFloor floorId="f2" titleKey="mallPc.f2.title" subKey="mallPc.f2.sub" tone={3} />
             <ProductFloor floorId="f3" titleKey="mallPc.f3.title" subKey="mallPc.f3.sub" tone={5} />
-            <ProductListSection />
+            <Waterfall />
             <CouponFloor />
           </>
         )}

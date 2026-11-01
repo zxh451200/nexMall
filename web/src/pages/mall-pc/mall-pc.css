@@ -25,11 +25,11 @@
   color: var(--foreground, #0f172a);
 }
 
-/* ---- 滚动入场动画 ---- */
+/* ---- 滚动入场动画（京东级克制：仅微弱上移） ---- */
 .mpc-reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(10px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 .mpc-reveal.is-visible {
   opacity: 1;
@@ -161,13 +161,13 @@
   }
 }
 
-/* ---- 商品卡 hover 上浮与图片放大 ---- */
+/* ---- 商品卡 hover 上浮（京东式：轻微上浮 + 阴影加深） ---- */
 .mpc-card {
-  transition: transform 0.28s ease, box-shadow 0.28s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 .mpc-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 .mpc-card .mpc-art img,
 .mpc-card .mpc-art svg {
@@ -481,5 +481,227 @@
   }
   .mpc-heart {
     opacity: 0;
+  }
+}
+
+/* ==================== 第四轮：京东 PC 精修（1190 宽度体系 / 统一浮层） ==================== */
+
+.mall-pc-scope {
+  --mpc-line: #e8e8e8;
+  --mpc-darkbar: #3d4046;
+  --mpc-hotword-red: #e1251b;
+}
+
+/* 1190px 内容区（京东 PC 首页宽度体系），窄屏自动收缩 */
+.mpc-container {
+  width: 100%;
+  max-width: 1190px;
+  margin-inline: auto;
+}
+
+/* 统一浮层出现动画：80~120ms 轻微上移淡入 */
+.mpc-pop {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.1s ease, transform 0.1s ease, visibility 0.1s;
+}
+.mpc-pop.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mpc-pop {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* 顶部服务条 / 导航分隔竖线 */
+.mpc-sep {
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  background: var(--mpc-line);
+  margin-inline: 4px;
+  flex: none;
+}
+
+/* 左侧分类菜单 hover 大面板（JS 控制 open，150ms 延迟关闭） */
+.mpc-mega {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* 秒杀倒计时黑底白字小方块 */
+.mpc-timebox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 2px;
+  border-radius: 2px;
+  background: #21242a;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 购物车 hover 浮层的小箭头 */
+.mpc-pop-arrow {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mpc-pop-arrow::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  inset-inline-start: calc(100% - 28px);
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: 1px solid var(--mpc-line);
+  transform: rotate(45deg);
+}
+
+/* 右侧浮动窄条：hover 展开文字标签 */
+.mpc-float-item {
+  position: relative;
+}
+.mpc-float-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-end: 100%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  padding-inline: 12px;
+  border-radius: 2px 0 0 2px;
+  background: var(--mpc-red);
+  color: #fff;
+  font-size: 12px;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.1s ease, transform 0.1s ease;
+  pointer-events: none;
+}
+.rtl .mpc-float-label {
+  border-radius: 0 2px 2px 0;
+}
+.mpc-float-item:hover .mpc-float-label {
+  opacity: 1;
+  transform: none;
+}
+
+/* 楼层白底容器与 1px 分隔 */
+.mpc-floor {
+  background: #fff;
+  border: 1px solid var(--mpc-line);
+}
+
+/* ==================== 第五轮：京东 2024+ 红色沉浸横幅区 ==================== */
+
+/* 深红渐变大横幅（#d2232a → #b1191a）；光斑装饰裁剪在内层，浮层可溢出横幅 */
+.mpc-banner {
+  position: relative;
+  color: #fff;
+  background: linear-gradient(160deg, #e33025 0%, #d2232a 42%, #b1191a 100%);
+}
+.mpc-banner-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mpc-banner-decor::before,
+.mpc-banner-decor::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+}
+.mpc-banner-decor::before {
+  width: 420px;
+  height: 420px;
+  top: -220px;
+  inset-inline-start: 6%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 55%, transparent 72%);
+}
+.mpc-banner-decor::after {
+  width: 520px;
+  height: 520px;
+  bottom: -300px;
+  inset-inline-end: 4%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 55%, transparent 72%);
+}
+
+/* 频道 tabs：白字，当前项白底红字胶囊 */
+.mpc-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding-inline: 14px;
+  border-radius: 9999px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.92);
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+.mpc-tab-pill:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+.mpc-tab-pill[data-active='true'] {
+  background: #fff;
+  color: var(--mpc-red);
+  font-weight: 600;
+}
+
+/* 红区活动小卡：白底 icon + 两行文案，hover 轻微上浮 */
+.mpc-act-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.mpc-act-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+/* 频道图标行小彩标 hover 上浮 */
+.mpc-ch-icon {
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.mpc-ch-icon:hover {
+  transform: translateY(-2px);
+}
+
+/* 详情大图缩略图切换淡入（100ms） */
+.mpc-img-fade {
+  animation: mpc-img-fade 0.1s ease;
+}
+@keyframes mpc-img-fade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 白色细边浮条容器（右侧工具条） */
+.mpc-whitebar {
+  background: #fff;
+  border: 1px solid var(--mpc-line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mpc-act-card,
+  .mpc-ch-icon {
+    transition: none;
+    transform: none;
   }
 }

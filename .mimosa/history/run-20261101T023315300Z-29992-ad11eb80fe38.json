@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261101T023315300Z-29992-ad11eb80fe38",
+  "runStatus": "inconclusive",
+  "errors": [
+    "bash-discovery:web/src/framework/modules/server-monitor/ServerMonitorPage.tsx: bash_discovery_truncated: changed-file discovery exceeded 80 files",
+    "candidate-select:tmp_dbfix/main.go: changed_file_unreadable: observed changed file no longer exists or cannot be read",
+    "candidate-select:web/src/framework/ui/dropdown-menu.tsx: candidate_limit_exceeded: 60 changed reviewable file(s) were not scanned because the limit is 20",
+    "baseline-read:web/src/framework/upload/toWebp.ts: baseline_snapshot_unreadable: file is missing from task baseline",
+    "scan:web/src/pages/plugin-manager/PluginPage.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/vite.config.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/App.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/main.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/upload/toWebp.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/upload/types.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/upload/uploadClient.ts: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/upload/UploaderTiles.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/ui/badge.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/ui/button.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/ui/calendar.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/ui/card.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/ui/checkbox.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/ui/command.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/ui/dialog.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/framework/ui/drawer.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "supply-chain-check:.: stop_budget_exhausted: focused supply-chain check was not run before the gate budget"
+  ],
+  "target": ".",
+  "revision": "5dd6e6322e54324553d96e529266b6996e89fcf9",
+  "diffHash": "cfcf782f03c50d22e06c4a23dc62068cbbe5e2c0acb156764f300b3e874baedf",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-11-01T02:33:15.300Z",
+  "timing": {
+    "startedAt": "2026-11-01T02:33:07.858Z",
+    "completedAt": "2026-11-01T02:33:15.300Z",
+    "durationMs": 7442
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "bash_discovery_truncated": 1,
+      "changed_file_unreadable": 1,
+      "candidate_limit_exceeded": 1,
+      "baseline_snapshot_unreadable": 1,
+      "scanner_failed": 16,
+      "stop_budget_exhausted": 1,
+      "project_check_failed": 21
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T023315300Z-29992-ad11eb80fe38.json"
+}

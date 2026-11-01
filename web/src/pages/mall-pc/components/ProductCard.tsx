@@ -1,10 +1,13 @@
 /**
- * ProductCard：商品卡。hover 上浮 + 阴影 + 图片放大；收藏心形实时联动；快速加购。
- * 点击卡片打开商品详情弹层。
+ * ProductCard：京东式商品卡（信息流用）。
+ * 平时只有图 + 信息；hover 时整卡出现 1px 红描边，右下角浮现 36px 红色圆形 ⊕ 加购按钮
+ * （点击直接加购 + toast），底部滑出浅红「查看到手价」条；收藏心形 hover 显示。
+ * 信息区：标题 12px 两行截断 → 彩色小 tag 行（自营/包邮/星选严选）→ 价格行（红色粗体 +
+ * 删除线原价 + 右侧灰色已售）。
  */
 import { useTranslation } from 'react-i18next'
-import { Star } from 'lucide-react'
-import { reviewCount, SHOP_MAP, type Product } from '../data'
+import { Plus } from 'lucide-react'
+import { type Product } from '../data'
 import { useStore } from '../store'
 import { ArtImage } from './ArtImage'
 
@@ -16,14 +19,12 @@ export function ProductCard({ product }: { product: Product }) {
   const { t } = useTranslation()
   const store = useStore()
   const fav = store.favorites.includes(product.id)
-  const shop = SHOP_MAP[product.shop]
-  const rCount = reviewCount(product.id)
   const showPlus = store.isPlus && product.plusPrice !== undefined
   const mainPrice = showPlus ? product.plusPrice! : product.price
 
   return (
     <div
-      className="mpc-card group flex cursor-pointer flex-col rounded-lg bg-background shadow-sm"
+      className="mpc-card group relative flex cursor-pointer flex-col overflow-hidden rounded-sm border border-transparent bg-white transition-[border-color,box-shadow,transform] hover:border-[var(--mpc-red)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.1)]"
       onClick={() => store.openDetail(product)}
       role="button"
       tabIndex={0}
@@ -32,12 +33,13 @@ export function ProductCard({ product }: { product: Product }) {
       }}
     >
       <div className="relative">
-        <ArtImage product={product} className="aspect-square w-full rounded-t-lg" />
+        <ArtImage product={product} className="aspect-square w-full" />
         {product.flash && (
-          <span className="absolute start-2 top-2 rounded-sm bg-[var(--mpc-red)] px-1.5 py-0.5 text-[10px] font-bold text-white">
+          <span className="absolute start-2 top-2 bg-[var(--mpc-red)] px-1.5 py-0.5 text-[10px] font-bold text-white">
             {t('mallPc.card.flashTag')}
           </span>
         )}
+        {/* 收藏心形：hover 卡片时显示（联动收藏列表） */}
         <button
           type="button"
           aria-label={fav ? t('mallPc.card.favRemove') : t('mallPc.card.favAdd')}
@@ -45,70 +47,61 @@ export function ProductCard({ product }: { product: Product }) {
             e.stopPropagation()
             store.toggleFavorite(product.id)
           }}
-          className="absolute end-2 top-2 flex size-8 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur transition hover:scale-110"
+          className={`absolute end-2 top-2 flex size-8 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur transition-all hover:scale-110 ${
+            fav ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+          }`}
         >
           <svg viewBox="0 0 24 24" className="size-4" fill={fav ? 'var(--mpc-red)' : 'none'} stroke={fav ? 'var(--mpc-red)' : 'currentColor'} strokeWidth="2" aria-hidden="true">
             <path d="M12 20.5s-7.5-4.7-9.3-9A5.2 5.2 0 0 1 12 6.6a5.2 5.2 0 0 1 9.3 4.9c-1.8 4.3-9.3 9-9.3 9Z" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-      </div>
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <p className="line-clamp-2 min-h-[2.5em] text-sm leading-snug">{t(product.nameKey)}</p>
-        <p className="flex flex-wrap items-baseline gap-1.5">
-          {showPlus && <span className="mpc-plus-red self-center">PLUS</span>}
-          <span className="text-lg font-bold text-[var(--mpc-red)]">
-            <span className="text-xs">¥</span>
-            {mainPrice}
-          </span>
-          <span className="text-xs text-muted-foreground line-through">¥{showPlus ? product.price : product.original}</span>
-        </p>
-        <p className="flex items-center gap-2 text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-0.5 text-[var(--mpc-gold)]">
-            <Star className="size-3 fill-current" aria-hidden="true" />
-            {product.rating}
-          </span>
-          <span>{t('mallPc.card.sold', { sold: formatSales(product.sales) })}</span>
-        </p>
-        <p className="flex items-center gap-2 text-[11px]">
-          {shop && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                store.openShop(shop.id)
-              }}
-              className="flex min-w-0 max-w-[60%] items-center gap-1 text-muted-foreground transition hover:text-[var(--mpc-red)]"
-              aria-label={`${t('mallPc.shop.visit')} · ${t(shop.nameKey)}`}
-            >
-              <svg viewBox="0 0 24 24" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M3 9h18M4 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2m-1 0v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9m6 5h2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="truncate">{t(shop.nameKey)}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              store.openDetail(product, 'reviews')
-            }}
-            className="ms-auto shrink-0 text-muted-foreground transition hover:text-[var(--mpc-red)]"
-          >
-            {t('mallPc.card.reviews', { count: rCount })}
-          </button>
-        </p>
+
+        {/* hover 右下角：36px 红色圆形 ⊕ 加购按钮 */}
         <button
           type="button"
+          aria-label={t('mallPc.card.buy')}
           onClick={(e) => {
             e.stopPropagation()
             store.addToCart(product.id, 'mallPc.spec.optA', 1)
             store.showToast('mallPc.cart.addSuccess')
           }}
-          className="mt-auto flex min-h-9 items-center justify-center gap-1.5 rounded-sm border border-[var(--mpc-red)] text-xs font-medium text-[var(--mpc-red)] transition group-hover:bg-[var(--mpc-red)] group-hover:text-white"
+          className="absolute bottom-9 end-2.5 flex size-9 items-center justify-center rounded-full bg-[var(--mpc-red)] text-white opacity-0 shadow-md transition-all hover:bg-[var(--mpc-red-dark)] group-hover:opacity-100"
         >
-          {t('mallPc.card.buy')}
+          <Plus className="size-5" aria-hidden="true" />
         </button>
       </div>
+
+      <div className="flex flex-1 flex-col gap-1 p-2.5 pb-8">
+        <p className="line-clamp-2 min-h-[2.5em] text-xs leading-5 text-foreground/85">{t(product.nameKey)}</p>
+        {/* tag 行：自营 / 包邮 / 星选严选 */}
+        <p className="flex flex-wrap items-center gap-1">
+          <span className="border border-[var(--mpc-red)] px-1 text-[10px] leading-[14px] text-[var(--mpc-red)]">{t('mallPc.card.tagSelf')}</span>
+          <span className="bg-muted px-1 text-[10px] leading-[14px] text-muted-foreground">🚚 {t('mallPc.card.tagShip')}</span>
+          <span className="bg-slate-100 px-1 text-[10px] leading-[14px] text-slate-500">{t('mallPc.card.tagSelect')}</span>
+        </p>
+        {/* 价格行 */}
+        <p className="flex items-baseline gap-1.5">
+          {showPlus && <span className="mpc-plus-red self-center">PLUS</span>}
+          <span className="text-lg font-bold leading-none text-[var(--mpc-red)]">
+            <span className="text-xs">¥</span>
+            {mainPrice}
+          </span>
+          <span className="text-[11px] text-muted-foreground line-through">¥{showPlus ? product.price : product.original}</span>
+          <span className="ms-auto text-[11px] text-muted-foreground">{t('mallPc.card.sold', { sold: formatSales(product.sales) })}</span>
+        </p>
+      </div>
+
+      {/* hover 底部滑出：查看到手价 */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          store.openDetail(product)
+        }}
+        className="absolute inset-x-0 bottom-0 flex h-7 translate-y-full items-center justify-center bg-[var(--mpc-red-soft)] text-xs text-[var(--mpc-red)] transition-transform duration-150 group-hover:translate-y-0"
+      >
+        {t('mallPc.card.priceStrip')} ›
+      </button>
     </div>
   )
 }
