@@ -73,7 +73,7 @@ function ChannelTabs() {
   ]
 
   return (
-    <div className="relative z-10 flex h-9 items-center justify-center gap-2">
+    <div className="mpc-container relative z-10 flex h-9 items-center justify-center gap-2 px-2">
       {tabs.map((tab, i) => (
         <button
           key={tab.key}
@@ -124,7 +124,7 @@ function ActCardRow() {
   const { t } = useTranslation()
   const store = useStore()
   return (
-    <div className="relative z-10 grid grid-cols-3 gap-2.5 px-2 pb-4 md:grid-cols-6">
+    <div className="mpc-container relative z-10 grid grid-cols-3 gap-2.5 px-2 pb-4 md:grid-cols-6">
       {ACT_CARDS.map(({ key, icon: Icon }) => (
         <button
           key={key}
@@ -202,7 +202,7 @@ function SiteHeader() {
   const showSuggest = focused && !!input.trim()
 
   return (
-    <div className="mpc-container relative flex items-start gap-6 px-2 pt-3">
+    <div className="mpc-container relative flex items-center gap-5 px-2 pb-2 pt-3">
       <BrandLogo />
 
       {/* 中部搜索区 */}
@@ -424,8 +424,8 @@ function SiteHeader() {
         </div>
       </div>
 
-      {/* 右列：活动卡 + 购物车 */}
-      <div className="hidden shrink-0 flex-col items-end gap-2.5 md:flex">
+      {/* 右侧：活动卡 + 购物车（与搜索框同排，基线对齐） */}
+      <div className="hidden shrink-0 items-center gap-2.5 md:flex">
         <GiftCard />
           {/* 购物车：白底圆角按钮 + hover 浮层；mpc-cart-anchor 是「飞入购物车」动画的落点 */}
           <div

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261101T102835596Z-18408-7a95efd4b5c3",
+  "runStatus": "inconclusive",
+  "errors": [
+    "scan:web/src/pages/mall-pc/components/Hero.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": "0c01f407acafad67865239c5ea46597f65d1b631",
+  "diffHash": "5ec85e2907d0e17f91d88fd91daa85d3aaddcc79b28807407372e8fd319e6fd4",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-11-01T10:28:35.596Z",
+  "timing": {
+    "startedAt": "2026-11-01T10:28:31.218Z",
+    "completedAt": "2026-11-01T10:28:35.596Z",
+    "durationMs": 4378
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "scanner_failed": 1,
+      "project_check_failed": 1
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T102835596Z-18408-7a95efd4b5c3.json"
+}

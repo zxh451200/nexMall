@@ -1167,7 +1167,23 @@
     "coupons": "Coupons",
     "followedShops": "Followed Stores",
     "isPlus": "PLUS Member",
-    "followedStreamers": "Followed Streamers"
+    "followedStreamers": "Followed Streamers",
+    "mega": {
+      "t1": "Flash Deals",
+      "t2": "Brand Sale",
+      "t3": "New Arrivals",
+      "t4": "Best Sellers",
+      "k1": "Authentic",
+      "k2": "New Release",
+      "k3": "Hot Pick",
+      "k4": "Bundle",
+      "k5": "Classic",
+      "k6": "Limited",
+      "k7": "Home Essential",
+      "k8": "Pro Grade",
+      "k9": "Portable",
+      "k10": "Value"
+    }
   },
   "nf": {
     "aria": "Lost parcel illustration",
