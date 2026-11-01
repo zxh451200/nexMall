@@ -86,7 +86,7 @@ function SideNav() {
                       className="mt-3 text-xs text-[var(--mpc-red)] transition-opacity hover:opacity-75"
                       onClick={() => store.setCatFilter({ cat: c.id })}
                     >
-                      {t('mallPc.nav.enterCat')} »
+                      {t('mallPc.nav.enterCat')}
                     </button>
                   </div>
                   {/* 品牌推荐列 */}

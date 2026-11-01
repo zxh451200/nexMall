@@ -1,14 +1,14 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-11-01T09:14:06.324Z",
+  "recordedAt": "2026-11-01T09:24:27.784Z",
   "sessionId": "sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004",
   "event": "PostToolUse",
   "toolName": "Edit",
-  "file": "web/src/pages/mall-pc/components/MiniCards.tsx",
+  "file": "web/src/pages/mall-pc/components/Hero.tsx",
   "outcome": "clear",
   "coverage": "complete",
   "findingCount": 0,
-  "durationMs": 34,
+  "durationMs": 23,
   "hostState": "hook_complete",
   "reportHint": ".mimosa/reports/"
 }

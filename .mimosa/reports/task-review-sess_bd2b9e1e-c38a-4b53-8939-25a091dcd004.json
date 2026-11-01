@@ -1,37 +1,27 @@
 {
   "schema_version": "mimosa-task-review/v2",
-  "run_id": "20261101T090631088Z-25196-767769b2732f",
+  "run_id": "20261101T092059581Z-24676-84fa972d6372",
   "run_status": "inconclusive",
   "errors": [
     {
       "stage": "baseline-read",
-      "target": "web/store-dist/assets/page-C-hzcGFz.js",
+      "target": "web/store-dist/assets/page-BgmKZEdY.js",
       "reason": "baseline_snapshot_unreadable: file is missing from task baseline"
     },
     {
       "stage": "baseline-read",
-      "target": "web/store-dist/assets/page-Dafy5ozW.js",
+      "target": "web/store-dist/assets/page-BzDYWpOz.js",
       "reason": "baseline_snapshot_unreadable: file is missing from task baseline"
     },
     {
       "stage": "baseline-read",
-      "target": "web/store-dist/assets/store-DvwOw9vW.js",
+      "target": "web/store-dist/assets/store-LdEk0sCr.js",
       "reason": "baseline_snapshot_unreadable: file is missing from task baseline"
     },
     {
       "stage": "baseline-read",
-      "target": "web/store-dist/assets/zap-GoLBWZJG.js",
+      "target": "web/store-dist/assets/zap-BZooYbiW.js",
       "reason": "baseline_snapshot_unreadable: file is missing from task baseline"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/pages/mall-pc/data.ts",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
-    },
-    {
-      "stage": "scan",
-      "target": "web/src/pages/mall-pc/components/Waterfall.tsx",
-      "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
     },
     {
       "stage": "scan",
@@ -40,22 +30,22 @@
     },
     {
       "stage": "scan",
-      "target": "web/store-dist/assets/page-C-hzcGFz.js",
+      "target": "web/store-dist/assets/page-BgmKZEdY.js",
       "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
     },
     {
       "stage": "scan",
-      "target": "web/store-dist/assets/page-Dafy5ozW.js",
+      "target": "web/store-dist/assets/page-BzDYWpOz.js",
       "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
     },
     {
       "stage": "scan",
-      "target": "web/store-dist/assets/store-DvwOw9vW.js",
+      "target": "web/store-dist/assets/store-LdEk0sCr.js",
       "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
     },
     {
       "stage": "scan",
-      "target": "web/store-dist/assets/zap-GoLBWZJG.js",
+      "target": "web/store-dist/assets/zap-BZooYbiW.js",
       "reason": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
     }
   ],
@@ -70,28 +60,28 @@
       "truncated": false,
       "enumeration_error_count": 0,
       "snapshot_error_count": 0,
-      "compensated_target_count": 3
+      "compensated_target_count": 1
     },
     "change_tracking": {
-      "touched_observed": 3,
-      "touched_retained": 3,
+      "touched_observed": 1,
+      "touched_retained": 1,
       "truncated": false,
       "bash_mutation": true,
-      "bash_discovered": 7,
+      "bash_discovered": 5,
       "bash_discovery_limit": 80,
       "bash_discovery_truncated": false
     },
     "candidates": {
-      "eligible_files": 7,
-      "selected_files": 7,
+      "eligible_files": 5,
+      "selected_files": 5,
       "limit": 20,
       "truncated": false
     },
     "scanning": {
-      "required_files": 7,
+      "required_files": 5,
       "scanned_files": 0,
       "skipped_files": 0,
-      "failed_files": 7,
+      "failed_files": 5,
       "project_checks_required": 0,
       "project_checks_completed": 0
     },
@@ -103,50 +93,36 @@
     },
     "reason_counts": {
       "baseline_snapshot_unreadable": 4,
-      "scanner_failed": 7,
-      "project_check_failed": 11
+      "scanner_failed": 5,
+      "project_check_failed": 9
     },
     "reasons": [
       {
         "code": "baseline_snapshot_unreadable",
         "stage": "baseline-read",
-        "target": "web/store-dist/assets/page-C-hzcGFz.js",
+        "target": "web/store-dist/assets/page-BgmKZEdY.js",
         "detail": "file is missing from task baseline",
         "affects_completion": true
       },
       {
         "code": "baseline_snapshot_unreadable",
         "stage": "baseline-read",
-        "target": "web/store-dist/assets/page-Dafy5ozW.js",
+        "target": "web/store-dist/assets/page-BzDYWpOz.js",
         "detail": "file is missing from task baseline",
         "affects_completion": true
       },
       {
         "code": "baseline_snapshot_unreadable",
         "stage": "baseline-read",
-        "target": "web/store-dist/assets/store-DvwOw9vW.js",
+        "target": "web/store-dist/assets/store-LdEk0sCr.js",
         "detail": "file is missing from task baseline",
         "affects_completion": true
       },
       {
         "code": "baseline_snapshot_unreadable",
         "stage": "baseline-read",
-        "target": "web/store-dist/assets/zap-GoLBWZJG.js",
+        "target": "web/store-dist/assets/zap-BZooYbiW.js",
         "detail": "file is missing from task baseline",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/pages/mall-pc/data.ts",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "scanner_failed",
-        "stage": "scan",
-        "target": "web/src/pages/mall-pc/components/Waterfall.tsx",
-        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
@@ -159,71 +135,57 @@
       {
         "code": "scanner_failed",
         "stage": "scan",
-        "target": "web/store-dist/assets/page-C-hzcGFz.js",
+        "target": "web/store-dist/assets/page-BgmKZEdY.js",
         "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
         "code": "scanner_failed",
         "stage": "scan",
-        "target": "web/store-dist/assets/page-Dafy5ozW.js",
+        "target": "web/store-dist/assets/page-BzDYWpOz.js",
         "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
         "code": "scanner_failed",
         "stage": "scan",
-        "target": "web/store-dist/assets/store-DvwOw9vW.js",
+        "target": "web/store-dist/assets/store-LdEk0sCr.js",
         "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
         "code": "scanner_failed",
         "stage": "scan",
-        "target": "web/store-dist/assets/zap-GoLBWZJG.js",
+        "target": "web/store-dist/assets/zap-BZooYbiW.js",
         "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
         "code": "project_check_failed",
         "stage": "baseline-read",
-        "target": "web/store-dist/assets/page-C-hzcGFz.js",
+        "target": "web/store-dist/assets/page-BgmKZEdY.js",
         "detail": "baseline_snapshot_unreadable: file is missing from task baseline",
         "affects_completion": true
       },
       {
         "code": "project_check_failed",
         "stage": "baseline-read",
-        "target": "web/store-dist/assets/page-Dafy5ozW.js",
+        "target": "web/store-dist/assets/page-BzDYWpOz.js",
         "detail": "baseline_snapshot_unreadable: file is missing from task baseline",
         "affects_completion": true
       },
       {
         "code": "project_check_failed",
         "stage": "baseline-read",
-        "target": "web/store-dist/assets/store-DvwOw9vW.js",
+        "target": "web/store-dist/assets/store-LdEk0sCr.js",
         "detail": "baseline_snapshot_unreadable: file is missing from task baseline",
         "affects_completion": true
       },
       {
         "code": "project_check_failed",
         "stage": "baseline-read",
-        "target": "web/store-dist/assets/zap-GoLBWZJG.js",
+        "target": "web/store-dist/assets/zap-BZooYbiW.js",
         "detail": "baseline_snapshot_unreadable: file is missing from task baseline",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/pages/mall-pc/data.ts",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
-        "affects_completion": true
-      },
-      {
-        "code": "project_check_failed",
-        "stage": "scan",
-        "target": "web/src/pages/mall-pc/components/Waterfall.tsx",
-        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
@@ -236,114 +198,129 @@
       {
         "code": "project_check_failed",
         "stage": "scan",
-        "target": "web/store-dist/assets/page-C-hzcGFz.js",
+        "target": "web/store-dist/assets/page-BgmKZEdY.js",
         "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
         "code": "project_check_failed",
         "stage": "scan",
-        "target": "web/store-dist/assets/page-Dafy5ozW.js",
+        "target": "web/store-dist/assets/page-BzDYWpOz.js",
         "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
         "code": "project_check_failed",
         "stage": "scan",
-        "target": "web/store-dist/assets/store-DvwOw9vW.js",
+        "target": "web/store-dist/assets/store-LdEk0sCr.js",
         "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       },
       {
         "code": "project_check_failed",
         "stage": "scan",
-        "target": "web/store-dist/assets/zap-GoLBWZJG.js",
+        "target": "web/store-dist/assets/zap-BZooYbiW.js",
         "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
         "affects_completion": true
       }
     ],
     "reasons_truncated": false
   },
-  "generated_at": "2026-11-01T09:06:31.088Z",
+  "generated_at": "2026-11-01T09:20:59.581Z",
   "session_id": "sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004",
   "target": ".",
-  "revision": "7e668cae459db51ef93031595a7ec1dbf9e19540",
+  "revision": "bf1b6bfe949aa58cfa6ba4134599d353bd748924",
   "rules_version": "unavailable",
-  "diff_hash": "8574374cfcbc024b2b471ea7fd9e3bc02df8b679ec9dfac73237f1d2e153222f",
+  "diff_hash": "3769a95a849e3d9d54831707c2c7ab7e138f8561adc84f1ef7c2df05b1220942",
   "diff": {
     "algorithm": "sha256",
-    "changed_file_count": 7,
+    "changed_file_count": 5,
     "changed_files": [
       {
         "file": "web/src/pages/mall-pc/components/MiniCards.tsx",
         "ranges": [
           {
-            "start": 77,
-            "end": 77
-          }
-        ],
-        "before_hash": "6e87f3af967c4cf53c65e7b7edf81cd0362bc94b65c38e92b4eb300a2d8885ef",
-        "after_hash": "f1cf6149369daf4fcb88388fe94f444fc1156890ba7a46f84e9388d15a164734"
-      },
-      {
-        "file": "web/src/pages/mall-pc/components/Waterfall.tsx",
-        "ranges": [
-          {
-            "start": 104,
-            "end": 104
+            "start": 3,
+            "end": 7
           },
           {
-            "start": 106,
-            "end": 107
+            "start": 11,
+            "end": 11
           },
           {
-            "start": 112,
-            "end": 113
+            "start": 15,
+            "end": 18
           },
           {
-            "start": 119,
-            "end": 120
+            "start": 31,
+            "end": 32
           },
           {
-            "start": 127,
-            "end": 144
+            "start": 51,
+            "end": 51
           },
           {
-            "start": 166,
-            "end": 173
+            "start": 56,
+            "end": 56
           },
           {
-            "start": 176,
-            "end": 176
-          }
-        ],
-        "before_hash": "28adf344ced5a81e92512fab76e09b667fe5f5d411c366393cc33b4c1f5bd953",
-        "after_hash": "ec3b89bae1b35eea660d28cb4d52664e207b762ce9d6dfe4750dafd023d61ee0"
-      },
-      {
-        "file": "web/src/pages/mall-pc/data.ts",
-        "ranges": [
+            "start": 58,
+            "end": 80
+          },
           {
-            "start": 590,
-            "end": 594
-          }
-        ],
-        "before_hash": "4e69975d288a58639741064a3bd75439768f50d7727252f2c71f091f4277bf90",
-        "after_hash": "8bac367bfa2efa3b9b6cf568cafe358861c5d04e72b89ee9bba698f78287449c"
-      },
-      {
-        "file": "web/store-dist/assets/page-C-hzcGFz.js",
-        "ranges": [
+            "start": 82,
+            "end": 84
+          },
           {
-            "start": 1,
+            "start": 87,
+            "end": 87
+          },
+          {
+            "start": 89,
+            "end": 97
+          },
+          {
+            "start": 101,
+            "end": 119
+          },
+          {
+            "start": 124,
+            "end": 124
+          },
+          {
+            "start": 126,
             "end": 126
+          },
+          {
+            "start": 128,
+            "end": 128
+          },
+          {
+            "start": 134,
+            "end": 135
+          },
+          {
+            "start": 137,
+            "end": 145
+          },
+          {
+            "start": 158,
+            "end": 158
+          },
+          {
+            "start": 161,
+            "end": 168
+          },
+          {
+            "start": 171,
+            "end": 173
           }
         ],
-        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "after_hash": "18a74a98a8900d608eef910b638f51e38340c818916e88f4a67bcfd8d729c85f"
+        "before_hash": "f1cf6149369daf4fcb88388fe94f444fc1156890ba7a46f84e9388d15a164734",
+        "after_hash": "f82f037931a78f9c36537b9803f154766a60e82397786182841cce7fa3a95a0a"
       },
       {
-        "file": "web/store-dist/assets/page-Dafy5ozW.js",
+        "file": "web/store-dist/assets/page-BgmKZEdY.js",
         "ranges": [
           {
             "start": 1,
@@ -351,10 +328,21 @@
           }
         ],
         "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "after_hash": "6069aa3aeb7268a35ea369652583f47eb53410bcb553161eee224344368df115"
+        "after_hash": "8fc7933a1f9ce4d97510f03c5cf9886a0853260063ccca31f6c056d94b09d81c"
       },
       {
-        "file": "web/store-dist/assets/store-DvwOw9vW.js",
+        "file": "web/store-dist/assets/page-BzDYWpOz.js",
+        "ranges": [
+          {
+            "start": 1,
+            "end": 126
+          }
+        ],
+        "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after_hash": "2db7ff8a4d4571cad2bbb6966d02b3c7126bc2a91d0570600845a8f4d30f835a"
+      },
+      {
+        "file": "web/store-dist/assets/store-LdEk0sCr.js",
         "ranges": [
           {
             "start": 1,
@@ -362,10 +350,10 @@
           }
         ],
         "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "after_hash": "a2fe4ed1d44d6e05244dfcfbdab3185f6f45e30154154db88ce08470210cde2f"
+        "after_hash": "b1297534f1e2f8937d8b49c77302707f6758b39442ec9698adb3ede1350a6413"
       },
       {
-        "file": "web/store-dist/assets/zap-GoLBWZJG.js",
+        "file": "web/store-dist/assets/zap-BZooYbiW.js",
         "ranges": [
           {
             "start": 1,
@@ -373,14 +361,14 @@
           }
         ],
         "before_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "after_hash": "61ee2a3b7989cbe318b4a2aca8894f1e1ff4eb3f0864a91d976bac20b4c01567"
+        "after_hash": "f9ee929a41ea5bd1dbb7d33f8229717bcfac92cf2c3bd9ff66fb5ec0ead3283d"
       }
     ]
   },
   "timing": {
-    "started_at": "2026-11-01T09:06:27.756Z",
-    "completed_at": "2026-11-01T09:06:31.088Z",
-    "duration_ms": 3332,
+    "started_at": "2026-11-01T09:20:56.640Z",
+    "completed_at": "2026-11-01T09:20:59.581Z",
+    "duration_ms": 2941,
     "measurement": "hook_wall_clock"
   },
   "tokens": {
@@ -395,8 +383,8 @@
     "profile": "gate",
     "operation": "Stop",
     "outcome": "partial/INCONCLUSIVE",
-    "latencyMs": 3332,
-    "peakMemoryBytes": 118419456,
+    "latencyMs": 2941,
+    "peakMemoryBytes": 116367360,
     "memoryMeasurement": "max-observed-process-rss",
     "scannedFiles": 0,
     "cache": {
@@ -423,8 +411,8 @@
   "finding_events": [],
   "findings": [],
   "artifacts": {
-    "immutable_report": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T090631088Z-25196-767769b2732f.json",
+    "immutable_report": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T092059581Z-24676-84fa972d6372.json",
     "latest_report": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004.json",
-    "history_summary": ".mimosa/history/run-20261101T090631088Z-25196-767769b2732f.json"
+    "history_summary": ".mimosa/history/run-20261101T092059581Z-24676-84fa972d6372.json"
   }
 }

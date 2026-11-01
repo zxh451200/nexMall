@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261101T092059581Z-24676-84fa972d6372",
+  "runStatus": "inconclusive",
+  "errors": [
+    "baseline-read:web/store-dist/assets/page-BgmKZEdY.js: baseline_snapshot_unreadable: file is missing from task baseline",
+    "baseline-read:web/store-dist/assets/page-BzDYWpOz.js: baseline_snapshot_unreadable: file is missing from task baseline",
+    "baseline-read:web/store-dist/assets/store-LdEk0sCr.js: baseline_snapshot_unreadable: file is missing from task baseline",
+    "baseline-read:web/store-dist/assets/zap-BZooYbiW.js: baseline_snapshot_unreadable: file is missing from task baseline",
+    "scan:web/src/pages/mall-pc/components/MiniCards.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/store-dist/assets/page-BgmKZEdY.js: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/store-dist/assets/page-BzDYWpOz.js: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/store-dist/assets/store-LdEk0sCr.js: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/store-dist/assets/zap-BZooYbiW.js: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": "bf1b6bfe949aa58cfa6ba4134599d353bd748924",
+  "diffHash": "3769a95a849e3d9d54831707c2c7ab7e138f8561adc84f1ef7c2df05b1220942",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-11-01T09:20:59.581Z",
+  "timing": {
+    "startedAt": "2026-11-01T09:20:56.640Z",
+    "completedAt": "2026-11-01T09:20:59.581Z",
+    "durationMs": 2941
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "baseline_snapshot_unreadable": 4,
+      "scanner_failed": 5,
+      "project_check_failed": 9
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T092059581Z-24676-84fa972d6372.json"
+}
