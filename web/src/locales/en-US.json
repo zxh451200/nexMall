@@ -523,7 +523,9 @@
       "c6": {
         "title": "Trade-in",
         "sub": "Up to ¥800"
-      }
+      },
+      "bigTitle": "Super Subsidy Day",
+      "bigSub": "Big brands up to 50% off"
     },
     "ch": {
       "label": "Channel navigation",
@@ -535,7 +537,8 @@
       "h6": "¥9.9 shipping",
       "h7": "Special stores",
       "h8": "Star picks",
-      "h9": "All channels"
+      "h9": "All channels",
+      "h10": "Hot Rank"
     },
     "mini": {
       "label": "Floor quick view",
@@ -1183,6 +1186,10 @@
       "k8": "Pro Grade",
       "k9": "Portable",
       "k10": "Value"
+    },
+    "hero": {
+      "subsidyA": "StarSubsidy",
+      "subsidyB": "Big Brands"
     }
   },
   "nf": {

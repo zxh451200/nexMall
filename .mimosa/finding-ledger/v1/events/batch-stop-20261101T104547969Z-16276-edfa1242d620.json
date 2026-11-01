@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261101T104547969Z-16276-edfa1242d620",
+  "runId": "20261101T104547969Z-16276-edfa1242d620",
+  "runStatus": "completed",
+  "coverage": {
+    "status": "complete",
+    "reasons": []
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": "3251b31d8be4ef6e43b23e0bc5a75ec3e628268a",
+  "diffHash": "fb2c85b922a6a458e33a7a4887ad9f6135b79d30bb316db17eed4f6746f77709",
+  "rulesVersion": "unavailable",
+  "sessionHash": "fa0acf0a1557afab891b028fca58cc2401595047fc6229ec91c6b4251eb04145",
+  "reportRef": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T104547969Z-16276-edfa1242d620.json",
+  "events": [],
+  "observedFindingIds": [],
+  "verifiedFiles": [
+    {
+      "file": "web/src/pages/mall-pc/components/Hero.tsx",
+      "direct": "complete",
+      "projectContext": "partial"
+    }
+  ],
+  "recordedAt": "2026-11-01T10:45:49.583Z"
+}

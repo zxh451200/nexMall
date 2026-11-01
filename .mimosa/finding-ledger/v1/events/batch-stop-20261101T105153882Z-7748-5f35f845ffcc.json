@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261101T105153882Z-7748-5f35f845ffcc",
+  "runId": "20261101T105153882Z-7748-5f35f845ffcc",
+  "runStatus": "inconclusive",
+  "coverage": {
+    "status": "partial",
+    "reasons": [
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "web/src/pages/mall-pc/components/Waterfall.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "scanner_failed",
+        "stage": "scan",
+        "target": "web/src/pages/mall-pc/page.tsx",
+        "detail": "spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "web/src/pages/mall-pc/components/Waterfall.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      },
+      {
+        "code": "project_check_failed",
+        "stage": "scan",
+        "target": "web/src/pages/mall-pc/page.tsx",
+        "detail": "scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+        "affectsCompletion": true
+      }
+    ]
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": "3251b31d8be4ef6e43b23e0bc5a75ec3e628268a",
+  "diffHash": "3ed01aface3d8c2e83f85a23d0887f3dd0fc1a9efb4c704692acd00fc72f8c97",
+  "rulesVersion": "unavailable",
+  "sessionHash": "30a5007c6f29bb880cf66687251de0a8c798e2c33f99550b99699e3837f8d049",
+  "reportRef": ".mimosa/reports/task-review-sess_bf9dbfc6-5ecd-429b-b8f4-3c9a5c978e4a-20261101T105153882Z-7748-5f35f845ffcc.json",
+  "events": [],
+  "observedFindingIds": [],
+  "verifiedFiles": [],
+  "recordedAt": "2026-11-01T10:51:56.048Z"
+}

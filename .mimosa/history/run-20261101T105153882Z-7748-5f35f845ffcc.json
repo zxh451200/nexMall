@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "mimosa-finding-history/v1",
+  "runId": "20261101T105153882Z-7748-5f35f845ffcc",
+  "runStatus": "inconclusive",
+  "errors": [
+    "scan:web/src/pages/mall-pc/components/Waterfall.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT",
+    "scan:web/src/pages/mall-pc/page.tsx: scanner_failed: spawnSync D:\\chengxu\\nodejs\\node.exe ETIMEDOUT"
+  ],
+  "target": ".",
+  "revision": "3251b31d8be4ef6e43b23e0bc5a75ec3e628268a",
+  "diffHash": "3ed01aface3d8c2e83f85a23d0887f3dd0fc1a9efb4c704692acd00fc72f8c97",
+  "rulesVersion": "unavailable",
+  "recordedAt": "2026-11-01T10:51:53.882Z",
+  "timing": {
+    "startedAt": "2026-11-01T10:51:49.286Z",
+    "completedAt": "2026-11-01T10:51:53.882Z",
+    "durationMs": 4596
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0,
+    "modelCalls": 0,
+    "measurement": "known-zero"
+  },
+  "findings": {
+    "total": 0,
+    "bySeverity": {},
+    "byStatus": {}
+  },
+  "coverage": {
+    "status": "partial",
+    "reasonCounts": {
+      "scanner_failed": 2,
+      "project_check_failed": 2
+    }
+  },
+  "evidenceBoundary": "static_only",
+  "immutableReport": ".mimosa/reports/task-review-sess_bf9dbfc6-5ecd-429b-b8f4-3c9a5c978e4a-20261101T105153882Z-7748-5f35f845ffcc.json"
+}

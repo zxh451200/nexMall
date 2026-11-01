@@ -10,9 +10,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight, ChevronRight as Arrow, Gift } from 'lucide-react'
-import { ACTIVITIES, BANNERS, CATEGORIES, NOTICES, SHOPS, type NoticeItem } from '../data'
+import { ACTIVITIES, BANNERS, CATEGORIES, NOTICES, PRODUCT_MAP, SHOPS, type NoticeItem } from '../data'
 import { FLOOR_PHOTO } from '../photos'
 import { useStore } from '../store'
+import { MiniCards } from './MiniCards'
+import { ArtImage } from './ArtImage'
 import { Apple, Baby, BookOpen, Cpu, Shirt, Sofa, Sparkles, WashingMachine, type LucideIcon } from 'lucide-react'
 
 /** 分类菜单行小图标（京东每行带图标） */
@@ -469,13 +471,51 @@ function UserPanel() {
   )
 }
 
+/* ---------------- 中栏右：补贴商品 2×2 面板（京东「国补×超级补贴」位，自拟文案） ---------------- */
+function SubsidyPanel() {
+  const { t } = useTranslation()
+  const store = useStore()
+  const picks = ['p13', 'p14', 'p05', 'p06'].map((id) => PRODUCT_MAP[id]).filter(Boolean)
+  return (
+    <div className="hidden w-[240px] shrink-0 flex-col border-s border-[var(--mpc-line)] bg-white p-2.5 lg:flex">
+      <p className="mb-2 text-center text-sm font-bold">
+        <span className="text-[var(--mpc-red)]">{t('mallPc.hero.subsidyA')}</span>
+        <span className="mx-1 text-muted-foreground">×</span>
+        <span>{t('mallPc.hero.subsidyB')}</span>
+      </p>
+      <div className="grid flex-1 grid-cols-2 gap-1.5">
+        {picks.map((p) => (
+          <button key={p.id} type="button" onClick={() => store.openDetail(p)} className="flex flex-col overflow-hidden rounded-sm border border-[var(--mpc-line)] text-start transition-shadow hover:shadow-[0_2px_10px_rgba(0,0,0,0.1)]" aria-label={t(p.nameKey)}>
+            <ArtImage product={p} className="aspect-square w-full" />
+            <span className="min-w-0 px-1.5 pb-1.5 pt-1">
+              <span className="block truncate text-[10px] leading-3 text-muted-foreground">{t(p.nameKey)}</span>
+              <span className="block text-xs font-bold text-[var(--mpc-red)]">
+                ¥{p.price}
+                <span className="ms-1 text-[9px] font-normal text-muted-foreground line-through">¥{p.original}</span>
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function Hero() {
   return (
     <section className="bg-white">
       <div className="mpc-container flex items-stretch">
         <SideNav />
-        <div className="min-w-0 flex-1 lg:border-e lg:border-[var(--mpc-line)]">
-          <HeroCarousel />
+        <div className="flex min-w-0 flex-1 flex-col lg:border-e lg:border-[var(--mpc-line)]">
+          <div className="flex">
+            <div className="min-w-0 flex-1">
+              <HeroCarousel />
+            </div>
+            <SubsidyPanel />
+          </div>
+          <div className="border-t border-[var(--mpc-line)] p-2.5">
+            <MiniCards />
+          </div>
         </div>
         <UserPanel />
       </div>

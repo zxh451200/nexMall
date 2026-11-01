@@ -131,7 +131,7 @@ function ResultsSection() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-px border border-[var(--mpc-line)] bg-[var(--mpc-line)] sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {pageItems.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -175,23 +175,34 @@ function PageBody() {
       {inDetailPage ? (
         <DetailModal mode="page" />
       ) : (
-        <main className="mpc-container flex flex-col gap-6 px-2 pt-5">
-          {filterActive ? (
-            <ResultsSection />
-          ) : (
-            <>
-              <MiniCards />
-              <FlashSale />
-              <LiveFloor />
-              <ProductFloor floorId="f1" titleKey="mallPc.f1.title" subKey="mallPc.f1.sub" tone={1} />
-              <ProductFloor floorId="f2" titleKey="mallPc.f2.title" subKey="mallPc.f2.sub" tone={3} />
-              <ProductFloor floorId="f3" titleKey="mallPc.f3.title" subKey="mallPc.f3.sub" tone={5} />
+        <>
+          <main className="mpc-container flex flex-col gap-6 px-2 pt-5">
+            {filterActive ? (
+              <ResultsSection />
+            ) : (
+              <>
+                <FlashSale />
+                <LiveFloor />
+                <ProductFloor floorId="f1" titleKey="mallPc.f1.title" subKey="mallPc.f1.sub" tone={1} />
+                <ProductFloor floorId="f2" titleKey="mallPc.f2.title" subKey="mallPc.f2.sub" tone={3} />
+                <ProductFloor floorId="f3" titleKey="mallPc.f3.title" subKey="mallPc.f3.sub" tone={5} />
+              </>
+            )}
+            <p className="pt-2 text-center text-xs text-muted-foreground">{t('mallPc.mockBanner')}</p>
+          </main>
+          {/* 瀑布流信息流：京东式全宽多列 */}
+          {!filterActive && (
+            <div className="mx-auto w-full max-w-[1760px] px-4 pb-4">
               <Waterfall />
-              <CouponFloor />
-            </>
+            </div>
           )}
-          <p className="pt-2 text-center text-xs text-muted-foreground">{t('mallPc.mockBanner')}</p>
-        </main>
+          {filterActive && (
+            <div className="mx-auto w-full max-w-[1760px] px-4 pb-4">
+              <ResultsSection />
+            </div>
+          )}
+          <CouponFloor />
+        </>
       )}
 
       <SiteFooter />

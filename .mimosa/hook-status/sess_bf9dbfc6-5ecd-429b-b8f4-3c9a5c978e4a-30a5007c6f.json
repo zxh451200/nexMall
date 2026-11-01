@@ -1,14 +1,14 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-11-01T10:29:51.544Z",
+  "recordedAt": "2026-11-01T10:49:01.166Z",
   "sessionId": "sess_bf9dbfc6-5ecd-429b-b8f4-3c9a5c978e4a",
   "event": "PostToolUse",
   "toolName": "Edit",
-  "file": "web/src/pages/mall-pc/components/SiteHeader.tsx",
+  "file": "web/src/pages/mall-pc/page.tsx",
   "outcome": "clear",
   "coverage": "complete",
   "findingCount": 0,
-  "durationMs": 68,
+  "durationMs": 141,
   "hostState": "hook_complete",
   "reportHint": ".mimosa/reports/"
 }

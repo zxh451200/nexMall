@@ -110,37 +110,78 @@ function GiftCard() {
   )
 }
 
-/* ---------------- 红区活动小卡一排（6 张） ---------------- */
-const ACT_CARDS = [
-  { key: 'mallPc.actCard.c1', icon: Gift },
+/* ---------------- 红区活动小卡排（京东式：两端装饰 + 宽幅大红卡 + 6 张白卡） ---------------- */
+const ACT_CARDS: ReadonlyArray<{ key: string; icon: typeof Gift; big?: boolean }> = [
+  { key: 'mallPc.actCard.c1', icon: Gift, big: true },
   { key: 'mallPc.actCard.c2', icon: BadgePercent },
   { key: 'mallPc.actCard.c3', icon: Smartphone },
-  { key: 'mallPc.actCard.c4', icon: Tag },
   { key: 'mallPc.actCard.c5', icon: Coins },
   { key: 'mallPc.actCard.c6', icon: RefreshCcw },
-] as const
+]
+// 渲染顺序：¥66 红包 / 超级补贴 / 数码狂欢 / [宽幅大红卡占 2 格] / 多买多返 / 以旧换新 = 6 格整行
 
 function ActCardRow() {
   const { t } = useTranslation()
   const store = useStore()
   return (
-    <div className="mpc-container relative z-10 grid grid-cols-3 gap-2.5 px-2 pb-4 md:grid-cols-6">
-      {ACT_CARDS.map(({ key, icon: Icon }) => (
+    <div className="mpc-container relative z-10 pb-4">
+      <div className="grid grid-cols-3 items-stretch gap-2.5 md:grid-cols-6">
+        {ACT_CARDS.slice(0, 3).map(({ key, icon: Icon, big }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => store.showToast('mallPc.toast.demoOnly')}
+            className={`mpc-act-card flex items-center gap-2 rounded-sm bg-white/95 px-3 py-2 text-start ${big ? 'flex-col justify-center py-2.5' : ''}`}
+          >
+            {big ? (
+              <>
+                <span className="text-lg font-black leading-5 text-[var(--mpc-red)]">¥66</span>
+                <span className="block truncate text-[11px] font-semibold text-foreground">{t(`${key}.title`)}</span>
+              </>
+            ) : (
+              <>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--mpc-red-soft)] text-[var(--mpc-red)]">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-semibold text-foreground">{t(`${key}.title`)}</span>
+                  <span className="block truncate text-[10px] text-muted-foreground">{t(`${key}.sub`)}</span>
+                </span>
+              </>
+            )}
+          </button>
+        ))}
+        {/* 宽幅大红卡（京东「超级补贴日」位，占 2 格） */}
         <button
-          key={key}
           type="button"
           onClick={() => store.showToast('mallPc.toast.demoOnly')}
-          className="mpc-act-card flex items-center gap-2 rounded-sm bg-white/95 px-3 py-2.5 text-start"
+          className="mpc-act-card relative col-span-3 flex items-center justify-center gap-3 overflow-hidden rounded-sm md:col-span-2"
+          style={{ background: 'linear-gradient(120deg, #ff5f4a 0%, #e33025 45%, #c81623 100%)' }}
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--mpc-red-soft)] text-[var(--mpc-red)]">
-            <Icon className="size-4" aria-hidden="true" />
+          <span className="pointer-events-none absolute -end-4 -top-6 size-16 rounded-full bg-white/10" aria-hidden="true" />
+          <span className="min-w-0 text-center">
+            <span className="block truncate text-sm font-black text-white">{t('mallPc.actCard.bigTitle')}</span>
+            <span className="mt-0.5 block truncate text-[10px] text-white/85">{t('mallPc.actCard.bigSub')}</span>
           </span>
-          <span className="min-w-0">
-            <span className="block truncate text-xs font-semibold text-foreground">{t(`${key}.title`)}</span>
-            <span className="block truncate text-[10px] text-muted-foreground">{t(`${key}.sub`)}</span>
-          </span>
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[var(--mpc-red)]">›</span>
         </button>
-      ))}
+        {ACT_CARDS.slice(3, 4).map(({ key, icon: Icon }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => store.showToast('mallPc.toast.demoOnly')}
+            className="mpc-act-card flex items-center gap-2 rounded-sm bg-white/95 px-3 py-2 text-start"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--mpc-red-soft)] text-[var(--mpc-red)]">
+              <Icon className="size-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-semibold text-foreground">{t(`${key}.title`)}</span>
+              <span className="block truncate text-[10px] text-muted-foreground">{t(`${key}.sub`)}</span>
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -531,6 +572,7 @@ const CHANNELS = [
   { key: 'mallPc.ch.h7', emoji: '🏪' },
   { key: 'mallPc.ch.h8', emoji: '🛍️' },
   { key: 'mallPc.ch.h9', emoji: '🧭' },
+  { key: 'mallPc.ch.h10', emoji: '🔥' },
 ] as const
 
 export function ChannelStrip() {
@@ -548,11 +590,12 @@ export function ChannelStrip() {
     () => store.showToast('mallPc.toast.demoOnly'),
     () => store.showToast('mallPc.toast.demoOnly'),
     () => store.showToast('mallPc.toast.demoOnly'),
+    () => scrollTo('mpc-floor-list'),
   ]
 
   return (
     <nav className="bg-white" aria-label={t('mallPc.ch.label')}>
-      <div className="mpc-container flex items-start justify-between gap-2 px-2 py-3.5">
+      <div className="mpc-container flex items-start justify-center gap-4 px-2 py-3.5">
         {CHANNELS.map(({ key, emoji }, i) => (
           <button key={key} type="button" onClick={actions[i]} className="mpc-ch-icon flex w-[68px] flex-col items-center gap-1.5">
             <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--mpc-topbar)] text-xl leading-none" aria-hidden="true">
