@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "mimosa-finding-ledger-batch/v1",
+  "batchId": "stop-20261101T095608800Z-20984-89c2a5e7335f",
+  "runId": "20261101T095608800Z-20984-89c2a5e7335f",
+  "runStatus": "completed",
+  "coverage": {
+    "status": "complete",
+    "reasons": []
+  },
+  "source": {
+    "component": "zcode-hook",
+    "operationId": "Stop"
+  },
+  "revision": "df2f05debe562b405b9f37bb98b86b5d90eced10",
+  "diffHash": "f4c5509e894268d1d205e91b9715688d9fbcd012913526f00f73a4e767a5cd41",
+  "rulesVersion": "unavailable",
+  "sessionHash": "fa0acf0a1557afab891b028fca58cc2401595047fc6229ec91c6b4251eb04145",
+  "reportRef": ".mimosa/reports/task-review-sess_bd2b9e1e-c38a-4b53-8939-25a091dcd004-20261101T095608800Z-20984-89c2a5e7335f.json",
+  "events": [],
+  "observedFindingIds": [],
+  "verifiedFiles": [
+    {
+      "file": "web/src/pages/mall-pc/components/DetailModal.tsx",
+      "direct": "complete",
+      "projectContext": "partial"
+    },
+    {
+      "file": "web/src/pages/mall-pc/page.tsx",
+      "direct": "complete",
+      "projectContext": "partial"
+    }
+  ],
+  "recordedAt": "2026-11-01T09:56:09.651Z"
+}

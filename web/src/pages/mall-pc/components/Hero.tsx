@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight, ChevronRight as Arrow, Gift } from 'lucide-react'
 import { ACTIVITIES, BANNERS, CATEGORIES, NOTICES, SHOPS, type NoticeItem } from '../data'
+import { FLOOR_PHOTO } from '../photos'
 import { useStore } from '../store'
 
 /* ---------------- 左侧分类竖导航（190px + 子类预览 + hover 大面板） ---------------- */
@@ -60,51 +61,81 @@ function SideNav() {
                 <Arrow className={`size-3 shrink-0 ${active ? 'text-[var(--mpc-red)]' : 'text-muted-foreground/40'}`} aria-hidden="true" />
               </button>
 
-              {/* hover 大面板：2 列子分类 + 品牌推荐列，覆盖轮播区域 */}
+              {/* hover 大面板：京东式分组子类 + 品牌 logo 列 + 角落促销图，覆盖轮播区域 */}
               {active && (
                 <div
-                  className="mpc-mega absolute start-full top-0 z-30 flex w-[560px] border border-[var(--mpc-line)] bg-white"
+                  className="mpc-mega absolute start-full top-0 z-30 flex w-[600px] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.16)]"
                   onMouseEnter={() => open(i)}
                   onMouseLeave={scheduleClose}
                 >
+                  {/* 子分类区：分类名标题行 + 3 列密排 + 进入分类 */}
                   <div className="flex-1 p-4">
-                    <p className="mb-2 text-xs font-semibold text-foreground">{t(c.nameKey)}</p>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-px">
-                      {c.children.map((s) => (
+                    <div className="mb-2.5 flex items-center justify-between border-b border-[var(--mpc-line)] pb-2">
+                      <p className="text-sm font-bold text-foreground">{t(c.nameKey)}</p>
+                      <button
+                        type="button"
+                        className="text-xs text-[var(--mpc-red)] transition-opacity hover:opacity-75"
+                        onClick={() => store.setCatFilter({ cat: c.id })}
+                      >
+                        {t('mallPc.nav.enterCat')} ›
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-x-3 gap-y-0.5">
+                      {c.children.map((s, si) => (
                         <button
                           key={s.id}
                           type="button"
-                          className="block truncate py-1.5 text-start text-xs text-muted-foreground transition-colors hover:text-[var(--mpc-red)]"
+                          className={`flex items-center gap-1 truncate py-1 text-start text-xs transition-colors hover:text-[var(--mpc-red)] ${
+                            si < 3 ? 'font-medium text-foreground' : 'text-muted-foreground'
+                          }`}
                           onClick={() => store.setCatFilter({ cat: c.id, sub: s.id })}
                         >
-                          {t(s.nameKey)}
+                          {si < 3 && <span className="size-1 shrink-0 rounded-full bg-[var(--mpc-red)]" aria-hidden="true" />}
+                          <span className="truncate">{t(s.nameKey)}</span>
                         </button>
                       ))}
                     </div>
-                    <button
-                      type="button"
-                      className="mt-3 text-xs text-[var(--mpc-red)] transition-opacity hover:opacity-75"
-                      onClick={() => store.setCatFilter({ cat: c.id })}
-                    >
-                      {t('mallPc.nav.enterCat')}
-                    </button>
                   </div>
-                  {/* 品牌推荐列 */}
-                  <div className="w-[170px] shrink-0 border-s border-[var(--mpc-line)] bg-[var(--mpc-topbar)]/60 p-3">
-                    <p className="mb-2 text-xs font-semibold text-foreground">{t('mallPc.side.brand')}</p>
-                    <ul className="space-y-px">
+                  {/* 品牌推荐列：logo 色块 + 名称，底部促销图 */}
+                  <div className="w-[185px] shrink-0 border-s border-[var(--mpc-line)] p-3">
+                    <p className="mb-2 text-xs font-bold text-foreground">{t('mallPc.side.brand')}</p>
+                    <ul className="space-y-1.5">
                       {SHOPS.slice(i % 5, (i % 5) + 3).map((s) => (
                         <li key={s.id}>
                           <button
                             type="button"
-                            className="block w-full truncate py-1 text-start text-xs text-muted-foreground transition-colors hover:text-[var(--mpc-red)]"
+                            className="flex w-full items-center gap-2 text-start transition-opacity hover:opacity-80"
                             onClick={() => store.openShop(s.id)}
                           >
-                            {t(s.nameKey)}
+                            <span
+                              className="flex size-7 shrink-0 items-center justify-center rounded-sm text-[11px] font-black text-white"
+                              style={{ background: `linear-gradient(135deg, var(--mpc-art-${s.art}a), var(--mpc-art-${s.art}b))` }}
+                            >
+                              {t(s.nameKey).slice(0, 1)}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground transition-colors hover:text-[var(--mpc-red)]">
+                              {t(s.nameKey)}
+                            </span>
                           </button>
                         </li>
                       ))}
                     </ul>
+                    {/* 角落促销图（京东面板同款设计） */}
+                    {FLOOR_PHOTO && (
+                      <button
+                        type="button"
+                        onClick={() => store.setCatFilter({ cat: c.id })}
+                        className="relative mt-3 block w-full overflow-hidden rounded-sm"
+                        aria-label={t('mallPc.wf.promoTitle')}
+                      >
+                        <img src={FLOOR_PHOTO} alt="" loading="lazy" decoding="async" className="h-20 w-full object-cover" aria-hidden="true" />
+                        <span className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" aria-hidden="true" />
+                        <span className="absolute bottom-1.5 start-2 text-start text-[11px] font-bold leading-3.5 text-white">
+                          {t('mallPc.wf.promoTitle')}
+                          <span className="mt-0.5 block text-[9px] font-normal text-white/85">{t('mallPc.wf.promoSub')}</span>
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
